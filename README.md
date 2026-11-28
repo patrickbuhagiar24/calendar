@@ -37,8 +37,8 @@ repository, so the applet is installed and updated with `apt` only.
 
 ## Requirements
 
-- Linux Mint with Cinnamon 6.0 or newer (Linux Mint 22.x and the 27 release line ship Cinnamon
-  6.x). The package declares `Depends: cinnamon (>= 6.0)`.
+- Linux Mint 27 with Cinnamon 6.8. The package declares `Depends: cinnamon (>= 6.8)` and
+  `metadata.json` lists Cinnamon 6.8 only.
 - `apt` - the package is installed from the signed repository described below.
 
 ## Install on Linux Mint with apt

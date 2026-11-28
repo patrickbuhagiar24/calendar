@@ -19,8 +19,8 @@ APT repository that GitHub Pages serves over HTTPS.
     copyright
 ```
 
-`packaging/control` declares `Depends: cinnamon (>= 6.0)`, which is the Cinnamon release line of
-Linux Mint 22.x and 27. No other runtime dependency is needed: the applet is plain Cinnamon
+`packaging/control` declares `Depends: cinnamon (>= 6.8)` and `metadata.json` lists Cinnamon 6.8
+only, which is the Cinnamon release line of Linux Mint 27. No other runtime dependency is needed: the applet is plain Cinnamon
 JavaScript and its settings are JSON.
 
 ## Build
@@ -139,7 +139,7 @@ signing with `--pinentry-mode loopback`.
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
 | `ci.yml` | every push, pull request, manual | runs the tests and the validator, builds the package, lints it, generates an unsigned repository and checks that `apt` reads the deb822 source and downloads the package |
-| `apt-repository.yml` | push to `main`, manual | runs the tests, builds and signs a fresh repository, verifies it with `apt` through the published `.sources` file and keyring, mirrors the result to `gh-pages`, and deploys the site with GitHub Pages |
+| `apt-repository.yml` | push to `main`, manual | runs the tests, builds and signs a fresh repository, verifies it with `apt` through the published `.sources` file and keyring, and deploys the site with GitHub Pages |
 
 The published site is `https://<owner>.github.io/<repo>/`, and the source file users install reads:
 
@@ -166,14 +166,13 @@ runs the same check with the signature disabled (`Trusted: yes`) on every pull r
 1. Add a new entry to the top of `packaging/changelog` with the new version number.
 2. Commit and push to `main`. The APT repository workflow republishes `stable` automatically.
 
-GitHub Actions is the only delivery channel: there are no tags and no GitHub releases, the signed
-APT repository is what users install from. The `gh-pages` branch only mirrors the site that the
-last run published.
+GitHub Actions is the only delivery channel: there are no tags, no GitHub releases and no
+`gh-pages` branch. The signed APT repository that the workflow uploads as the Pages artifact is
+what users install from; every run replaces it with a freshly built copy.
 
-`apt-repository.yml` declares the token permissions it needs (`contents: write`, `pages: write`,
-`id-token: write`). The token is read-only by default, so without that block updating `gh-pages`
-fails with exit code 128 and the Pages deployment is skipped. `ci.yml` reads only and needs no
-block.
+`apt-repository.yml` declares the token permissions it needs (`contents: read`, `pages: write`,
+`id-token: write`). `pages: write` and `id-token: write` are what the Pages deployment consumes;
+nothing in the workflow writes to the repository. `ci.yml` reads only and needs no block.
 
 If *Settings -> Actions -> General -> Workflow permissions* is set to **Read and write
 permissions**, the block can be removed again; with the default read-only setting it has to stay.
@@ -204,10 +203,9 @@ commands for the new version.
 The secrets are not visible to the workflow. Repository secrets are available to branches of the
 repository itself, not to forks, and are hidden from pull requests from forks.
 
-**`git push origin HEAD:gh-pages` is rejected.**
-The workflow needs `contents: write`. If the repository or organisation limits the default
-workflow permission, set *Settings -> Actions -> General -> Workflow permissions* to
-*Read and write permissions*.
+**The deploy step fails with "No artifacts named github-pages were found".**
+Re-run the whole workflow instead of only the failed job: a partial re-run can leave two
+artifacts with the same name and `deploy-pages` refuses both.
 
 **Pages deployment is rejected.**
 The workflow targets the `github-pages` environment. Make sure *Settings -> Pages -> Build and

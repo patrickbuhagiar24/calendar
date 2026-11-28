@@ -22,6 +22,7 @@ Description: fully colourable calendar applet for Cinnamon
  is large and bold.
  .
  There are no schemes: every piece of the panel format names its colour in the
- row that holds it (yellow, red, blue and nine more, or the default of its
- role), and every part of the calendar window has a colour button of its own.
+ row that holds it (yellow, red, blue and nine more), the date at the top of
+ the calendar window is drawn with those colours, and every other part of the
+ window has a colour button of its own.
  Holidays are highlighted from a simple text list and can repeat every year.

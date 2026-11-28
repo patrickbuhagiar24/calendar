@@ -293,19 +293,31 @@ Calendar.TOKEN_NAMES.forEach((token) => {
         "no font weight setting for " + token);
 });
 
-/* The colour column offers the default and colours by name. */
+/* The colour column is a list of colours: every piece names its own, so there
+ * is no "Default" to fall back on. */
 const colourValues = Object.values(rowColumns.colour.options);
-equal(colourValues.length, 13, "the column offers the default and twelve named colours");
-equal(colourValues[0], "theme", "the first colour choice is the default");
+equal(colourValues.length, 12, "the column offers twelve named colours");
 equal(Object.keys(rowColumns.colour.options).join(","),
-    "Default,Red,Orange,Yellow,Green,Teal,Blue,Purple,Pink,Brown,Grey,White,Black",
+    "Red,Orange,Yellow,Green,Teal,Blue,Purple,Pink,Brown,Grey,White,Black",
     "the colours are named the way they are read");
-equal(rowColumns.colour.default, "theme", "a new row uses the default colour");
+check(colourValues.indexOf("theme") === -1, "the column offers no default colour");
+check(Calendar.normalizeColour(rowColumns.colour.default) !== null,
+    "the colour of a new row is a real colour");
 
-colourValues.slice(1).forEach((value) => {
+colourValues.forEach((value) => {
     check(Calendar.normalizeColour(value) !== null, "the named colour " + value + " is a valid colour");
 });
 equal(new Set(colourValues).size, colourValues.length, "no two named colours share a value");
+
+/* Every default row carries a colour from that list. */
+rowSchema["panel-format-parts"].default.forEach((row) => {
+    check(colourValues.indexOf(row.colour) !== -1,
+        "the default row " + describePiece(row.piece) + " names a colour of the list");
+});
+
+function describePiece(piece) {
+    return JSON.stringify(piece);
+}
 
 /* The size is a percentage of the panel font, the weight the same four values
  * the panel font weight has. */

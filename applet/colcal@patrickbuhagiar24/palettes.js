@@ -27,8 +27,6 @@ var ROLES = [
     "panelColon",
     "panelOtherSeparator",
     "popupBackground",
-    "header",
-    "headerYear",
     "nav",
     "weekdayHeader",
     "weekdayHeaderBackground",
@@ -53,8 +51,6 @@ var ROLES = [
  * is drawn in.  The window and the day grid are coloured here. */
 var CUSTOM_COLOUR_KEYS = {
     popupBackground: "custom-popup-background-colour",
-    header: "custom-header-colour",
-    headerYear: "custom-header-year-colour",
     nav: "custom-nav-colour",
     weekdayHeader: "custom-weekday-header-colour",
     weekdayHeaderBackground: "custom-weekday-header-background-colour",
@@ -99,8 +95,6 @@ var DEFAULTS = withTimeRoles({
     panelColon: "#e8eaed",
     panelOtherSeparator: "#e8eaed",
     popupBackground: "#2b2e31",
-    header: "#ffffff",
-    headerYear: "#9aa0a6",
     nav: "#9aa0a6",
     weekdayHeader: "#9aa0a6",
     weekdayHeaderBackground: "#34383c",

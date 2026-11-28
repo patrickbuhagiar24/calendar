@@ -95,12 +95,18 @@ const SEPARATOR_ROLES = {
     "other": "panelOtherSeparator"
 };
 
-const HEADER_TOKEN_ROLES = {
-    "month": "header",
-    "month-short": "header",
-    "year": "headerYear",
-    "year-2": "headerYear"
-};
+/* The calendar window draws its header with the colours of the panel: a token
+ * that is in the panel format uses the colour of its row there. */
+
+/* "{month-short}" -> "month-short", anything else -> null. */
+function tokenNameOf(piece) {
+    let text = String(piece);
+    if (text.length < 3) return null;
+    if (text.charAt(0) !== "{" || text.charAt(text.length - 1) !== "}") return null;
+
+    let name = text.slice(1, -1);
+    return name.indexOf("{") === -1 && name.indexOf("}") === -1 ? name : null;
+}
 
 /* The format used when the list of pieces is empty. */
 const DEFAULT_PANEL_FORMAT = "{weekday-short}, {day} {month-short}";
@@ -498,6 +504,45 @@ class ColcalApplet extends Applet.Applet {
         return this._palette[fallbackRole];
     }
 
+    /* The colour of the panel piece that uses this token.
+     *
+     * A header of "{month} {year}" and a panel of "{month-short}" are talking
+     * about the same thing, so a token that is not in the panel itself borrows
+     * the colour of the first piece with the same role; a token the panel does
+     * not use at all keeps the colour its role starts with. */
+    _panelColourFor(token) {
+        if (!token) return this._panelTextColour();
+
+        let role = TOKEN_ROLES[token] || "panelText";
+        let wanted = "{" + token + "}";
+        let pieces = this._panelPieces();
+
+        for (let i = 0; i < pieces.length; i++) {
+            if (pieces[i].piece === wanted) return this._pieceColour(pieces[i].colour, role);
+        }
+
+        for (let i = 0; i < pieces.length; i++) {
+            let name = tokenNameOf(pieces[i].piece);
+            if (!name || TOKEN_ROLES[name] !== role) continue;
+            return this._pieceColour(pieces[i].colour, role);
+        }
+
+        return this._palette[role];
+    }
+
+    /* The colour of the plain text of the panel: the first piece of the format
+     * that is not a token, which is where words and spaces get their colour. */
+    _panelTextColour() {
+        let pieces = this._panelPieces();
+
+        for (let i = 0; i < pieces.length; i++) {
+            if (tokenNameOf(pieces[i].piece)) continue;
+            return this._pieceColour(pieces[i].colour, "panelText");
+        }
+
+        return this._palette.panelText;
+    }
+
     _colourStyle(role) {
         let colour = this._palette[role];
         return colour ? "color: " + colour + ";" : "";
@@ -823,18 +868,19 @@ class ColcalApplet extends Applet.Applet {
             let piece = tokens[i];
             if (piece.type === "text") {
                 if (!piece.text) continue;
+                let textColour = this._panelTextColour();
                 title.add(new St.Label({
                     text: piece.text,
-                    style: this._colourStyle("header")
+                    style: textColour ? "color: " + textColour + ";" : ""
                 }), { y_align: St.Align.MIDDLE, y_fill: false });
                 continue;
             }
 
-            let role = HEADER_TOKEN_ROLES[piece.name];
             let text = this._headerTokenText(piece.name);
+            let colour = this._panelColourFor(piece.name);
             title.add(new St.Label({
                 text: text,
-                style: this._colourStyle(role || "header")
+                style: colour ? "color: " + colour + ";" : ""
             }), { y_align: St.Align.MIDDLE, y_fill: false });
         }
 

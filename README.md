@@ -159,8 +159,8 @@ There are no colour schemes. The applet is drawn with exactly the colours that a
 changing one colour changes that one part and nothing else.
 
 The **panel** has no colour group of its own: every piece of the format names its colour in the row
-that holds it, and a row left on *Default* takes the colour of its role, which is the colour the
-dark panel of Linux Mint gives it.
+that holds it, and there is no "default" colour to fall back on, so what a piece looks like is
+always written next to it.
 
 The **calendar window** is coloured in two groups, *Calendar window colours* and *Day grid
 colours*: the window background, the header, the arrows, the weekday headings, today, weekends,
@@ -293,7 +293,10 @@ The panel wide *Panel font size* and *Panel font weight* settings still apply to
 does not override them.
 
 The calendar header has its own small format: `{month} {year}`, `{month-short} {year-2}`, and so
-on. The month uses the *Header month* colour, the year uses the *Header year* colour.
+on. The header is drawn with the colours of the panel: a token that the panel format holds uses the
+colour of that row, so `{month}` in the header takes the colour of the `{month-short}` row when
+that is the one the panel has, and the words around it take the colour of the plain text of the
+panel.
 
 ### Colour roles
 
@@ -302,10 +305,10 @@ on. The month uses the *Header month* colour, the year uses the *Header year* co
 | Plain text | Words and spaces in the panel format |
 | Comma, full stop, dash, slash, colon, other | The separator groups of the panel format |
 
-The panel roles have no settings of their own: they are the colour a row of the format takes when
-it names none.
+The panel roles have no settings of their own: they are the colours a colour name is compared
+with, the colour a piece keeps when a settings file from an older version names a role, and the
+colour the header of the calendar window falls back to for a token the panel does not use.
 | Window background | The whole calendar window |
-| Header month / Header year | The month and the year in the window header |
 | Previous and next arrows | The navigation buttons |
 | Weekday headings (+ background) | The `Mon` to `Sun` row |
 | Days of this month | Normal day numbers |

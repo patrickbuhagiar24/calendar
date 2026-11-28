@@ -206,7 +206,7 @@ def main():
 
     # The colour column of the format list offers colours by name.
     named = schema["panel-format-parts"]["columns"][1]["options"]
-    check(named.get("Default") == "theme", "the colour column starts with the default")
+    check("Default" not in named, "the colour column has no default to fall back on")
     for name in ("Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Pink"):
         value = named.get(name)
         check(isinstance(value, str) and re.match(r"^#[0-9a-f]{6}$", value),

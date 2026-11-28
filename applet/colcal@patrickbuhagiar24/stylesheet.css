@@ -177,3 +177,15 @@
 .cc-swatch-selected {
     border: 2px solid #ffffff;
 }
+
+.cc-builder-hint {
+    font-size: 10px;
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+.cc-format-pieces {
+    spacing: 2px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}

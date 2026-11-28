@@ -56,13 +56,14 @@ check(holidays.length === 2, "two holidays parsed");
 check(Calendar.findHoliday(holidays, new Date(2026, 11, 25)).name === "Christmas Day",
     "recurring holiday found");
 
-let palette = Palettes.resolve("mint-dark", {});
-check(palette.dayCell === "#e8eaed", "Mint dark day colour");
+let palette = Palettes.resolve({});
+check(palette.dayCell === "#e8eaed", "the default day colour");
 check(Calendar.normalizeColour(palette.todayBackground) === "#3f7a1f", "today background colour");
 check(Calendar.normalizeColour("not a colour") === null, "invalid colours are rejected");
 
-let custom = Palettes.resolve("custom", { panelDay: "#123456" });
-check(custom.panelDay === "#123456", "custom palette values are used");
+let chosen = Palettes.resolve({ panelDay: "#123456" });
+check(chosen.panelDay === "#123456", "a colour setting is used");
+check(chosen.grid === Palettes.DEFAULTS.grid, "the other roles keep their defaults");
 
 let time = GLib.DateTime.new_local(2026, 11, 28, 9, 30, 0);
 check(time.format("%A") === "Saturday", "GLib formats the weekday");

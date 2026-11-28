@@ -133,19 +133,6 @@ code { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 .feature h3 { margin: 0 0 6px; font-size: 1rem; }
 .feature p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 
-.schemes { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
-.scheme {
-    flex: 1 1 140px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 10px 12px;
-    background: var(--card-soft);
-    font-size: 0.8rem;
-    color: var(--muted);
-}
-.swatches { display: flex; gap: 4px; margin-bottom: 6px; }
-.swatches span { width: 16px; height: 16px; border-radius: 4px; display: inline-block; }
-
 table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-weight: 500; }
@@ -219,37 +206,14 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
             <div class="cal-footer">Remembrance Day (11 Nov)</div>
         </div>
         <p style="margin-top:14px">Weekend days, holidays, today and days of other months each use their
-            own colour. The preview above uses the Mint dark scheme.</p>
+            own colour. The preview above uses the default colours.</p>
     </div>
 </div>
 
-<h2 class="section">Colour schemes</h2>
-<div class="schemes">
-    <div class="scheme">
-        <div class="swatches"><span style="background:#2b2e31"></span><span style="background:#e8eaed"></span><span style="background:#ff8a80"></span><span style="background:#3f7a1f"></span><span style="background:#ffd166"></span></div>
-        Mint dark
-    </div>
-    <div class="scheme">
-        <div class="swatches"><span style="background:#ffffff"></span><span style="background:#1f2328"></span><span style="background:#cf222e"></span><span style="background:#4e8a2a"></span><span style="background:#8a5a00"></span></div>
-        Mint light
-    </div>
-    <div class="scheme">
-        <div class="swatches"><span style="background:#002b36"></span><span style="background:#93a1a1"></span><span style="background:#cb4b16"></span><span style="background:#268bd2"></span><span style="background:#b58900"></span></div>
-        Solarized dark
-    </div>
-    <div class="scheme">
-        <div class="swatches"><span style="background:#2e3440"></span><span style="background:#e5e9f0"></span><span style="background:#bf616a"></span><span style="background:#88c0d0"></span><span style="background:#ebcb8b"></span></div>
-        Nord
-    </div>
-    <div class="scheme">
-        <div class="swatches"><span style="background:#383838"></span><span style="background:#ffffff"></span><span style="background:#87b158"></span><span style="background:#4aa3df"></span><span style="background:#f5c211"></span></div>
-        Cinnamon theme
-    </div>
-    <div class="scheme">
-        <div class="swatches"><span style="background:#123456"></span><span style="background:#abcdef"></span><span style="background:#ff00ff"></span><span style="background:#00c8ff"></span><span style="background:#ffcc00"></span></div>
-        Colour every part myself
-    </div>
-</div>
+<h2 class="section">Colours</h2>
+<p>There are no colour schemes: every part of the applet has one colour setting, and the applet is
+    drawn with exactly the colours you set. The settings start at the colours of the dark panel
+    Linux Mint ships with.</p>
 
 <div class="features">
     <div class="feature">
@@ -269,8 +233,8 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
         <p><em>Panel date format</em> in Configure is the format: add a row, pick a token or a
             symbol, move it with the arrows, delete it with the minus button, and the panel follows.
             The row is the piece, so its colour, its size as a percentage of the panel font and its
-            weight are in the same row, and a piece can take a colour of its own from six custom
-            colours that ignore the colour scheme. <code>{newline}</code> breaks the panel into a second row,
+            weight are in the same row, and a piece can name its own colour (<code>Yellow</code>,
+            <code>Red</code>, <code>Blue</code>, ...). <code>{newline}</code> breaks the panel into a second row,
             and <em>Panel text position</em> lines the rows up on the left, in the middle or on the
             right.</p>
     </div>
@@ -286,9 +250,9 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
             in the footer.</p>
     </div>
     <div class="feature">
-        <h3>Follows the desktop</h3>
-        <p>Pick a built-in scheme, follow the Cinnamon theme, or switch on
-            <em>Colour every part myself</em> and set every one of the settings yourself.</p>
+        <h3>No scheme in the way</h3>
+        <p>One colour setting per part of the applet, from the panel text to the grid lines, plus
+            a dozen named colours a piece of the format can name directly.</p>
     </div>
 </div>
 

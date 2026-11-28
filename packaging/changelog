@@ -1,3 +1,23 @@
+cinnamon-applet-colcal (1.4.0) stable; urgency=medium
+
+  * Removed the colour schemes.  Five schemes and a switch that replaced all of
+    them with hand picked colours meant that picking one colour could repaint
+    the whole applet, and that a colour setting did nothing until the switch
+    was found.  Every part now has one colour setting, the applet is drawn with
+    exactly the colours that are set, and the settings start at the colours of
+    the dark panel Linux Mint ships with.
+  * The colour column of the panel date format lists colours by name: Default,
+    Red, Orange, Yellow, Green, Teal, Blue, Purple, Pink, Brown, Grey, White
+    and Black.  A piece that names a colour is drawn in it; a piece left on
+    Default still follows the colour of its role, so the weekday setting still
+    colours every weekday piece.
+  * The six Custom piece colours are gone with the switch: a colour by name is
+    the same idea without a second setting to find.
+  * The three colour groups are now called Panel colours, Calendar window
+    colours and Day grid colours, and they are always visible.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 29 Nov 2026 19:00:00 +0000
+
 cinnamon-applet-colcal (1.3.0) stable; urgency=medium
 
   * The colour column of the panel date format offers six custom colours next

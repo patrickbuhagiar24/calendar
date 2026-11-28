@@ -72,30 +72,19 @@
                 "type": "string",
                 "default": "theme",
                 "options": {
-                    "Theme": "theme",
-                    "Plain text": "panelText",
-                    "Weekday": "panelWeekday",
-                    "Day number": "panelDay",
-                    "Month": "panelMonth",
-                    "Year": "panelYear",
-                    "Time": "panelTime",
-                    "Hour": "panelHour",
-                    "Minute": "panelMinute",
-                    "Second": "panelSecond",
-                    "AM and PM": "panelAmpm",
-                    "Week number": "panelWeek",
-                    "Comma and semicolon": "panelComma",
-                    "Full stop": "panelDot",
-                    "Dash and underscore": "panelDash",
-                    "Slash and backslash": "panelSlash",
-                    "Colon": "panelColon",
-                    "Other separators": "panelOtherSeparator",
-                    "Custom 1": "custom1",
-                    "Custom 2": "custom2",
-                    "Custom 3": "custom3",
-                    "Custom 4": "custom4",
-                    "Custom 5": "custom5",
-                    "Custom 6": "custom6"
+                    "Default": "theme",
+                    "Red": "#e5484d",
+                    "Orange": "#f76b15",
+                    "Yellow": "#ffd166",
+                    "Green": "#46a758",
+                    "Teal": "#12a594",
+                    "Blue": "#3b82f6",
+                    "Purple": "#8b5cf6",
+                    "Pink": "#ec4899",
+                    "Brown": "#a9744f",
+                    "Grey": "#9aa0a6",
+                    "White": "#ffffff",
+                    "Black": "#1f2328"
                 }
             },
             {
@@ -205,69 +194,6 @@
             "Light": "light"
         }
     },
-    "section-piece-colours": {
-        "type": "section",
-        "description": "Custom piece colours"
-    },
-    "piece-colour-1": {
-        "type": "colorchooser",
-        "default": "#e8eaed",
-        "description": "Custom colour 1",
-        "tooltip": "A piece set to Custom 1 uses this colour, whatever the colour scheme is."
-    },
-    "piece-colour-2": {
-        "type": "colorchooser",
-        "default": "#e8eaed",
-        "description": "Custom colour 2",
-        "tooltip": "A piece set to Custom 2 uses this colour, whatever the colour scheme is."
-    },
-    "piece-colour-3": {
-        "type": "colorchooser",
-        "default": "#e8eaed",
-        "description": "Custom colour 3",
-        "tooltip": "A piece set to Custom 3 uses this colour, whatever the colour scheme is."
-    },
-    "piece-colour-4": {
-        "type": "colorchooser",
-        "default": "#e8eaed",
-        "description": "Custom colour 4",
-        "tooltip": "A piece set to Custom 4 uses this colour, whatever the colour scheme is."
-    },
-    "piece-colour-5": {
-        "type": "colorchooser",
-        "default": "#e8eaed",
-        "description": "Custom colour 5",
-        "tooltip": "A piece set to Custom 5 uses this colour, whatever the colour scheme is."
-    },
-    "piece-colour-6": {
-        "type": "colorchooser",
-        "default": "#e8eaed",
-        "description": "Custom colour 6",
-        "tooltip": "A piece set to Custom 6 uses this colour, whatever the colour scheme is."
-    },
-    "section-colours": {
-        "type": "section",
-        "description": "Colours"
-    },
-    "colour-scheme": {
-        "type": "combobox",
-        "default": "mint-dark",
-        "description": "Colour scheme",
-        "tooltip": "Pick a ready made palette or follow the Cinnamon theme.  Turn on \"Colour every part myself\" below to ignore the scheme and set every colour here.",
-        "options": {
-            "Mint dark": "mint-dark",
-            "Mint light": "mint-light",
-            "Solarized dark": "solarized-dark",
-            "Nord": "nord",
-            "Follow the Cinnamon theme": "theme"
-        }
-    },
-    "custom-colours": {
-        "type": "switch",
-        "default": false,
-        "description": "Colour every part myself",
-        "tooltip": "Ignore the colour scheme and give every token, every separator and every part of the calendar window its own colour."
-    },
     "section-window": {
         "type": "section",
         "description": "Calendar window"
@@ -335,230 +261,195 @@
     },
     "section-custom-panel": {
         "type": "section",
-        "description": "Custom colours: panel"
+        "description": "Panel colours"
     },
     "custom-panel-text-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
         "description": "Plain text",
-        "dependency": "custom-colours",
         "tooltip": "Words and spaces outside the tokens. The separators below have their own colours."
     },
     "custom-panel-comma-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
-        "description": "Comma and semicolon",
-        "dependency": "custom-colours"
+        "description": "Comma and semicolon"
     },
     "custom-panel-dot-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
-        "description": "Full stop",
-        "dependency": "custom-colours"
+        "description": "Full stop"
     },
     "custom-panel-dash-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
-        "description": "Dash and underscore",
-        "dependency": "custom-colours"
+        "description": "Dash and underscore"
     },
     "custom-panel-slash-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
-        "description": "Slash and backslash",
-        "dependency": "custom-colours"
+        "description": "Slash and backslash"
     },
     "custom-panel-colon-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
-        "description": "Colon",
-        "dependency": "custom-colours"
+        "description": "Colon"
     },
     "custom-panel-other-separator-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
         "description": "Other separators",
-        "dependency": "custom-colours",
         "tooltip": "Any other punctuation, for example | ( ) [ ] @ # +."
     },
     "custom-panel-weekday-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
-        "description": "Weekday",
-        "dependency": "custom-colours"
+        "description": "Weekday"
     },
     "custom-panel-day-colour": {
         "type": "colorchooser",
         "default": "#ffffff",
-        "description": "Day number",
-        "dependency": "custom-colours"
+        "description": "Day number"
     },
     "custom-panel-month-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
-        "description": "Month",
-        "dependency": "custom-colours"
+        "description": "Month"
     },
     "custom-panel-year-colour": {
         "type": "colorchooser",
         "default": "#ffffff",
-        "description": "Year",
-        "dependency": "custom-colours"
+        "description": "Year"
     },
     "custom-panel-time-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
-        "description": "Time",
-        "dependency": "custom-colours"
+        "description": "Time"
     },
     "custom-panel-hour-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
         "description": "Hour",
-        "tooltip": "The hour tokens: {hour-24}, {hour-12}, {hour-12-unpadded}.",
-        "dependency": "custom-colours"
+        "tooltip": "The hour tokens: {hour-24}, {hour-12}, {hour-12-unpadded}."
     },
     "custom-panel-minute-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
         "description": "Minute",
-        "tooltip": "The {minute} token.",
-        "dependency": "custom-colours"
+        "tooltip": "The {minute} token."
     },
     "custom-panel-second-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
         "description": "Second",
-        "tooltip": "The {second} and {nanoseconds} tokens.",
-        "dependency": "custom-colours"
+        "tooltip": "The {second} and {nanoseconds} tokens."
     },
     "custom-panel-ampm-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
         "description": "AM and PM",
-        "tooltip": "The {ampm} and {ampm-lower} tokens.",
-        "dependency": "custom-colours"
+        "tooltip": "The {ampm} and {ampm-lower} tokens."
     },
     "custom-panel-week-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
-        "description": "Week number",
-        "dependency": "custom-colours"
+        "description": "Week number"
     },
     "section-custom-window": {
         "type": "section",
-        "description": "Custom colours: calendar window"
+        "description": "Calendar window colours"
     },
     "custom-popup-background-colour": {
         "type": "colorchooser",
         "default": "#2b2e31",
-        "description": "Window background",
-        "dependency": "custom-colours"
+        "description": "Window background"
     },
     "custom-header-colour": {
         "type": "colorchooser",
         "default": "#ffffff",
-        "description": "Header month",
-        "dependency": "custom-colours"
+        "description": "Header month"
     },
     "custom-header-year-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
-        "description": "Header year",
-        "dependency": "custom-colours"
+        "description": "Header year"
     },
     "custom-nav-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
-        "description": "Previous and next arrows",
-        "dependency": "custom-colours"
+        "description": "Previous and next arrows"
     },
     "custom-weekday-header-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
-        "description": "Weekday headings",
-        "dependency": "custom-colours"
+        "description": "Weekday headings"
     },
     "custom-weekday-header-background-colour": {
         "type": "colorchooser",
         "default": "#34383c",
-        "description": "Weekday heading background",
-        "dependency": "custom-colours"
+        "description": "Weekday heading background"
     },
     "custom-footer-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
-        "description": "Holiday list in the footer",
-        "dependency": "custom-colours"
+        "description": "Holiday list in the footer"
     },
     "section-custom-grid": {
         "type": "section",
-        "description": "Custom colours: day grid"
+        "description": "Day grid colours"
     },
     "custom-day-cell-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
-        "description": "Days of this month",
-        "dependency": "custom-colours"
+        "description": "Days of this month"
     },
     "custom-weekend-cell-colour": {
         "type": "colorchooser",
         "default": "#ff8a80",
-        "description": "Weekend days",
-        "dependency": "custom-colours"
+        "description": "Weekend days"
     },
     "custom-weekend-cell-background-colour": {
         "type": "colorchooser",
         "default": "#302c2c",
-        "description": "Weekend day background",
-        "dependency": "custom-colours"
+        "description": "Weekend day background"
     },
     "custom-other-month-colour": {
         "type": "colorchooser",
         "default": "#6b7075",
-        "description": "Days of other months",
-        "dependency": "custom-colours"
+        "description": "Days of other months"
     },
     "custom-today-colour": {
         "type": "colorchooser",
         "default": "#ffffff",
-        "description": "Today text",
-        "dependency": "custom-colours"
+        "description": "Today text"
     },
     "custom-today-background-colour": {
         "type": "colorchooser",
         "default": "#3f7a1f",
-        "description": "Today background",
-        "dependency": "custom-colours"
+        "description": "Today background"
     },
     "custom-holiday-colour": {
         "type": "colorchooser",
         "default": "#ffd166",
-        "description": "Holiday text",
-        "dependency": "custom-colours"
+        "description": "Holiday text"
     },
     "custom-holiday-background-colour": {
         "type": "colorchooser",
         "default": "#3b352a",
-        "description": "Holiday background",
-        "dependency": "custom-colours"
+        "description": "Holiday background"
     },
     "custom-week-number-colour": {
         "type": "colorchooser",
         "default": "#7f858b",
-        "description": "Week number text",
-        "dependency": "custom-colours"
+        "description": "Week number text"
     },
     "custom-week-number-background-colour": {
         "type": "colorchooser",
         "default": "#34383c",
-        "description": "Week number background",
-        "dependency": "custom-colours"
+        "description": "Week number background"
     },
     "custom-grid-colour": {
         "type": "colorchooser",
         "default": "#3b3f43",
-        "description": "Grid lines",
-        "dependency": "custom-colours"
+        "description": "Grid lines"
     }
 }

@@ -55,6 +55,7 @@ const WIDGET_PROPERTIES = {
     Label: new Set(["clutter_text"]),
     Button: new Set([]),
     Bin: new Set([]),
+    Widget: new Set([]),
     Icon: new Set(["icon_name", "gicon", "icon_size", "icon_type"])
 };
 
@@ -226,6 +227,13 @@ class FakeButton extends FakeActor {
     }
 }
 
+class FakeWidget extends FakeActor {
+    constructor(props) {
+        checkProperties("Widget", props);
+        super(props);
+    }
+}
+
 class FakeIcon extends FakeActor {
     constructor(props) {
         checkProperties("Icon", props);
@@ -242,6 +250,7 @@ const St = {
     BoxLayout: FakeBoxLayout,
     Bin: FakeBin,
     Button: FakeButton,
+    Widget: FakeWidget,
     Icon: FakeIcon,
     Side: { TOP: 0, RIGHT: 1, BOTTOM: 2, LEFT: 3 },
     Align: { START: 0, MIDDLE: 1, END: 2, CENTER: 3, FILL: 4 }
@@ -690,24 +699,48 @@ let pipeEntry = applet._tokenLabels.find((entry) => entry.label.text === "|");
 check(pipeEntry !== undefined && pipeEntry.role === "panelOtherSeparator",
     "other punctuation uses the other separator role");
 
-/* Font size and weight per token. */
-setPanelFormat( "{weekday-short} {day} {day-2} {month-short}");
-applet._settings.setValue("token-day-font-size", 20);
-applet._settings.setValue("token-day-font-weight", "bold");
+/* A row of the list is the piece: colour, size and weight live there. */
+function setPanelRows(rows) {
+    applet._settings.setValue("panel-format-parts", rows);
+}
+
+setPanelRows([
+    { piece: "{weekday-short}" },
+    { piece: " " },
+    { piece: "{day}", size: 60, weight: "bold" },
+    { piece: " " },
+    { piece: "{day-2}", colour: "panelMonth" },
+    { piece: " " },
+    { piece: "{month-short}" }
+]);
 
 let dayEntry = applet._tokenLabels.find((entry) => entry.token === "day");
 let weekdayEntry = applet._tokenLabels.find((entry) => entry.token === "weekday-short");
 let dayTwoEntry = applet._tokenLabels.find((entry) => entry.token === "day-2");
-check(dayEntry.label.style.indexOf("font-size: 20px") !== -1, "the day token gets its own font size");
-check(dayEntry.label.style.indexOf("font-weight: 700") !== -1, "the day token gets its own font weight");
-check(weekdayEntry.label.style.indexOf("font-size") === -1, "other tokens keep the panel font size");
-check(dayTwoEntry.label.style.indexOf("font-size") === -1,
-    "tokens that share a colour can still have different fonts");
+equal(labelTexts(applet.actor).join(""), "Sat 28 28 Nov", "each row still draws its piece");
+check(dayEntry.label.style.indexOf("font-size: 160%") !== -1, "a row can enlarge its piece");
+check(dayEntry.label.style.indexOf("font-weight: 700") !== -1, "a row can embolden its piece");
+check(weekdayEntry.label.style.indexOf("font-size") === -1, "the other rows keep the panel font");
+check(weekdayEntry.label.style.indexOf("font-weight") === -1, "the other rows keep the panel weight");
+check(dayTwoEntry.label.style.indexOf("#9aa0a6") !== -1,
+    "a row can borrow another colour role for its piece");
+check(dayEntry.label.style.indexOf("#ffffff") !== -1, "a row with no colour keeps its role colour");
 
-applet._settings.setValue("token-day-font-size", 0);
-applet._settings.setValue("token-day-font-weight", "theme");
-check(dayEntry.label.style.indexOf("font-size") === -1, "font size 0 falls back to the panel font");
-check(dayEntry.label.style.indexOf("font-weight") === -1, "the theme weight adds no font weight");
+setPanelRows([
+    { piece: "{weekday-short}", size: -50 },
+    { piece: " " },
+    { piece: "{day}", size: -500 }
+]);
+const tinyEntry = applet._tokenLabels.find((entry) => entry.token === "day");
+check(tinyEntry.label.style.indexOf("font-size: 10%") !== -1, "a tiny size stops at ten percent");
+setPanelFormat( "{weekday-short} {day} {month-short}");
+
+/* Rows that only carry a piece fall back to the theme look. */
+setPanelRows([{ piece: "{day}" }]);
+equal(applet._tokenLabels[0].label.style.indexOf("font-size"), -1,
+    "a piece with no size uses the panel font");
+equal(applet._tokenLabels[0].label.style.indexOf("font-weight"), -1,
+    "a piece with no weight uses the panel weight");
 
 setPanelFormat( "{weekday-short}, {day} {month-short}");
 equal(labelTexts(applet.actor).join(""), "Sat, 28 Nov", "format can be restored after the font tests");
@@ -733,8 +766,39 @@ equal(applet._tokenLabels.filter((entry) => entry.token === "newline").length, 0
     "the newline token draws no label of its own");
 
 setPanelFormat( "{day} {month-num}");
-equal(applet._panelBox.get_children().length, 3, "a single line format stays flat");
+equal(applet._panelBox.get_children().length, 1, "a single line format is one row");
+equal(applet._panelBox.get_children()[0].get_children().length, 3,
+    "the row holds the pieces of the line");
 check(applet._panelBox.vertical === false, "a single line format is not stacked");
+
+/* Panel text position: left, centre and right of the widest row. */
+setPanelFormat( "{weekday-short}{newline}{day} {month-short}");
+const alignRows = () => applet._panelBox.get_children();
+
+equal(alignRows()[0].get_children()[0].text, "Sat", "the left position starts at the edge");
+check(!alignRows()[0].get_children().some((child) => child instanceof FakeWidget),
+    "the left position adds no spacer");
+
+applet._settings.setValue("panel-text-align", "center");
+check(alignRows()[0].get_children()[0] instanceof FakeWidget &&
+    alignRows()[0].get_children()[1].text === "Sat",
+    "the centre position pushes the short row inwards");
+check(alignRows()[0].get_children()[alignRows()[0].get_children().length - 1] instanceof FakeWidget,
+    "the centre position adds space on both sides");
+equal(alignRows()[1].get_children().map((child) => child.text).join(""), "28 Nov",
+    "the text of the row is unchanged by the position");
+
+applet._settings.setValue("panel-text-align", "right");
+check(alignRows()[0].get_children()[0] instanceof FakeWidget,
+    "the right position pushes the short row to the end");
+equal(alignRows()[0].get_children()[1].text, "Sat", "the piece follows the spacer");
+equal(alignRows()[0].get_children().length, 2, "the right position adds one spacer");
+
+applet._settings.setValue("panel-text-align", "left");
+check(!alignRows()[0].get_children().some((child) => child instanceof FakeWidget),
+    "the position can be set back to the left");
+
+setPanelFormat( "{day} {month-num}");
 
 setPanelFormat( "{second}");
 const clockBefore = clock.timers.length;

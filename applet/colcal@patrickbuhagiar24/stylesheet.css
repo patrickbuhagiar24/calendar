@@ -109,6 +109,12 @@
     font-style: italic;
 }
 
+/* One row of the panel format.  The pieces sit next to each other with no
+ * gap, because a gap would be added to the spaces the format already has. */
 .cc-panel-row {
-    spacing: 4px;
+    spacing: 0;
+}
+
+.cc-panel-spacer {
+    min-width: 0;
 }

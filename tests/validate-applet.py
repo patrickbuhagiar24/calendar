@@ -134,10 +134,6 @@ def main():
     tokens_source = read(os.path.join(APPLET_DIR, "calendar.js"))
     token_names = re.findall(r'"([a-z0-9-]+)"', re.search(
         r"var TOKEN_NAMES = \[(.*?)\];", tokens_source, re.S).group(1))
-    for token in token_names:
-        bound.add("token-%s-font-size" % token)
-        bound.add("token-%s-font-weight" % token)
-
 
     for key in bound:
         check(key in schema, "applet.js binds a setting that exists in the schema: %s" % key)
@@ -164,15 +160,20 @@ def main():
         check("\"%s\": \"%s\"" % (kind, role) in applet_js,
               "applet.js maps the %s separator to its role" % kind)
 
-    # Every token needs its own font size and font weight setting; applet.js
-    # binds them from a loop, so they are not literal keys in the source.
+    # The appearance of a piece lives in its row of the format list, so every
+    # token is an option of the piece column and needs no setting of its own.
     tokens = re.findall(r'"([a-z0-9-]+)"', re.search(r"var TOKEN_NAMES = \[(.*?)\];", calendar_js, re.S).group(1))
     check(len(tokens) >= 28, "calendar.js knows every token (%d)" % len(tokens))
+
+    list_columns = {column["id"]: column for column in schema["panel-format-parts"]["columns"]}
+    check("colour" in list_columns, "a piece has a colour column")
+    check(list_columns.get("size", {}).get("type") == "integer", "a piece has a size column")
+    check("weight" in list_columns, "a piece has a weight column")
     for token in tokens:
-        for suffix in ("font-size", "font-weight"):
-            key = "token-%s-%s" % (token, suffix)
-            check(key in schema, "schema defines " + key)
-            bound.add(key)
+        check("{%s}" % token in list_columns["piece"]["options"].values(),
+              "the format list can add the %s token" % token)
+        check("token-%s-font-size" % token not in schema,
+              "the %s token needs no font size setting of its own" % token)
 
     # Every token the tokenizer knows must have a colour role in applet.js.
     for token in token_names:

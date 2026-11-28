@@ -268,20 +268,51 @@ equal(customPalette.panelText, null, "unset custom values fall back to the theme
 let unknownScheme = Palettes.resolve("does-not-exist", {});
 equal(unknownScheme.panelText, null, "unknown scheme falls back to the theme palette");
 
-/* -------------------------------------------------- panel token fonts */
+/* ------------------------------------------------------ the piece rows */
 
-const fontSchema = JSON.parse(fs.readFileSync(SCHEMA_PATH, "utf8"));
+const rowSchema = JSON.parse(fs.readFileSync(SCHEMA_PATH, "utf8"));
+const rowColumns = {};
+rowSchema["panel-format-parts"].columns.forEach((column) => {
+    rowColumns[column.id] = column;
+});
+
+equal(Object.keys(rowColumns).join(","), "piece,colour,size,weight",
+    "a row of the list is the piece and how it looks");
+check(!Object.prototype.hasOwnProperty.call(rowSchema, "section-token-fonts"),
+    "the separate font per token section is gone");
 
 Calendar.TOKEN_NAMES.forEach((token) => {
-    const sizeKey = "token-" + token + "-font-size";
-    const weightKey = "token-" + token + "-font-weight";
-    check(Object.prototype.hasOwnProperty.call(fontSchema, sizeKey), "schema defines " + sizeKey);
-    check(Object.prototype.hasOwnProperty.call(fontSchema, weightKey), "schema defines " + weightKey);
-    equal(fontSchema[sizeKey].default, 0, sizeKey + " defaults to the panel font size");
-    equal(fontSchema[weightKey].default, "theme", weightKey + " defaults to the theme weight");
-    check(fontSchema[weightKey].options["Bold"] === "bold", weightKey + " offers bold");
-    check(fontSchema[weightKey].options["Light"] === "light", weightKey + " offers light");
+    check(!Object.prototype.hasOwnProperty.call(rowSchema, "token-" + token + "-font-size"),
+        "no font size setting for " + token);
+    check(!Object.prototype.hasOwnProperty.call(rowSchema, "token-" + token + "-font-weight"),
+        "no font weight setting for " + token);
 });
+
+/* The colour column offers the same choices the format builder did: the theme
+ * colour plus one entry per colour role of the panel. */
+const panelRoles = Palettes.ROLES.filter((role) => role.indexOf("panel") === 0);
+const colourValues = Object.values(rowColumns.colour.options);
+equal(colourValues.length, panelRoles.length + 1, "the colour column offers every panel role");
+equal(colourValues[0], "theme", "the first colour choice is the theme");
+panelRoles.forEach((role) => {
+    check(colourValues.indexOf(role) !== -1, "the colour column offers " + role);
+});
+equal(rowColumns.colour.default, "theme", "a new row uses the theme colour");
+
+/* The size is a percentage of the panel font, the weight the same four values
+ * the panel font weight has. */
+equal(rowColumns.size.type, "integer", "the size is a whole number");
+equal(rowColumns.size.default, 0, "a new row keeps the panel font size");
+check(rowColumns.size.min < 0 && rowColumns.size.max > 0, "the size can grow and shrink");
+equal(Object.keys(rowColumns.weight.options).join(","), "Theme default,Normal,Bold,Light",
+    "the weight column offers the four weights");
+equal(rowColumns.weight.default, "theme", "a new row uses the panel weight");
+
+/* Panel text position. */
+const align = rowSchema["panel-text-align"];
+equal(align.type, "combobox", "the panel text position is a drop down");
+equal(Object.keys(align.options).join(","), "Left,Centre,Right", "the position has three choices");
+equal(align.default, "left", "the panel text starts on the left");
 
 const separatorRoles = ["panelComma", "panelDot", "panelDash", "panelSlash", "panelColon", "panelOtherSeparator"];
 separatorRoles.forEach((role) => {
@@ -312,16 +343,14 @@ Palettes.ROLES.forEach((role) => {
         "custom default for " + role + " matches the Mint dark palette");
 });
 
-/* Every token parses, and every token has a font size and weight setting. */
+/* Every token parses, and every token is a piece of the format. */
 equal(new Set(Calendar.TOKEN_NAMES).size, Calendar.TOKEN_NAMES.length, "token names are unique");
 Calendar.TOKEN_NAMES.forEach((token) => {
     const segments = Calendar.parseSegments("{" + token + "}");
     check(segments.length === 1 && segments[0].type === "token" && segments[0].name === token,
         "{" + token + "} parses as one token");
-    check(Object.prototype.hasOwnProperty.call(schema, "token-" + token + "-font-size"),
-        "schema has a font size for " + token);
-    check(Object.prototype.hasOwnProperty.call(schema, "token-" + token + "-font-weight"),
-        "schema has a font weight for " + token);
+    check(Object.values(schema["panel-format-parts"].columns[0].options).indexOf("{" + token + "}") !== -1,
+        "schema can add the " + token + " token to the format");
 });
 
 check(Calendar.TOKEN_NAMES.indexOf("percent") !== -1, "the percent token exists");
@@ -331,7 +360,7 @@ equal(Calendar.parseSegments("{percent}{newline}").length, 2, "percent and newli
 const formatList = schema["panel-format-parts"];
 check(!("panel-format" in schema), "the typed panel format is gone; the list is the format");
 equal(formatList.type, "list", "the panel date format is a list of pieces");
-equal(formatList.columns.length, 1, "the list has one column");
+equal(formatList.columns.length, 4, "the list has one column per thing a piece has");
 equal(formatList.columns[0].id, "piece", "the column is a piece");
 equal(formatList.columns[0].type, "string", "a piece is a string");
 

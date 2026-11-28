@@ -6,12 +6,13 @@
     "panel-format-parts": {
         "type": "list",
         "description": "Panel date format",
-        "tooltip": "Add a row for every piece of the panel date, pick a token or a separator, and use the arrow buttons to move a row and the minus button to delete it. Every change writes the panel date format below.",
+        "tooltip": "Every row is one piece of the panel date: pick a token or a symbol, give it a colour, a size and a weight, and use the arrow buttons to move a row and the minus button to delete it. The row is the piece, so everything about a piece is set in one place.",
         "columns": [
             {
                 "id": "piece",
                 "title": "Piece",
                 "type": "string",
+                "default": "{day}",
                 "options": {
                     "weekday": "{weekday}",
                     "weekday-short": "{weekday-short}",
@@ -64,26 +65,99 @@
                     "pipe": "|",
                     "percent sign": "%"
                 }
+            },
+            {
+                "id": "colour",
+                "title": "Colour",
+                "type": "string",
+                "default": "theme",
+                "options": {
+                    "Theme": "theme",
+                    "Plain text": "panelText",
+                    "Weekday": "panelWeekday",
+                    "Day number": "panelDay",
+                    "Month": "panelMonth",
+                    "Year": "panelYear",
+                    "Time": "panelTime",
+                    "Hour": "panelHour",
+                    "Minute": "panelMinute",
+                    "Second": "panelSecond",
+                    "AM and PM": "panelAmpm",
+                    "Week number": "panelWeek",
+                    "Comma and semicolon": "panelComma",
+                    "Full stop": "panelDot",
+                    "Dash and underscore": "panelDash",
+                    "Slash and backslash": "panelSlash",
+                    "Colon": "panelColon",
+                    "Other separators": "panelOtherSeparator"
+                }
+            },
+            {
+                "id": "size",
+                "title": "Size (%)",
+                "type": "integer",
+                "default": 0,
+                "min": -60,
+                "max": 200,
+                "step": 10,
+                "units": "%"
+            },
+            {
+                "id": "weight",
+                "title": "Weight",
+                "type": "string",
+                "default": "theme",
+                "options": {
+                    "Theme default": "theme",
+                    "Normal": "normal",
+                    "Bold": "bold",
+                    "Light": "light"
+                }
             }
         ],
         "default": [
             {
-                "piece": "{weekday-short}"
+                "piece": "{weekday-short}",
+                "colour": "theme",
+                "size": 0,
+                "weight": "theme"
             },
             {
-                "piece": ", "
+                "piece": ", ",
+                "colour": "theme",
+                "size": 0,
+                "weight": "theme"
             },
             {
-                "piece": "{day}"
+                "piece": "{day}",
+                "colour": "theme",
+                "size": 0,
+                "weight": "theme"
             },
             {
-                "piece": " "
+                "piece": " ",
+                "colour": "theme",
+                "size": 0,
+                "weight": "theme"
             },
             {
-                "piece": "{month-short}"
+                "piece": "{month-short}",
+                "colour": "theme",
+                "size": 0,
+                "weight": "theme"
             }
-        ],
-        "show-buttons": true
+        ]
+    },
+    "panel-text-align": {
+        "type": "combobox",
+        "default": "left",
+        "description": "Panel text position",
+        "tooltip": "Line the panel text up on the left, in the middle or on the right of the applet.",
+        "options": {
+            "Left": "left",
+            "Centre": "center",
+            "Right": "right"
+        }
     },
     "time-format": {
         "type": "entry",
@@ -117,642 +191,6 @@
         "type": "combobox",
         "default": "theme",
         "description": "Panel font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "section-token-fonts": {
-        "type": "section",
-        "description": "Font per token"
-    },
-    "token-weekday-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Weekday font size",
-        "tooltip": "Applies to the {weekday} token only. Set to 0 to use the panel font size."
-    },
-    "token-weekday-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Weekday font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-weekday-short-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Weekday (short) font size",
-        "tooltip": "Applies to the {weekday-short} token only. Set to 0 to use the panel font size."
-    },
-    "token-weekday-short-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Weekday (short) font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-weekday-num-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Weekday number font size",
-        "tooltip": "Applies to the {weekday-num} token only. Set to 0 to use the panel font size."
-    },
-    "token-weekday-num-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Weekday number font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-day-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Day number font size",
-        "tooltip": "Applies to the {day} token only (the day as 8, no leading zero). Set to 0 to use the panel font size."
-    },
-    "token-day-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Day number font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-day-2-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Day number (two digits) font size",
-        "tooltip": "Applies to the {day-2} token only (the day as 08, two digits). Set to 0 to use the panel font size."
-    },
-    "token-day-2-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Day number (two digits) font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-day-of-year-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Day of the year font size",
-        "tooltip": "Applies to the {day-of-year} token only. Set to 0 to use the panel font size."
-    },
-    "token-day-of-year-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Day of the year font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-month-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Month font size",
-        "tooltip": "Applies to the {month} token only. Set to 0 to use the panel font size."
-    },
-    "token-month-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Month font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-month-short-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Month (short) font size",
-        "tooltip": "Applies to the {month-short} token only. Set to 0 to use the panel font size."
-    },
-    "token-month-short-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Month (short) font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-month-num-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Month number font size",
-        "tooltip": "Applies to the {month-num} token only (the month as 3, no leading zero)."
-    },
-    "token-month-num-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Month number font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        },
-        "tooltip": "Applies to the {month-num} token only (the month as 3, no leading zero)."
-    },
-    "token-month-num-2-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Month number (two digits) font size",
-        "tooltip": "Applies to the {month-num-2} token only (the month as 03, two digits)."
-    },
-    "token-month-num-2-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Month number (two digits) font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        },
-        "tooltip": "Applies to the {month-num-2} token only (the month as 03, two digits)."
-    },
-    "token-year-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Year font size",
-        "tooltip": "Applies to the {year} token only. Set to 0 to use the panel font size."
-    },
-    "token-year-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Year font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-year-2-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Year (two digits) font size",
-        "tooltip": "Applies to the {year-2} token only. Set to 0 to use the panel font size."
-    },
-    "token-year-2-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Year (two digits) font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-week-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Week number (ISO) font size",
-        "tooltip": "Applies to the {week} token only. Set to 0 to use the panel font size."
-    },
-    "token-week-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Week number (ISO) font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-week-sun-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Week number (Sunday first) font size",
-        "tooltip": "Applies to the {week-sun} token only. Set to 0 to use the panel font size."
-    },
-    "token-week-sun-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Week number (Sunday first) font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-week-mon-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Week number (Monday first) font size",
-        "tooltip": "Applies to the {week-mon} token only. Set to 0 to use the panel font size."
-    },
-    "token-week-mon-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Week number (Monday first) font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-hour-24-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Hour (24 hour) font size",
-        "tooltip": "Applies to the {hour-24} token only. Set to 0 to use the panel font size."
-    },
-    "token-hour-24-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Hour (24 hour) font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-hour-12-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Hour (12 hour) font size",
-        "tooltip": "Applies to the {hour-12} token only. Set to 0 to use the panel font size."
-    },
-    "token-hour-12-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Hour (12 hour) font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-hour-12-unpadded-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Hour (12 hour, no leading zero) font size",
-        "tooltip": "Applies to the {hour-12-unpadded} token only. Set to 0 to use the panel font size."
-    },
-    "token-hour-12-unpadded-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Hour (12 hour, no leading zero) font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-minute-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Minute font size",
-        "tooltip": "Applies to the {minute} token only. Set to 0 to use the panel font size."
-    },
-    "token-minute-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Minute font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-second-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Second font size",
-        "tooltip": "Applies to the {second} token only. Set to 0 to use the panel font size."
-    },
-    "token-second-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Second font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-nanoseconds-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Fraction of a second font size",
-        "tooltip": "Applies to the {nanoseconds} token only. Set to 0 to use the panel font size."
-    },
-    "token-nanoseconds-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Fraction of a second font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-ampm-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "AM and PM font size",
-        "tooltip": "Applies to the {ampm} token only. Set to 0 to use the panel font size."
-    },
-    "token-ampm-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "AM and PM font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-ampm-lower-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "am and pm font size",
-        "tooltip": "Applies to the {ampm-lower} token only. Set to 0 to use the panel font size."
-    },
-    "token-ampm-lower-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "am and pm font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-time-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Time font size",
-        "tooltip": "Applies to the {time} token only. Set to 0 to use the panel font size."
-    },
-    "token-time-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Time font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-locale-time-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Local time font size",
-        "tooltip": "Applies to the {locale-time} token only. Set to 0 to use the panel font size."
-    },
-    "token-locale-time-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Local time font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-locale-date-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Local date font size",
-        "tooltip": "Applies to the {locale-date} token only. Set to 0 to use the panel font size."
-    },
-    "token-locale-date-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Local date font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-locale-datetime-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Local date and time font size",
-        "tooltip": "Applies to the {locale-datetime} token only. Set to 0 to use the panel font size."
-    },
-    "token-locale-datetime-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Local date and time font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-timezone-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Time zone font size",
-        "tooltip": "Applies to the {timezone} token only. Set to 0 to use the panel font size."
-    },
-    "token-timezone-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Time zone font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-percent-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Percent sign font size",
-        "tooltip": "Applies to the {percent} token only. Set to 0 to use the panel font size."
-    },
-    "token-percent-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Percent sign font weight",
-        "options": {
-            "Theme default": "theme",
-            "Normal": "normal",
-            "Bold": "bold",
-            "Light": "light"
-        }
-    },
-    "token-newline-font-size": {
-        "type": "spinbutton",
-        "default": 0,
-        "min": 0,
-        "max": 72,
-        "step": 1,
-        "units": "px",
-        "description": "Line break font size",
-        "tooltip": "Applies to the {newline} token only, which breaks the panel label into two lines."
-    },
-    "token-newline-font-weight": {
-        "type": "combobox",
-        "default": "theme",
-        "description": "Line break font weight",
         "options": {
             "Theme default": "theme",
             "Normal": "normal",

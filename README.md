@@ -19,9 +19,9 @@ repository, so the applet is installed and updated with `apt` only.
 - **Every separator can be coloured separately.** Punctuation inside the panel format is split
   into its own pieces, so the comma after `Sat`, the full stop after `28`, a dash, a slash and a
   colon can all have different colours.
-- **Font size and weight per token.** Every one of the 30 tokens can have its own font size and
-  weight on top of the panel wide font, so `{weekday-short}` can stay small while `{day}` is big
-  and bold.
+- **Every piece is configured where it is listed.** A row of the format list carries the piece,
+  its colour, its size and its weight together, so `{weekday-short}` can stay small and grey while
+  `{day}` is big and bold, and a comma can borrow any colour of the panel.
 - **Every day type can be coloured separately.** Weekend days (and their background), days of the
   previous and next month, today (text and background), holidays (text and background), the week
   number column and the grid lines all have their own setting.
@@ -30,6 +30,8 @@ repository, so the applet is installed and updated with `apt` only.
 - **Build the format with a list, not text.** *Panel date format* in the settings window is a list
   of pieces: add a row, pick a token or a symbol, move the rows with the arrows, delete with the
   minus button, and the panel follows as you go.
+- **Panel text position.** The panel date can sit on the left, in the middle or on the right of
+  the applet, which lines up the rows of a two row format.
 - **An events box.** The calendar window lists the events of the visible month in a box on the
   left, with their date and name.
 - **Holidays from a plain text list.** `12-25:Christmas Day` repeats every year,
@@ -223,9 +225,24 @@ use the up and down arrows to order the rows and the minus button to delete one.
 from the rows as you go, and an empty list falls back to the default format above.
 
 The pieces are added in order, so `{day}`, `,`, ` `, `{month}` gives `{day}, {month}`: a comma is a
-comma, and there is a `space` piece (or `comma and space`) when a space is wanted. Each piece keeps
-its own colour and, for tokens, its own font size and weight, which are their own settings below
-the list.
+comma, and there is a `space` piece (or `comma and space`) when a space is wanted.
+
+The row is the piece, so everything about one piece is set in one place. Select a row, press
+**Edit**, and the dialog shows the piece and the three things it carries:
+
+| Column | What it does |
+| --- | --- |
+| Piece | The token or the symbol itself |
+| Colour | The theme colour, or any of the panel colour roles, so a comma can use the day colour |
+| Size (%) | A percentage of the panel font: `0` keeps it, `60` makes the piece 60 per cent larger |
+| Weight | Theme default, normal, bold or light |
+
+*Theme* in the colour column and *Theme default* in the weight column mean "what the piece would
+be without a row of its own", so a new row changes nothing until it is told to.
+
+The *Panel text position* setting puts the panel date on the left, in the middle or on the right.
+The rows share the width of the widest row, so the shortest row of a two row format is the one
+that moves.
 
 `{newline}` is a real line break: the panel becomes two rows, so a short weekday can sit above a
 large day number.
@@ -251,16 +268,15 @@ Spaces stay in the *Plain text* colour, because a coloured space cannot be seen.
 `{weekday-short}, {day}. {month-short}` the comma, the full stop and the two spaces are four
 separate pieces, and each of them keeps its own colour.
 
-### Font per token
+### Font per piece
 
-The **Font per token** section of the settings gives every token its own font size (0 means "use
-the panel font size") and font weight (theme default, normal, bold or light). Tokens that share a
-colour can still differ in font, so this is valid:
+A row of the format list carries the font of its piece: a size as a percentage of the panel font
+and a weight. Rows that share a colour can still differ in font, so this is valid:
 
-| Token | Size | Weight | Result |
+| Piece | Size (%) | Weight | Result |
 | --- | --- | --- | --- |
 | `{weekday-short}` | 0 | Light | `Sat` small and thin |
-| `{day}` | 18 | Bold | **28** large and bold |
+| `{day}` | 60 | Bold | **28** larger and bold |
 | `{month-short}` | 0 | Theme default | `Nov` as the panel draws it |
 
 The panel wide *Panel font size* and *Panel font weight* settings still apply to everything that

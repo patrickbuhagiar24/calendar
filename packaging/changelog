@@ -1,3 +1,23 @@
+cinnamon-applet-colcal (1.2.0) stable; urgency=medium
+
+  * A row of the panel date format is now the piece.  The piece, its colour,
+    its size and its weight live in the same row, the way the removed Format
+    button showed one piece at a time: select a row, press Edit and set all
+    four there.
+  * Removed the Font per token section.  Thirty tokens times two settings, each
+    of them repeating a piece of the format, are gone: the size of a piece is a
+    percentage of the panel font and the weight one of the four panel weights,
+    both in the row of the piece, so a piece that appears twice in the format
+    can look different each time.
+  * The colour of a piece can be the theme colour or any of the panel colour
+    roles, so a comma can be drawn in the day colour without a setting of its
+    own.
+  * New Panel text position: the panel date can sit on the left, in the middle
+    or on the right of the applet, which lines up the rows of a format that
+    uses {newline}.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 29 Nov 2026 14:00:00 +0000
+
 cinnamon-applet-colcal (1.1.0) stable; urgency=medium
 
   * The panel date format is built in the settings window and nowhere else.  The

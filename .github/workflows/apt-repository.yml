@@ -72,17 +72,17 @@ jobs:
           # Install the keyring and the exact .sources file users download,
           # rewriting only the URI so apt reads the freshly built site.
           sudo install -d -m 0755 /etc/apt/keyrings
-          sudo install -m 0644 site/archive-keyring.gpg /etc/apt/keyrings/colour-calendar.gpg
-          sed "s|^URIs:.*|URIs: file://$PWD/site|" site/colour-calendar.sources |
-            sudo tee /etc/apt/sources.list.d/colour-calendar.sources >/dev/null
-          sudo rm -f /etc/apt/sources.list.d/colour-calendar.list
-          cat /etc/apt/sources.list.d/colour-calendar.sources
+          sudo install -m 0644 site/archive-keyring.gpg /etc/apt/keyrings/colcal.gpg
+          sed "s|^URIs:.*|URIs: file://$PWD/site|" site/colcal.sources |
+            sudo tee /etc/apt/sources.list.d/colcal.sources >/dev/null
+          sudo rm -f /etc/apt/sources.list.d/colcal.list
+          cat /etc/apt/sources.list.d/colcal.sources
           sudo apt-get -o APT::Sandbox::User=root update
-          apt-cache policy cinnamon-applet-colour-calendar | tee /tmp/policy.txt
+          apt-cache policy cinnamon-applet-colcal | tee /tmp/policy.txt
           grep -q "Candidate: " /tmp/policy.txt
-          cd /tmp && apt-get download cinnamon-applet-colour-calendar
-          ls -l /tmp/cinnamon-applet-colour-calendar_*.deb
-          dpkg-deb --field /tmp/cinnamon-applet-colour-calendar_*.deb Package Version Architecture
+          cd /tmp && apt-get download cinnamon-applet-colcal
+          ls -l /tmp/cinnamon-applet-colcal_*.deb
+          dpkg-deb --field /tmp/cinnamon-applet-colcal_*.deb Package Version Architecture
 
       - name: Update the gh-pages branch
         run: |
@@ -94,7 +94,7 @@ jobs:
           git add -A
           git -c user.name="github-actions[bot]" \
               -c user.email="github-actions[bot]@users.noreply.github.com" \
-              commit -m "Publish the Colour Calendar APT repository"
+              commit -m "Publish the Colcal APT repository"
           git push origin HEAD:gh-pages --force
 
       - name: Configure GitHub Pages

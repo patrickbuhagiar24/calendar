@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static validation for the Colour Calendar applet.
+"""Static validation for the Colcal applet.
 
 Checks that the applet, its metadata, its settings schema and its palette
 tables all agree with each other, and that nothing in the project ships text
@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UUID = "colour-calendar@patrickbuhagiar24"
+UUID = "colcal@patrickbuhagiar24"
 APPLET_DIR = os.path.join(ROOT, "applet", UUID)
 
 errors = []
@@ -141,6 +141,23 @@ def main():
 
     roles = re.findall(r'"([A-Za-z]+)",', palettes_js.split("var CUSTOM_COLOUR_KEYS")[0])
     check(len(roles) >= 20, "palettes.js defines the colour roles")
+
+    # Every separator kind the tokenizer knows must be colourable.
+    calendar_js = read(os.path.join(APPLET_DIR, "calendar.js"))
+    separator_kinds = re.search(r"var SEPARATOR_KINDS = \[(.*?)\];", calendar_js, re.S)
+    check(separator_kinds is not None, "calendar.js lists the separator kinds")
+    for kind in re.findall(r'"([a-z]+)"', separator_kinds.group(1) if separator_kinds else ""):
+        role = "panel" + kind[0].upper() + kind[1:]
+        if kind == "other":
+            role = "panelOtherSeparator"
+        check(role in roles, "the %s separator has the %s colour role" % (kind, role))
+        check("\"%s\": \"%s\"" % (kind, role) in applet_js,
+              "applet.js maps the %s separator to its role" % kind)
+
+    # Every token needs its own font size and font weight setting.
+    for token in re.findall(r'"([a-z0-9-]+)"', re.search(r"var TOKEN_NAMES = \[(.*?)\];", calendar_js, re.S).group(1)):
+        check("token-%s-font-size" % token in schema, "schema defines token-%s-font-size" % token)
+        check("token-%s-font-weight" % token in schema, "schema defines token-%s-font-weight" % token)
 
     # Roles referenced by the applet must exist in the palette table.
     for role in sorted(set(re.findall(r'_(?:colourStyle|backgroundStyle)\("([A-Za-z]+)"\)', applet_js))):

@@ -1,4 +1,4 @@
-/* Colour Calendar
+/* Colcal
  *
  * A Cinnamon panel applet for Linux Mint.
  *
@@ -21,7 +21,8 @@ const Me = imports.ui.extension.getCurrentExtension();
 const Calendar = Me.imports.calendar;
 const Palettes = Me.imports.palettes;
 
-const UUID = "colour-calendar@patrickbuhagiar24";
+const UUID = "colcal@patrickbuhagiar24";
+const LEGACY_UUID = "colour-calendar@patrickbuhagiar24";
 
 const TOKEN_ROLES = {
     "weekday": "panelWeekday",
@@ -38,6 +39,15 @@ const TOKEN_ROLES = {
     "time": "panelTime"
 };
 
+const SEPARATOR_ROLES = {
+    "comma": "panelComma",
+    "dot": "panelDot",
+    "dash": "panelDash",
+    "slash": "panelSlash",
+    "colon": "panelColon",
+    "other": "panelOtherSeparator"
+};
+
 const HEADER_TOKEN_ROLES = {
     "month": "header",
     "month-short": "header",
@@ -52,6 +62,39 @@ const FONT_WEIGHTS = {
     "light": "300"
 };
 
+/* "weekday-short" -> "WeekdayShort", used to build the setting property names. */
+function camelToken(token) {
+    let parts = String(token).split("-");
+    let result = parts[0];
+
+    for (let i = 1; i < parts.length; i++) {
+        result += parts[i].charAt(0).toUpperCase() + parts[i].slice(1);
+    }
+
+    return result.charAt(0).toUpperCase() + result.slice(1);
+}
+
+/* Colcal used to be called Colour Calendar.  Copy the old per-user settings
+ * file once, so an upgrade keeps the chosen colours, formats and holidays. */
+function migrateLegacySettings() {
+    try {
+        let spices = GLib.build_filenamev([GLib.get_user_config_dir(), "cinnamon", "spices"]);
+        let target = GLib.build_filenamev([spices, UUID, UUID + ".json"]);
+        if (GLib.file_test(target, GLib.FileTest.EXISTS)) return;
+
+        let source = GLib.build_filenamev([spices, LEGACY_UUID, LEGACY_UUID + ".json"]);
+        if (!GLib.file_test(source, GLib.FileTest.EXISTS)) return;
+
+        let [ok, contents] = GLib.file_get_contents(source);
+        if (!ok || !contents) return;
+
+        GLib.mkdir_with_parents(GLib.build_filenamev([spices, UUID]), 0o755);
+        GLib.file_set_contents(target, contents);
+    } catch (error) {
+        /* A missing migration is better than a broken applet. */
+    }
+}
+
 const WEEKEND_DAYS = {
     "sat-sun": [6, 0],
     "fri-sat": [5, 6],
@@ -61,7 +104,7 @@ const WEEKEND_DAYS = {
     "none": []
 };
 
-class ColourCalendarApplet extends Applet.Applet {
+class ColcalApplet extends Applet.Applet {
     constructor(orientation, panelHeight, instanceId) {
         super(orientation, panelHeight, instanceId);
 
@@ -78,6 +121,8 @@ class ColourCalendarApplet extends Applet.Applet {
         this._usesTime = false;
 
         this.setAllowedLayout(Applet.AllowedLayout.BOTH);
+
+        migrateLegacySettings();
 
         this._settings = new Settings.AppletSettings(this, UUID, instanceId);
         this._bindSettings();
@@ -100,6 +145,32 @@ class ColourCalendarApplet extends Applet.Applet {
         settings.bind("icon-name", this, "iconName", () => this._onPanelChanged());
         settings.bind("panel-font-size", this, "panelFontSize", () => this._applyPanelStyle());
         settings.bind("panel-font-weight", this, "panelFontWeight", () => this._applyPanelStyle());
+
+        /* Font size and weight for every token of the panel format. */
+        settings.bind("token-weekday-font-size", this, "tokenFontWeekdaySize", () => this._applyTokenStyles());
+        settings.bind("token-weekday-font-weight", this, "tokenFontWeekdayWeight", () => this._applyTokenStyles());
+        settings.bind("token-weekday-short-font-size", this, "tokenFontWeekdayShortSize", () => this._applyTokenStyles());
+        settings.bind("token-weekday-short-font-weight", this, "tokenFontWeekdayShortWeight", () => this._applyTokenStyles());
+        settings.bind("token-day-font-size", this, "tokenFontDaySize", () => this._applyTokenStyles());
+        settings.bind("token-day-font-weight", this, "tokenFontDayWeight", () => this._applyTokenStyles());
+        settings.bind("token-day-2-font-size", this, "tokenFontDay2Size", () => this._applyTokenStyles());
+        settings.bind("token-day-2-font-weight", this, "tokenFontDay2Weight", () => this._applyTokenStyles());
+        settings.bind("token-month-font-size", this, "tokenFontMonthSize", () => this._applyTokenStyles());
+        settings.bind("token-month-font-weight", this, "tokenFontMonthWeight", () => this._applyTokenStyles());
+        settings.bind("token-month-short-font-size", this, "tokenFontMonthShortSize", () => this._applyTokenStyles());
+        settings.bind("token-month-short-font-weight", this, "tokenFontMonthShortWeight", () => this._applyTokenStyles());
+        settings.bind("token-month-num-font-size", this, "tokenFontMonthNumSize", () => this._applyTokenStyles());
+        settings.bind("token-month-num-font-weight", this, "tokenFontMonthNumWeight", () => this._applyTokenStyles());
+        settings.bind("token-month-num-2-font-size", this, "tokenFontMonthNum2Size", () => this._applyTokenStyles());
+        settings.bind("token-month-num-2-font-weight", this, "tokenFontMonthNum2Weight", () => this._applyTokenStyles());
+        settings.bind("token-year-font-size", this, "tokenFontYearSize", () => this._applyTokenStyles());
+        settings.bind("token-year-font-weight", this, "tokenFontYearWeight", () => this._applyTokenStyles());
+        settings.bind("token-year-2-font-size", this, "tokenFontYear2Size", () => this._applyTokenStyles());
+        settings.bind("token-year-2-font-weight", this, "tokenFontYear2Weight", () => this._applyTokenStyles());
+        settings.bind("token-week-font-size", this, "tokenFontWeekSize", () => this._applyTokenStyles());
+        settings.bind("token-week-font-weight", this, "tokenFontWeekWeight", () => this._applyTokenStyles());
+        settings.bind("token-time-font-size", this, "tokenFontTimeSize", () => this._applyTokenStyles());
+        settings.bind("token-time-font-weight", this, "tokenFontTimeWeight", () => this._applyTokenStyles());
 
         settings.bind("colour-scheme", this, "colourScheme", () => this._refreshPalette());
         for (let i = 0; i < Palettes.ROLES.length; i++) {
@@ -140,7 +211,7 @@ class ColourCalendarApplet extends Applet.Applet {
         this._palette = palette;
 
         this._applyPanelStyle();
-        this._applyTokenColouring();
+        this._applyTokenStyles();
         this._applyPopupChrome();
         if (this.menu && this.menu.isOpen) this._renderPopup();
     }
@@ -181,53 +252,48 @@ class ColourCalendarApplet extends Applet.Applet {
 
         if (this.showIcon) this._addIcon();
 
-        let tokens = Calendar.parseFormat(this.panelFormat);
-        for (let i = 0; i < tokens.length; i++) {
-            let piece = tokens[i];
+        let segments = Calendar.parseSegments(this.panelFormat);
+        for (let i = 0; i < segments.length; i++) {
+            let segment = segments[i];
 
-            if (piece.type === "text") {
-                if (!piece.text) continue;
-                let label = new St.Label({
-                    text: piece.text,
-                    style_class: "cc-text",
-                    y_align: Clutter.ActorAlign.CENTER
-                });
-                label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
-                this._tokenLabels.push({ label: label, role: "panelText", token: null });
-                this._panelBox.add(label, { y_align: St.Align.MIDDLE, y_fill: false });
+            if (segment.type === "token") {
+                if (Calendar.TOKEN_NAMES.indexOf(segment.name) === -1) {
+                    this._addPanelLabel("{" + segment.name + "}", "cc-text", "panelText", null);
+                    continue;
+                }
+
+                if (segment.name === "time") this._usesTime = true;
+
+                this._addPanelLabel("", "cc-token",
+                    TOKEN_ROLES[segment.name] || "panelText", segment.name);
                 continue;
             }
 
-            if (Calendar.TOKEN_NAMES.indexOf(piece.name) === -1) {
-                let literal = new St.Label({
-                    text: "{" + piece.name + "}",
-                    style_class: "cc-text",
-                    y_align: Clutter.ActorAlign.CENTER
-                });
-                this._tokenLabels.push({ label: literal, role: "panelText", token: null });
-                this._panelBox.add(literal, { y_align: St.Align.MIDDLE, y_fill: false });
+            if (segment.type === "separator") {
+                this._addPanelLabel(segment.text, "cc-separator",
+                    SEPARATOR_ROLES[segment.kind] || "panelOtherSeparator", null);
                 continue;
             }
 
-            if (piece.name === "time") this._usesTime = true;
-
-            let label = new St.Label({
-                text: "",
-                style_class: "cc-token",
-                y_align: Clutter.ActorAlign.CENTER
-            });
-            label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
-
-            this._tokenLabels.push({
-                label: label,
-                role: TOKEN_ROLES[piece.name] || "panelText",
-                token: piece.name
-            });
-            this._panelBox.add(label, { y_align: St.Align.MIDDLE, y_fill: false });
+            this._addPanelLabel(segment.text, "cc-text", "panelText", null);
         }
 
-        this._applyTokenColouring();
+        this._applyTokenStyles();
         this._applyPanelStyle();
+    }
+
+    _addPanelLabel(text, styleClass, role, token) {
+        if (!text && !token) return;
+
+        let label = new St.Label({
+            text: text,
+            style_class: styleClass,
+            y_align: Clutter.ActorAlign.CENTER
+        });
+        label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+
+        this._tokenLabels.push({ label: label, role: role, token: token });
+        this._panelBox.add(label, { y_align: St.Align.MIDDLE, y_fill: false });
     }
 
     _addIcon() {
@@ -278,11 +344,35 @@ class ColourCalendarApplet extends Applet.Applet {
         }
     }
 
-    _applyTokenColouring() {
+    _applyTokenStyles() {
         for (let i = 0; i < this._tokenLabels.length; i++) {
             let entry = this._tokenLabels[i];
-            entry.label.set_style(this._colourStyle(entry.role));
+            let styles = [];
+
+            let colour = this._palette[entry.role];
+            if (colour) styles.push("color: " + colour);
+
+            let font = this._tokenFontStyle(entry.token);
+            if (font) styles.push(font);
+
+            entry.label.set_style(styles.length ? styles.join("; ") + ";" : "");
         }
+    }
+
+    /* Font size and weight of one token, from its own two settings. */
+    _tokenFontStyle(token) {
+        if (!token) return "";
+
+        let prefix = "tokenFont" + camelToken(token);
+        let styles = [];
+
+        let size = Number(this[prefix + "Size"]);
+        if (size > 0) styles.push("font-size: " + size + "px");
+
+        let weight = FONT_WEIGHTS[this[prefix + "Weight"]];
+        if (weight) styles.push("font-weight: " + weight);
+
+        return styles.join("; ");
     }
 
     _colourStyle(role) {
@@ -800,5 +890,5 @@ class ColourCalendarApplet extends Applet.Applet {
 }
 
 function main(metadata, orientation, panelHeight, instanceId) {
-    return new ColourCalendarApplet(orientation, panelHeight, instanceId);
+    return new ColcalApplet(orientation, panelHeight, instanceId);
 }

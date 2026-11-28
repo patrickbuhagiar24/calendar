@@ -1,4 +1,4 @@
-# Colour Calendar
+# Colcal
 
 A calendar applet for the Cinnamon desktop of Linux Mint where **every part of the date format
 and every part of the calendar window has its own colour**: weekday, day, month, year, week
@@ -8,13 +8,19 @@ grid lines and the window background.
 The project is written in English, packaged as a Debian package and published from a signed APT
 repository, so the applet is installed and updated with `apt` only.
 
-![Colour Calendar preview](docs/preview.svg)
+![Colcal preview](docs/preview.svg)
 
 ## Features
 
 - **Every format token can be coloured separately.** The panel label is built from tokens such as
   `{weekday}`, `{day}`, `{month}`, `{year}`, `{week}` and `{time}`. Each token picks up its own
   colour, so `Sat` can be grey, `28` white, `Nov` blue and `09:30` green.
+- **Every separator can be coloured separately.** Punctuation inside the panel format is split
+  into its own pieces, so the comma after `Sat`, the full stop after `28`, a dash, a slash and a
+  colon can all have different colours.
+- **Font size and weight per token.** Each of the twelve tokens can have its own font size and
+  weight on top of the panel wide font, so `{weekday-short}` can stay small while `{day}` is big
+  and bold.
 - **Every day type can be coloured separately.** Weekend days (and their background), days of the
   previous and next month, today (text and background), holidays (text and background), the week
   number column and the grid lines all have their own setting.
@@ -62,7 +68,7 @@ fingerprint you type matches the key it actually downloaded, so a compromised do
 silently replace the key. The same value is printed by
 
 ```bash
-gpg --show-keys /etc/apt/keyrings/colour-calendar.gpg
+gpg --show-keys /etc/apt/keyrings/colcal.gpg
 ```
 
 after installation, and it is also published as
@@ -97,14 +103,14 @@ written outside a temporary directory unless the fingerprint check passes.
     { echo 'Fingerprints differ; nothing was installed.' >&2; exit 1; }
 
   curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
-    --output "$tmpdir/colour-calendar.sources" \
-    https://patrickbuhagiar24.github.io/calendar/colour-calendar.sources
+    --output "$tmpdir/colcal.sources" \
+    https://patrickbuhagiar24.github.io/calendar/colcal.sources
 
   sudo install -d -m 0755 /etc/apt/keyrings
-  sudo install -m 0644 "$tmpdir/archive-keyring.gpg" /etc/apt/keyrings/colour-calendar.gpg
-  sudo install -m 0644 "$tmpdir/colour-calendar.sources" /etc/apt/sources.list.d/colour-calendar.sources
+  sudo install -m 0644 "$tmpdir/archive-keyring.gpg" /etc/apt/keyrings/colcal.gpg
+  sudo install -m 0644 "$tmpdir/colcal.sources" /etc/apt/sources.list.d/colcal.sources
   sudo apt update
-  sudo apt install cinnamon-applet-colour-calendar
+  sudo apt install cinnamon-applet-colcal
 )
 ```
 <!--install:end-->
@@ -113,40 +119,61 @@ The block installs two files:
 
 | File | Purpose |
 | --- | --- |
-| `/etc/apt/keyrings/colour-calendar.gpg` | the public half of the signing key |
-| `/etc/apt/sources.list.d/colour-calendar.sources` | the deb822 source: `URIs: https://patrickbuhagiar24.github.io/calendar`, `Suites: stable`, `Components: main`, `Architectures: all`, `Signed-By: /etc/apt/keyrings/colour-calendar.gpg` |
+| `/etc/apt/keyrings/colcal.gpg` | the public half of the signing key |
+| `/etc/apt/sources.list.d/colcal.sources` | the deb822 source: `URIs: https://patrickbuhagiar24.github.io/calendar`, `Suites: stable`, `Components: main`, `Architectures: all`, `Signed-By: /etc/apt/keyrings/colcal.gpg` |
 
 Both are plain configuration files: delete them to remove the repository again.
 
 ### 3. Add it to the panel
 
-Right-click the panel, choose **Applets**, select **Colour Calendar** and press **Add to panel**.
+Right-click the panel, choose **Applets**, select **Colcal** and press **Add to panel**.
 
 If the applet does not appear in the list, restart Cinnamon once (`Ctrl+Alt+Esc`, or log out and
 back in) so that it rescans `/usr/share/cinnamon/applets`.
 
-### Coming from an earlier revision
+### Upgrading from Colour Calendar 1.x
 
-The first published revision used a one-line `deb` entry in
-`/etc/apt/sources.list.d/colour-calendar.list` and served the keyring from `/keys/`. That layout
-is gone. Remove the old entry before adding the repository again; the package itself does not
-need to be reinstalled:
+Colcal is the same applet under a new name, so the identifier changed and apt has to be told
+explicitly:
 
-```bash
-sudo rm -f /etc/apt/sources.list.d/colour-calendar.list \
-  /etc/apt/keyrings/colour-calendar-archive-keyring.gpg
-sudo apt update
-```
+| 1.x | 2.x |
+| --- | --- |
+| package `cinnamon-applet-colour-calendar` | package `cinnamon-applet-colcal` (conflicts with, replaces and provides the old one) |
+| applet uuid `colour-calendar@patrickbuhagiar24` | applet uuid `colcal@patrickbuhagiar24` |
+| `/etc/apt/keyrings/colour-calendar.gpg` | `/etc/apt/keyrings/colcal.gpg` |
+| `/etc/apt/sources.list.d/colour-calendar.sources` | `/etc/apt/sources.list.d/colcal.sources` |
+
+1. Run the block from step 2 again, then delete the old source and keyring:
+
+   ```bash
+   sudo rm -f /etc/apt/sources.list.d/colour-calendar.sources /etc/apt/keyrings/colour-calendar.gpg
+   sudo apt update
+   ```
+
+2. Install the renamed package; it removes the old one by itself:
+
+   ```bash
+   sudo apt install cinnamon-applet-colcal
+   ```
+
+3. On its first start Colcal copies the old settings file, so colours, formats and holidays are
+   kept. The entry in the panel still points at the old applet: remove it from the panel, add
+   **Colcal** from the Applets dialog, and delete the old settings directory when you are happy
+   with the result:
+
+   ```bash
+   rm -rf ~/.config/cinnamon/spices/colour-calendar@patrickbuhagiar24
+   ```
 
 ## Updating and removing
 
 ```bash
 sudo apt update && sudo apt upgrade          # update the applet with the rest of the system
-sudo apt remove cinnamon-applet-colour-calendar
+sudo apt remove cinnamon-applet-colcal
 ```
 
 Removing the package leaves the per-user settings in place; delete
-`~/.config/cinnamon/spices/colour-calendar@patrickbuhagiar24/` to reset them.
+`~/.config/cinnamon/spices/colcal@patrickbuhagiar24/` to reset them.
 
 ## Colouring the calendar
 
@@ -165,8 +192,8 @@ Open the applet settings with **Configure** in the right-click menu of the apple
 
 ### Panel formats
 
-The panel format is a template. Plain text is drawn in the *separators and plain text* colour,
-every `{token}` is drawn in the colour of that token.
+The panel format is a template. Words and spaces are drawn in the *Plain text* colour, every
+`{token}` in the colour of that token, and every separator in the colour of its own group.
 
 | Token | Example | Colour setting |
 | --- | --- | --- |
@@ -190,6 +217,39 @@ Examples:
 The time itself is formatted with the *Time format* setting (any GLib `strftime` pattern, for
 example `%H:%M`, `%I:%M %p` or `%H:%M:%S`).
 
+### Separators
+
+Everything between the tokens that is not a letter or a digit is a separator and can have its own
+colour:
+
+| Separator | Characters | Colour setting |
+| --- | --- | --- |
+| Comma | `,` `;` | Comma and semicolon |
+| Full stop | `.` | Full stop |
+| Dash | `-` `_` | Dash and underscore |
+| Slash | `/` `\` | Slash and backslash |
+| Colon | `:` | Colon |
+| Everything else | `\|` `(` `)` `[` `]` `@` `#` `+` ... | Other separators |
+
+Spaces stay in the *Plain text* colour, because a coloured space cannot be seen. In the format
+`{weekday-short}, {day}. {month-short}` the comma, the full stop and the two spaces are four
+separate pieces, and each of them keeps its own colour.
+
+### Font per token
+
+The **Font per token** section of the settings gives every token its own font size (0 means "use
+the panel font size") and font weight (theme default, normal, bold or light). Tokens that share a
+colour can still differ in font, so this is valid:
+
+| Token | Size | Weight | Result |
+| --- | --- | --- | --- |
+| `{weekday-short}` | 0 | Light | `Sat` small and thin |
+| `{day}` | 18 | Bold | **28** large and bold |
+| `{month-short}` | 0 | Theme default | `Nov` as the panel draws it |
+
+The panel wide *Panel font size* and *Panel font weight* settings still apply to everything that
+does not override them.
+
 The calendar header has its own small format: `{month} {year}`, `{month-short} {year-2}`, and so
 on. The month uses the *Header month* colour, the year uses the *Header year* colour.
 
@@ -197,6 +257,8 @@ on. The month uses the *Header month* colour, the year uses the *Header year* co
 
 | Role | Where it is used |
 | --- | --- |
+| Plain text | Words and spaces in the panel format |
+| Comma, full stop, dash, slash, colon, other | The separator groups of the panel format |
 | Window background | The whole calendar window |
 | Header month / Header year | The month and the year in the window header |
 | Previous and next arrows | The navigation buttons |
@@ -236,7 +298,7 @@ A package built on your own machine is installed with `apt` as well, so dependen
 and the package is registered exactly like a repository install:
 
 ```bash
-sudo apt install ./build/cinnamon-applet-colour-calendar_*_all.deb
+sudo apt install ./build/cinnamon-applet-colcal_*_all.deb
 ```
 
 ## Build from source
@@ -247,7 +309,7 @@ The build only needs `dpkg` and `python3`, which are part of a standard Linux Mi
 git clone https://github.com/patrickbuhagiar24/calendar.git
 cd calendar
 bash scripts/build-deb.sh
-sudo apt install ./build/cinnamon-applet-colour-calendar_*_all.deb
+sudo apt install ./build/cinnamon-applet-colcal_*_all.deb
 ```
 
 `scripts/build-deb.sh` stages the applet in `build/root`, fills in `packaging/control` and calls
@@ -259,8 +321,8 @@ file the instructions download:
 
 ```bash
 bash scripts/make-apt-repo.sh --site build/site \
-  --deb build/cinnamon-applet-colour-calendar_*_all.deb \
-  --sources-name colour-calendar \
+  --deb build/cinnamon-applet-colcal_*_all.deb \
+  --sources-name colcal \
   --base-url "file://$PWD/build/site"
 ```
 
@@ -271,8 +333,8 @@ as in CI. `docs/PACKAGING.md` describes the published layout and the workflows i
 
 | Path | What it contains |
 | --- | --- |
-| `applet/colour-calendar@patrickbuhagiar24/` | The applet: `applet.js`, `calendar.js` (date logic), `palettes.js` (colour roles and schemes), `settings-schema.json`, `stylesheet.css`, `metadata.json` |
-| `packaging/` | `control`, `changelog`, `copyright` and the published `colour-calendar.sources` template |
+| `applet/colcal@patrickbuhagiar24/` | The applet: `applet.js`, `calendar.js` (date logic), `palettes.js` (colour roles and schemes), `settings-schema.json`, `stylesheet.css`, `metadata.json` |
+| `packaging/` | `control`, `changelog`, `copyright` and the published `colcal.sources` template |
 | `scripts/` | `build-deb.sh`, `make-apt-repo.sh`, `apt_repo.py` and `publish-apt-repo.sh` |
 | `pages/` | Landing page template published on GitHub Pages |
 | `docs/` | Preview image and packaging documentation |
@@ -301,7 +363,7 @@ and checks the module exports and `GLib` formatting in the same interpreter Cinn
 Check that the files are installed:
 
 ```bash
-dpkg -L cinnamon-applet-colour-calendar | head
+dpkg -L cinnamon-applet-colcal | head
 ```
 
 then restart Cinnamon (`Ctrl+Alt+Esc`).

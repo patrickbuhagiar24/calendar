@@ -1,17 +1,25 @@
-Package: cinnamon-applet-colour-calendar
+Package: cinnamon-applet-colcal
 Version: @VERSION@
 Section: x11
 Priority: optional
 Architecture: all
 Depends: cinnamon (>= 6.0)
+Conflicts: cinnamon-applet-colour-calendar
+Replaces: cinnamon-applet-colour-calendar
+Provides: cinnamon-applet-colour-calendar
 Installed-Size: @INSTALLED_SIZE@
 Maintainer: Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>
 Homepage: https://github.com/patrickbuhagiar24/calendar
-Description: colour configurable calendar applet for Cinnamon
- Colour Calendar is a Cinnamon panel applet for Linux Mint. Every part of the
- panel date format, and every part of the calendar window, has its own colour:
- weekday, day, month, year, week number, time, weekend days, other month days,
- today, holidays, week numbers, grid lines and the window background itself.
+Description: fully colourable calendar applet for Cinnamon
+ Colcal is a Cinnamon panel applet for Linux Mint. Everything it draws can be
+ coloured on its own: every date token in the panel format (weekday, day,
+ month, year, week number, time), every separator (comma, full stop, dash,
+ slash, colon and other punctuation), and every part of the calendar window
+ (weekend days, other month days, today, holidays, week numbers, grid lines and
+ the window background).
+ .
+ The font size and weight can also be set per token, so a short weekday can be
+ small and grey while the day number is large and bold.
  .
  Six colour schemes are included (Mint dark, Mint light, Solarized dark, Nord,
  the Cinnamon theme and fully custom colours), so the calendar can either blend

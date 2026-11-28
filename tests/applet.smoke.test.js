@@ -13,7 +13,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const APPLET_DIR = path.join(__dirname, "..", "applet", "colour-calendar@patrickbuhagiar24");
+const APPLET_DIR = path.join(__dirname, "..", "applet", "colcal@patrickbuhagiar24");
 const SCHEMA = JSON.parse(fs.readFileSync(path.join(APPLET_DIR, "settings-schema.json"), "utf8"));
 
 let failures = 0;
@@ -485,6 +485,8 @@ equal(applet.allowedLayout, FakeApplet.AllowedLayout.BOTH, "applet supports hori
 check(applet.actor.get_children().length === 1, "panel content is added to the applet actor");
 check(applet.menu instanceof FakePopupMenu, "applet creates an AppletPopupMenu");
 check(applet.menu.isOpen === false, "popup starts closed");
+equal(metadata.name, "Colcal", "the applet is called Colcal");
+equal(metadata.uuid, "colcal@patrickbuhagiar24", "the applet uuid matches the directory");
 
 /* Default format: {weekday-short}, {day} {month-short} */
 let panelTexts = labelTexts(applet.actor);
@@ -533,6 +535,51 @@ applet._settings.setValue("panel-font-weight", "bold");
 check(applet.actor.get_children()[0].style.indexOf("700") !== -1, "panel font weight is applied");
 applet._settings.setValue("panel-font-weight", "theme");
 applet._settings.setValue("panel-font-size", 0);
+
+/* Separators are separate labels with their own colour roles. */
+applet._settings.setValue("panel-format", "{weekday-short}, {day}. {month-short}");
+equal(labelTexts(applet.actor).join(""), "Sat, 28. Nov", "separators render inside the format");
+
+let commaEntry = applet._tokenLabels.find((entry) => entry.label.text === ",");
+let dotEntry = applet._tokenLabels.find((entry) => entry.label.text === ".");
+check(commaEntry !== undefined && commaEntry.role === "panelComma", "comma is its own colour role");
+check(dotEntry !== undefined && dotEntry.role === "panelDot", "full stop is its own colour role");
+check(applet._tokenLabels.filter((entry) => entry.role === "panelText").length === 2,
+    "the spaces stay in the plain text role");
+
+applet._settings.setValue("colour-scheme", "custom");
+applet._settings.setValue("custom-panel-comma-colour", "#ff0000");
+applet._settings.setValue("custom-panel-dot-colour", "#00ff00");
+check(commaEntry.label.style.indexOf("#ff0000") !== -1, "the comma can be coloured on its own");
+check(dotEntry.label.style.indexOf("#00ff00") !== -1, "the full stop can be coloured on its own");
+applet._settings.setValue("colour-scheme", "mint-dark");
+
+applet._settings.setValue("panel-format", "{year}|{month-num}");
+let pipeEntry = applet._tokenLabels.find((entry) => entry.label.text === "|");
+check(pipeEntry !== undefined && pipeEntry.role === "panelOtherSeparator",
+    "other punctuation uses the other separator role");
+
+/* Font size and weight per token. */
+applet._settings.setValue("panel-format", "{weekday-short} {day} {day-2} {month-short}");
+applet._settings.setValue("token-day-font-size", 20);
+applet._settings.setValue("token-day-font-weight", "bold");
+
+let dayEntry = applet._tokenLabels.find((entry) => entry.token === "day");
+let weekdayEntry = applet._tokenLabels.find((entry) => entry.token === "weekday-short");
+let dayTwoEntry = applet._tokenLabels.find((entry) => entry.token === "day-2");
+check(dayEntry.label.style.indexOf("font-size: 20px") !== -1, "the day token gets its own font size");
+check(dayEntry.label.style.indexOf("font-weight: 700") !== -1, "the day token gets its own font weight");
+check(weekdayEntry.label.style.indexOf("font-size") === -1, "other tokens keep the panel font size");
+check(dayTwoEntry.label.style.indexOf("font-size") === -1,
+    "tokens that share a colour can still have different fonts");
+
+applet._settings.setValue("token-day-font-size", 0);
+applet._settings.setValue("token-day-font-weight", "theme");
+check(dayEntry.label.style.indexOf("font-size") === -1, "font size 0 falls back to the panel font");
+check(dayEntry.label.style.indexOf("font-weight") === -1, "the theme weight adds no font weight");
+
+applet._settings.setValue("panel-format", "{weekday-short}, {day} {month-short}");
+equal(labelTexts(applet.actor).join(""), "Sat, 28 Nov", "format can be restored after the font tests");
 
 /* Colour schemes. */
 Palettes.SCHEMES.forEach((scheme) => {

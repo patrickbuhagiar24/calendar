@@ -205,14 +205,16 @@ See [docs/PACKAGING.md](docs/PACKAGING.md) for the publishing pipeline and the G
 ## Development and tests
 
 ```bash
-node tests/logic.test.js        # date math, holidays, colour parsing, palettes
-node tests/applet.smoke.test.js # runs applet.js against a fake Cinnamon runtime
+node tests/logic.test.js         # date math, holidays, colour parsing, palettes
+node tests/applet.smoke.test.js  # runs applet.js against a fake Cinnamon runtime
 python3 tests/validate-applet.py # settings/metadata/palette consistency, JS syntax, English only
+gjs tests/gjs-import.test.js     # loads the modules the way Cinnamon does (needs gjs)
 ```
 
 The smoke test exercises the real `applet.js` with a small fake of `St`, `GLib`, the applet base
 class and the settings backend, so panel formats, palette changes, navigation, holidays and
-teardown are all covered without a running desktop.
+teardown are all covered without a running desktop. `tests/gjs-import.test.js` runs under `gjs`
+and checks the module exports and `GLib` formatting in the same interpreter Cinnamon uses.
 
 ## Troubleshooting
 

@@ -31,6 +31,12 @@ jobs:
       - name: Static validation of the applet and its settings
         run: python3 tests/validate-applet.py
 
+      - name: Check that the modules load in GJS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gjs
+          LANG=C.UTF-8 gjs tests/gjs-import.test.js
+
       - name: Build the Debian package
         run: bash scripts/build-deb.sh
 

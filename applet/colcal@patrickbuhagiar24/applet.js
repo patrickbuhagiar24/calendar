@@ -108,6 +108,9 @@ const DEFAULT_PANEL_FORMAT = "{weekday-short}, {day} {month-short}";
 /* A piece with no appearance of its own: the role colour, the panel font. */
 const LOOK_DEFAULTS = { colour: "theme", size: 0, weight: "theme" };
 
+/* How many "Custom" colours a piece can point at. */
+const PIECE_COLOUR_SLOTS = 6;
+
 /* Panel text position, as the settings window spells it. */
 const PANEL_ALIGN = { left: "left", center: "center", right: "right" };
 
@@ -170,6 +173,11 @@ class ColcalApplet extends Applet.Applet {
         settings.bind("panel-font-size", "panelFontSize", () => this._applyPanelStyle());
         settings.bind("panel-font-weight", "panelFontWeight", () => this._applyPanelStyle());
         settings.bind("panel-text-align", "panelTextAlign", () => this._onPanelChanged());
+
+        /* Colours a piece can be set to directly, whatever the scheme is. */
+        for (let i = 1; i <= PIECE_COLOUR_SLOTS; i++) {
+            settings.bind("piece-colour-" + i, "pieceColour" + i, () => this._applyTokenStyles());
+        }
 
         settings.bind("colour-scheme", "colourScheme", () => this._refreshPalette());
         settings.bind("custom-colours", "customColours", () => this._refreshPalette());
@@ -470,7 +478,7 @@ class ColcalApplet extends Applet.Applet {
             let styles = [];
 
             let role = look.colour && look.colour !== "theme" ? look.colour : entry.role;
-            let colour = this._palette[role];
+            let colour = this._pieceColour(role, entry.role);
             if (colour) styles.push("color: " + colour);
 
             let size = Number(look.size) || 0;
@@ -481,6 +489,25 @@ class ColcalApplet extends Applet.Applet {
 
             entry.label.set_style(styles.length ? styles.join("; ") + ";" : "");
         }
+    }
+
+    /* The colour of a role, or of one of the six custom piece colours.  A
+     * custom colour is not part of the palette: it is whatever the user picked,
+     * in every colour scheme. */
+    _pieceColour(role, fallbackRole) {
+        if (role && role.indexOf("custom") === 0) {
+            let slot = Number(role.slice(6));
+            let colour = null;
+
+            if (slot >= 1 && slot <= PIECE_COLOUR_SLOTS) {
+                colour = Calendar.normalizeColour(this["pieceColour" + slot]);
+            }
+
+            if (colour) return colour;
+            return this._palette[fallbackRole];
+        }
+
+        return this._palette[role];
     }
 
     _colourStyle(role) {

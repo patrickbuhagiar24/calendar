@@ -735,6 +735,35 @@ const tinyEntry = applet._tokenLabels.find((entry) => entry.token === "day");
 check(tinyEntry.label.style.indexOf("font-size: 10%") !== -1, "a tiny size stops at ten percent");
 setPanelFormat( "{weekday-short} {day} {month-short}");
 
+/* A piece can be set to a custom colour of its own, in any colour scheme. */
+applet._settings.setValue("colour-scheme", "mint-dark");
+setPanelRows([
+    { piece: "{weekday-short}" },
+    { piece: "," },
+    { piece: " " },
+    { piece: "{day}", colour: "custom1" },
+    { piece: " " },
+    { piece: "{month-short}", colour: "custom2" }
+]);
+
+const customOne = applet._tokenLabels.find((entry) => entry.token === "day");
+const customTwo = applet._tokenLabels.find((entry) => entry.token === "month-short");
+check(customOne.label.style.indexOf("#e8eaed") !== -1, "a custom colour has a default");
+applet._settings.setValue("piece-colour-1", "#ff00ff");
+check(customOne.label.style.indexOf("#ff00ff") !== -1,
+    "a piece set to a custom colour takes that colour");
+check(customTwo.label.style.indexOf("#e8eaed") !== -1,
+    "each custom colour slot is separate");
+applet._settings.setValue("piece-colour-2", "#00ffff");
+check(customTwo.label.style.indexOf("#00ffff") !== -1, "the second slot is picked up too");
+check(customOne.label.style.indexOf("#00ffff") === -1, "the slots do not leak into each other");
+applet._settings.setValue("piece-colour-1", "not a colour");
+check(customOne.label.style.indexOf("#ffffff") !== -1,
+    "an invalid custom colour falls back to the role colour");
+applet._settings.setValue("piece-colour-1", "#e8eaed");
+applet._settings.setValue("piece-colour-2", "#e8eaed");
+setPanelFormat( "{weekday-short} {day} {month-short}");
+
 /* Rows that only carry a piece fall back to the theme look. */
 setPanelRows([{ piece: "{day}" }]);
 equal(applet._tokenLabels[0].label.style.indexOf("font-size"), -1,

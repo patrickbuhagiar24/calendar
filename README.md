@@ -233,12 +233,20 @@ The row is the piece, so everything about one piece is set in one place. Select 
 | Column | What it does |
 | --- | --- |
 | Piece | The token or the symbol itself |
-| Colour | The theme colour, or any of the panel colour roles, so a comma can use the day colour |
+| Colour | The theme colour, any of the panel colour roles, or one of six custom colours |
 | Size (%) | A percentage of the panel font: `0` keeps it, `60` makes the piece 60 per cent larger |
 | Weight | Theme default, normal, bold or light |
 
 *Theme* in the colour column and *Theme default* in the weight column mean "what the piece would
 be without a row of its own", so a new row changes nothing until it is told to.
+
+A colour role follows the colour scheme, which is what makes the applet blend in. A piece that
+needs a colour of its own instead picks **Custom 1** to **Custom 6** in the colour column, and the
+colour is chosen in **Custom piece colours** right below the list. Those six colours are not part
+of a scheme, so they stay the same whatever scheme is selected, and one piece can use `Custom 1`
+while another uses `Custom 2`.
+
+The list is about ten rows tall, so a long format can be read without scrolling.
 
 The *Panel text position* setting puts the panel date on the left, in the middle or on the right.
 The rows share the width of the widest row, so the shortest row of a two row format is the one

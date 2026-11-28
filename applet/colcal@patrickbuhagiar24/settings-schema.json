@@ -89,7 +89,13 @@
                     "Dash and underscore": "panelDash",
                     "Slash and backslash": "panelSlash",
                     "Colon": "panelColon",
-                    "Other separators": "panelOtherSeparator"
+                    "Other separators": "panelOtherSeparator",
+                    "Custom 1": "custom1",
+                    "Custom 2": "custom2",
+                    "Custom 3": "custom3",
+                    "Custom 4": "custom4",
+                    "Custom 5": "custom5",
+                    "Custom 6": "custom6"
                 }
             },
             {
@@ -146,7 +152,8 @@
                 "size": 0,
                 "weight": "theme"
             }
-        ]
+        ],
+        "height": 360
     },
     "panel-text-align": {
         "type": "combobox",
@@ -197,6 +204,46 @@
             "Bold": "bold",
             "Light": "light"
         }
+    },
+    "section-piece-colours": {
+        "type": "section",
+        "description": "Custom piece colours"
+    },
+    "piece-colour-1": {
+        "type": "colorchooser",
+        "default": "#e8eaed",
+        "description": "Custom colour 1",
+        "tooltip": "A piece set to Custom 1 uses this colour, whatever the colour scheme is."
+    },
+    "piece-colour-2": {
+        "type": "colorchooser",
+        "default": "#e8eaed",
+        "description": "Custom colour 2",
+        "tooltip": "A piece set to Custom 2 uses this colour, whatever the colour scheme is."
+    },
+    "piece-colour-3": {
+        "type": "colorchooser",
+        "default": "#e8eaed",
+        "description": "Custom colour 3",
+        "tooltip": "A piece set to Custom 3 uses this colour, whatever the colour scheme is."
+    },
+    "piece-colour-4": {
+        "type": "colorchooser",
+        "default": "#e8eaed",
+        "description": "Custom colour 4",
+        "tooltip": "A piece set to Custom 4 uses this colour, whatever the colour scheme is."
+    },
+    "piece-colour-5": {
+        "type": "colorchooser",
+        "default": "#e8eaed",
+        "description": "Custom colour 5",
+        "tooltip": "A piece set to Custom 5 uses this colour, whatever the colour scheme is."
+    },
+    "piece-colour-6": {
+        "type": "colorchooser",
+        "default": "#e8eaed",
+        "description": "Custom colour 6",
+        "tooltip": "A piece set to Custom 6 uses this colour, whatever the colour scheme is."
     },
     "section-colours": {
         "type": "section",

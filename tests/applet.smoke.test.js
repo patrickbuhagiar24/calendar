@@ -27,9 +27,17 @@ function check(condition, message) {
     }
 }
 
+function describe(value) {
+    try {
+        return JSON.stringify(value);
+    } catch (error) {
+        return String(value);
+    }
+}
+
 function equal(actual, expected, message) {
     check(actual === expected,
-        message + " (expected " + JSON.stringify(expected) + ", got " + JSON.stringify(actual) + ")");
+        message + " (expected " + describe(expected) + ", got " + describe(actual) + ")");
 }
 
 /* ------------------------------------------------------------- St fakes */
@@ -77,11 +85,19 @@ class FakeActor {
 
     add(child, params) {
         if (Array.isArray(child)) {
-            child.forEach((item) => this.children.push(item));
+            child.forEach((item) => {
+                item.parent = this;
+                this.children.push(item);
+            });
             return child;
         }
+        child.parent = this;
         this.children.push(child);
         return child;
+    }
+
+    get_parent() {
+        return this.parent || null;
     }
 
     add_actor(child) {
@@ -234,7 +250,15 @@ const St = {
 const Clutter = {
     ActorAlign: { START: 0, CENTER: 1, END: 2, FILL: 3 },
     EVENT_PROPAGATE: false,
-    EVENT_STOP: true
+    EVENT_STOP: true,
+    EventType: {
+        BUTTON_PRESS: 1,
+        BUTTON_RELEASE: 2,
+        MOTION: 3,
+        TOUCH_UPDATE: 6,
+        TOUCH_END: 8
+    },
+    PickMode: { REACTIVE: 1 }
 };
 
 const Pango = {
@@ -534,11 +558,17 @@ function requireModule(path) {
 }
 
 const globalLog = [];
+const stageState = { pickActor: null };
 const context = vm.createContext({
     imports,
     console,
     require: requireModule,
     global: {
+        stage: {
+            get_actor_at_pos(mode, x, y) {
+                return stageState.pickActor;
+            }
+        },
         log(message) { globalLog.push(String(message)); },
         logError(message) { globalLog.push("error: " + String(message)); },
         logWarning(message) { globalLog.push("warning: " + String(message)); }
@@ -1007,40 +1037,93 @@ equal(pieceLabels(currentBuilder()).length, 0, "an empty format has no pieces");
 check(labelTexts(currentBuilder()).indexOf("empty format") !== -1, "an empty format says so");
 
 /* Press, hold and move a piece to change the order. */
-function dragChip(source, target) {
-    const press = { get_coords: () => [10, 10] };
-    const motion = { get_coords: () => [90, 12] };
+function findBox(root, className) {
+    let found = null;
 
-    source.emit("button-press-event", press);
-    target.emit("motion-event", motion);
-    target.emit("button-release-event", motion);
-    source.emit("clicked");
+    (function walk(actor) {
+        const children = actor.get_children ? actor.get_children() : [];
+        for (const child of children) {
+            if (found) return;
+            if (child.styleClasses && child.styleClasses.has(className)) {
+                found = child;
+                return;
+            }
+            walk(child);
+        }
+    })(root);
+
+    return found;
+}
+
+function dragPiece(sourceChip, targetChip) {
+    const pieces = findBox(currentBuilder(), "cc-format-pieces");
+    const press = {
+        type: () => Clutter.EventType.BUTTON_PRESS,
+        get_coords: () => [10, 10],
+        get_source: () => sourceChip
+    };
+    const motion = {
+        type: () => Clutter.EventType.MOTION,
+        get_coords: () => [90, 12]
+    };
+    const release = {
+        type: () => Clutter.EventType.BUTTON_RELEASE,
+        get_coords: () => [90, 12]
+    };
+
+    stageState.pickActor = targetChip;
+    pieces.emit("captured-event", press);
+    pieces.emit("captured-event", motion);
+    pieces.emit("captured-event", release);
+    stageState.pickActor = null;
+    sourceChip.emit("clicked");
 }
 
 function pressAndRelease(chip) {
-    const point = { get_coords: () => [10, 10] };
+    const pieces = findBox(currentBuilder(), "cc-format-pieces");
+    const point = [10, 10];
+    const press = {
+        type: () => Clutter.EventType.BUTTON_PRESS,
+        get_coords: () => point,
+        get_source: () => chip
+    };
+    const release = {
+        type: () => Clutter.EventType.BUTTON_RELEASE,
+        get_coords: () => point,
+        get_source: () => chip
+    };
 
-    chip.emit("button-press-event", point);
-    chip.emit("button-release-event", point);
+    pieces.emit("captured-event", press);
+    pieces.emit("captured-event", release);
     chip.emit("clicked");
 }
 
+applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}-{month-num}");
 applet._renderPopup();
-dragChip(findChip(currentBuilder(), "{month-num}"), findChip(currentBuilder(), "{day}"));
-equal(applet.panelFormat, "{month-num}{day}-", "dragging a piece onto the first slot moves it there");
-equal(applet._builderSelection.index, 0, "the dragged piece stays picked where it landed");
+dragPiece(findChip(currentBuilder(), "{month-num}"), findChip(currentBuilder(), "{day}"));
+equal(applet.panelFormat, "{month-num}-{day}", "dragging a token to the front moves it there");
+equal(applet._builderSelection.tokenIndex, 0, "the dragged token stays picked where it landed");
 check(findChip(currentBuilder(), "{month-num}").styleClasses.has("cc-chip-picked"),
-    "the dropped piece is the picked one");
+    "the dropped token is the picked one");
+equal(pieceLabels(currentBuilder()).join("|"), "{month-num}|-|{day}",
+    "the separators stay where they are when a token moves");
 
-dragChip(findChip(currentBuilder(), "{month-num}"), findChip(currentBuilder(), "{day}"));
-equal(applet.panelFormat, "{day}{month-num}-", "a piece can be dragged to the second slot");
+dragPiece(findChip(currentBuilder(), "{month-num}"), findChip(currentBuilder(), "{day}"));
+equal(applet.panelFormat, "{day}-{month-num}", "a drop on the second token moves it back");
 
+applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}-{month-num}");
 applet._renderPopup();
 pressAndRelease(findChip(currentBuilder(), "{month-num}"));
 equal(applet.panelFormat, "{day}-{month-num}", "a press without moving does not reorder anything");
 check(applet._builderSelection.value === "month-num", "a press without moving still picks the piece");
+
+applet._builderSelection = null;
+applet._settings.setValue("panel-format", "{day}, {month-short}");
+applet._renderPopup();
+findChip(currentBuilder(), "-").click();
+equal(applet.panelFormat, "{day}, {month-short}-", "a separator chip appends the separator");
 
 /* Moving and deleting a piece of the format with the mouse. */
 applet._builderSelection = null;
@@ -1048,7 +1131,7 @@ applet._settings.setValue("panel-format", "{day}-{month-num}");
 applet._renderPopup();
 findChip(currentBuilder(), "{month-num}").click();
 findChip(currentBuilder(), "<").click();
-equal(applet.panelFormat, "{day}{month-num}-", "the < chip moves the picked piece one slot left");
+equal(applet.panelFormat, "{month-num}-{day}", "the < chip moves the picked token one place left");
 findChip(currentBuilder(), ">").click();
 equal(applet.panelFormat, "{day}-{month-num}", "the > chip moves it back");
 
@@ -1057,18 +1140,29 @@ applet._settings.setValue("panel-format", "{day}-{month-num}");
 applet._renderPopup();
 findChip(currentBuilder(), "{day}").click();
 findChip(currentBuilder(), ">").click();
-equal(applet.panelFormat, "-{day}{month-num}", "a piece moves past a separator");
-equal(pieceLabels(currentBuilder()).join("|"), "-|{day}|{month-num}", "the moved piece keeps the order of the format");
+equal(applet.panelFormat, "{month-num}-{day}", "a token moves past a separator");
+equal(pieceLabels(currentBuilder()).join("|"), "{month-num}|-|{day}",
+    "the separator keeps its place when a token moves");
 check(findChip(currentBuilder(), "{day}").styleClasses.has("cc-chip-picked"),
-    "the moved piece stays picked");
+    "the moved token stays picked");
 findChip(currentBuilder(), "<").click();
-equal(applet.panelFormat, "{day}-{month-num}", "the first piece cannot move past the start");
-equal(applet.panelFormat, "{day}-{month-num}", "moving out of the format changes nothing");
+equal(applet.panelFormat, "{day}-{month-num}", "the token moves back over the separator");
 
 findChip(currentBuilder(), "Delete").click();
-equal(applet.panelFormat, "-{month-num}", "Delete removes the picked piece");
+equal(applet.panelFormat, "-{month-num}", "Delete removes the picked token");
 check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
     "Delete closes the appearance row");
+
+applet._builderSelection = null;
+applet._settings.setValue("panel-format", "{day}-{month-num}");
+applet._renderPopup();
+findChip(currentBuilder(), "-").click();
+equal(findChip(currentBuilder(), "<"), null, "a separator has no move buttons");
+check(findChip(currentBuilder(), "Delete") !== null, "a separator can still be deleted");
+findChip(currentBuilder(), "Delete").click();
+equal(applet.panelFormat, "{day}{month-num}", "deleting a separator joins the tokens");
+check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
+    "deleting the separator closes the appearance row");
 
 applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}{day}");
@@ -1077,7 +1171,7 @@ equal(pieceLabels(currentBuilder()).filter((label) => label === "{day}").length,
     "a token used twice has two chips");
 findChip(currentBuilder(), "{day}").click();
 findChip(currentBuilder(), "Delete").click();
-equal(applet.panelFormat, "{day}", "deleting one of two equal pieces leaves the other");
+equal(applet.panelFormat, "{day}", "deleting one of two equal tokens leaves the other");
 
 applet._settings.setValue("panel-format", "{day}:{minute}");
 applet._renderPopup();

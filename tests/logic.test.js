@@ -346,18 +346,28 @@ equal(Calendar.removeLastPiece("Sat"), "Sa", "plain text loses its last characte
 equal(JSON.stringify(Calendar.splitPieces("{day}, {month-short}")),
     JSON.stringify(["{day}", ",", " ", "{month-short}"]), "splitPieces keeps every piece on its own");
 equal(Calendar.splitPieces("").length, 0, "an empty format has no pieces");
-equal(Calendar.movePiece("{day}-{month}", 0, 1), "-{day}{month}", "a piece moves right");
-equal(Calendar.movePiece("{day}-{month}", 0, -1), "{day}-{month}", "the first piece stays put");
-equal(Calendar.movePiece("{day}-{month}", 2, 1), "{day}-{month}", "the last piece stays put");
-equal(Calendar.movePiece("{day}-{month}", 9, 1), "{day}-{month}", "an index outside the format is ignored");
+equal(Calendar.moveTokenStep("{day}-{month}", 0, 1), "{month}-{day}", "a token moves right");
+equal(Calendar.moveTokenStep("{day}-{month}", 1, -1), "{month}-{day}", "a token moves left");
+equal(Calendar.moveTokenStep("{day}-{month}", 0, -1), "{day}-{month}", "the first token stays put");
+equal(Calendar.moveTokenStep("{day}-{month}", 1, 1), "{day}-{month}", "the last token stays put");
+equal(Calendar.moveTokenStep("{day}-{month}", 9, 1), "{day}-{month}", "a token outside the format is ignored");
+equal(Calendar.moveTokenTo("{day}-{month}", 1, 0), "{month}-{day}", "a token can be dropped at the front");
+equal(Calendar.moveTokenTo("{day}-{month}", 0, 1), "{month}-{day}", "a token can be dropped at the end");
+equal(Calendar.moveTokenTo("{day}-{month}", 1, 1), "{day}-{month}", "dropping a token on itself changes nothing");
+equal(Calendar.moveTokenTo("{day}, {month}", 1, 0), "{month}, {day}",
+    "the separators stay where they are when a token moves");
+equal(Calendar.moveTokenTo("{year}-{month}-{day}", 2, 0), "{day}-{year}-{month}",
+    "a token can move over two others");
+equal(Calendar.tokenOrdinal("{day}-{month}", 2), 1, "tokenOrdinal counts the tokens before a piece");
+equal(Calendar.tokenOrdinal("{day}-{month}", 0), 0, "the first piece is token zero");
+equal(Calendar.pieceIndexOfToken("{day}-{month}", 1), 2, "pieceIndexOfToken finds the token piece");
+equal(Calendar.pieceIndexOfToken("{day}-{month}", 4), -1, "pieceIndexOfToken reports a missing token");
 equal(Calendar.removePieceAt("{day}-{month}", 1), "{day}{month}", "a piece can be removed");
 equal(Calendar.removePieceAt("{day}", 5), "{day}", "removing outside the format changes nothing");
-equal(Calendar.movePieceTo("{day}-{month}", 2, 0), "{month}{day}-", "a dragged piece can go first");
-equal(Calendar.movePieceTo("{day}-{month}", 0, 2), "-{month}{day}", "a dragged piece can go last");
-equal(Calendar.movePieceTo("{day}-{month}", 1, 1), "{day}-{month}", "dropping a piece on itself changes nothing");
-equal(Calendar.movePieceTo("{day}-{month}", 7, 0), "{day}-{month}", "a drop from outside the format is ignored");
-equal(Calendar.movePieceTo("{day}-{month}", 0, 7), "{day}-{month}", "a drop onto nothing is ignored");
-equal(Calendar.movePieceTo("{day}", 0, 0), "{day}", "a one piece format cannot move");
+equal(Calendar.moveTokenTo("{day}", 0, 0), "{day}", "a one token format cannot move");
+equal(Calendar.moveTokenTo("", 0, 0), "", "an empty format cannot move");
+equal(Calendar.moveTokenTo("{day}-{month}", 7, 0), "{day}-{month}", "a drop from outside the format is ignored");
+equal(Calendar.moveTokenTo("{day}-{month}", 0, 7), "{day}-{month}", "a drop onto nothing is ignored");
 equal(Calendar.splitPieces(Calendar.removePieceAt("{day}-{month}", 1)).length, 2,
     "removing leaves the other pieces alone");
 

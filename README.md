@@ -226,9 +226,11 @@ The top of the builder shows the pieces that are in *Panel date format* right no
 piece and in order, so a space has its own chip next to the comma. Clicking one of those chips
 opens everything about that one piece: twelve colour swatches plus **T** for the theme colour, **A-** and **A+** for
 its font size, a **Weight** button that steps through theme, light, normal and bold, **<** and **>**
-to move the token one place left or right, **Delete** to take it out, **Add again** to use the token
-twice, and **Clear** to close the row. Moving and deleting work on **tokens** and leave the
-separators where they are, so `{day}, {month}` becomes `{month}, {day}` and not `{month}{day}, `. Separators open the same colour swatches,
+to move the piece one place left or right, **Delete** to take it out, **Add again** to use the token
+twice, and **Clear** to close the row. A token changes place with the token next to it and the
+separators stay where they are, so `{day}, {month}` becomes `{month}, {day}`; a separator changes
+place with the piece next to it, so the comma in `{day}, {month}` moves right to `{day} ,{month}`
+and the space moves back again. Separators open the same colour swatches,
 because each kind of separator has its own colour. `{newline}` is a real line break: the panel
 becomes two rows, so a short weekday can sit above a large day number. The first colour you pick turns on *Colour every
 part myself* and copies the colours you already have, so only the piece you clicked changes.

@@ -358,6 +358,12 @@ equal(Calendar.moveTokenTo("{day}, {month}", 1, 0), "{month}, {day}",
     "the separators stay where they are when a token moves");
 equal(Calendar.moveTokenTo("{year}-{month}-{day}", 2, 0), "{day}-{year}-{month}",
     "a token can move over two others");
+equal(Calendar.movePieceStep("{day}, {month}", 1, 1), "{day} ,{month}",
+    "a separator swaps with the piece next to it");
+equal(Calendar.movePieceStep("{day} ,{month}", 2, -1), "{day}, {month}", "the separator swaps back");
+equal(Calendar.movePieceStep("{day}, {month}", 0, -1), "{day}, {month}", "the first piece stays put");
+equal(Calendar.movePieceStep("{day}, {month}", 3, 1), "{day}, {month}", "the last piece stays put");
+equal(Calendar.movePieceStep("{day}", 5, 1), "{day}", "a piece outside the format is ignored");
 equal(Calendar.tokenOrdinal("{day}-{month}", 2), 1, "tokenOrdinal counts the tokens before a piece");
 equal(Calendar.tokenOrdinal("{day}-{month}", 0), 0, "the first piece is token zero");
 equal(Calendar.pieceIndexOfToken("{day}-{month}", 1), 2, "pieceIndexOfToken finds the token piece");

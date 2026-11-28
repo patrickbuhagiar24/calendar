@@ -1,3 +1,14 @@
+cinnamon-applet-colcal (1.0.17) stable; urgency=medium
+
+  * The comma and the full stop chips add the character and nothing else.  They
+    used to add a space behind them, which turned one click into two pieces and
+    read like a bug.  The space chip is there for the space, and the settings
+    list offers "comma" and "comma and space" (and the same for the full stop).
+  * The tokens that end in -2 are explained where they are: {month-num} is 3
+    and {month-num-2} is 03, {day} is 8 and {day-2} is 08.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 29 Nov 2026 09:30:00 +0000
+
 cinnamon-applet-colcal (1.0.16) stable; urgency=medium
 
   * Picking a space, a comma or any other separator shows < and > as well: the

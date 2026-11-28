@@ -105,8 +105,8 @@ const HEADER_TOKEN_ROLES = {
 /* Pieces the format builder can insert between tokens. */
 const BUILDER_SEPARATORS = [
     ["space", " "],
-    [",", ", "],
-    [".", ". "],
+    [",", ","],
+    [".", "."],
     ["-", "-"],
     ["/", "/"],
     [":", ":"]

@@ -169,6 +169,11 @@ its own setting, and the *Custom colours* groups appear in the settings window.
 The panel format is a template. Words and spaces are drawn in the *Plain text* colour, every
 `{token}` in the colour of that token, and every separator in the colour of its own group.
 
+Tokens that end in `-2` are the padded ones: `{day}` and `{day-2}` are the same number, but in
+March the day 8 is `8` for `{day}` and `08` for `{day-2}`. The same goes for `{month-num}` (`3`)
+and `{month-num-2}` (`03`), and for `{year}` (`2026`) and `{year-2}` (`26`). `{day}` always wins
+on a panel that has no room for a second digit.
+
 | Token | strftime | Example | Colour setting |
 | --- | --- | --- | --- |
 | `{weekday}` | `%A` | Saturday | Weekday |
@@ -179,8 +184,8 @@ The panel format is a template. Words and spaces are drawn in the *Plain text* c
 | `{day-of-year}` | `%j` | 332 | Day number |
 | `{month}` | `%B` | November | Month |
 | `{month-short}` | `%b` | Nov | Month |
-| `{month-num}` | `%-m` | 11 | Month |
-| `{month-num-2}` | `%m` | 11 | Month |
+| `{month-num}` | `%-m` | 3 | Month |
+| `{month-num-2}` | `%m` | 03 | Month |
 | `{year}` | `%Y` | 2026 | Year |
 | `{year-2}` | `%y` | 26 | Year |
 | `{week}` | `%V` | 48 | Week number |

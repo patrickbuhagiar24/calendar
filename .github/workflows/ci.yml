@@ -32,7 +32,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gjs
-          LANG=C.UTF-8 gjs tests/gjs-import.test.js
+          gjs --version
+          if ! output=$(LANG=C.UTF-8 gjs tests/gjs-import.test.js 2>&1); then
+            printf '%s\n' "$output"
+            echo "::error::$(printf '%s' "$output" | tr '\n' ' ' | cut -c1-900)"
+            exit 1
+          fi
+          printf '%s\n' "$output"
 
       - name: Build the Debian package
         run: bash scripts/build-deb.sh

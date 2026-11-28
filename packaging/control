@@ -4,9 +4,6 @@ Section: x11
 Priority: optional
 Architecture: all
 Depends: cinnamon (>= 6.0)
-Conflicts: cinnamon-applet-colour-calendar
-Replaces: cinnamon-applet-colour-calendar
-Provides: cinnamon-applet-colour-calendar
 Installed-Size: @INSTALLED_SIZE@
 Maintainer: Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>
 Homepage: https://github.com/patrickbuhagiar24/calendar

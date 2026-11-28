@@ -1,32 +1,10 @@
-cinnamon-applet-colcal (2.0.0) stable; urgency=medium
-
-  * Renamed from Colour Calendar to Colcal. The applet uuid is now
-    colcal@patrickbuhagiar24 and the package is cinnamon-applet-colcal, which
-    conflicts with, replaces and provides the old package; the old per-user
-    settings are copied on first start.
-  * Every separator in the panel format has its own colour: comma and
-    semicolon, full stop, dash and underscore, slash and backslash, colon, and
-    all other punctuation.
-  * Font size and font weight can be set for each of the twelve panel tokens,
-    independent of the panel wide font.
-
- -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 20:00:00 +0000
-
-cinnamon-applet-colcal (1.0.1) stable; urgency=medium
-
-  * Install from a deb822 .sources file and an archive keyring published at
-    the root of the repository, matching the paste and youtube archives.
-  * The installation instructions ask for the independently verified signing
-    key fingerprint and install nothing when it does not match.
-  * The package index is published for binary-all only, since the package is
-    architecture independent.
-
- -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 18:00:00 +0000
-
 cinnamon-applet-colcal (1.0.0) stable; urgency=medium
 
-  * Initial release.
-  * Panel date formats where every token has its own colour.
+  * Initial release of Colcal, a calendar applet for the Cinnamon panel.
+  * Every token of the panel date format has its own colour.
+  * Every separator has its own colour: comma and semicolon, full stop, dash
+    and underscore, slash and backslash, colon, and all other punctuation.
+  * Font size and font weight can be set for each of the twelve tokens.
   * Colour roles for every part of the calendar window and the day grid.
   * Six colour schemes: Mint dark, Mint light, Solarized dark, Nord, the
     Cinnamon theme and fully custom colours.
@@ -34,4 +12,4 @@ cinnamon-applet-colcal (1.0.0) stable; urgency=medium
   * ISO week numbers, configurable first day of the week and weekend days.
   * Packaging and a signed APT repository so the applet installs with apt.
 
- -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 12:00:00 +0000
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 20:00:00 +0000

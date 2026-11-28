@@ -79,12 +79,6 @@ fi
 
 mkdir -p "$SITE"
 
-# Colcal was published as cinnamon-applet-colour-calendar until 2.0.0. The new
-# package replaces the old one, so keep a single package in the pool and drop
-# the old root level source file from the restored site.
-rm -rf "$SITE/pool/main/c/cinnamon-applet-colour-calendar"
-rm -f "$SITE/colour-calendar.sources"
-
 bash "$ROOT/scripts/make-apt-repo.sh" \
     --site "$SITE" \
     --deb "$DEB" \

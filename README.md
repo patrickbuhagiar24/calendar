@@ -51,6 +51,15 @@ sudo apt update
 The keyring is the public half of the key that signs the repository, and `signed-by` makes apt
 verify every download against it. The signing key itself never leaves GitHub Actions secrets.
 
+To check the key before trusting it, compare the fingerprint printed by
+
+```bash
+gpg --show-keys /etc/apt/keyrings/colour-calendar-archive-keyring.gpg
+```
+
+with the one published at
+`https://patrickbuhagiar24.github.io/calendar/keys/colour-calendar-archive-keyring.fingerprint`.
+
 ### 2. Install the applet
 
 ```bash

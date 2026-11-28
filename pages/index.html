@@ -187,6 +187,9 @@ sudo apt install %%PACKAGE%%</code></pre>
         <p style="margin-top:16px">
             The repository is signed with the key in
             <code>%%PAGES_URL%%/keys/%%KEYRING%%.gpg</code>, and apt verifies it on every update.
+            To check the key yourself, compare
+            <code>gpg --show-keys /etc/apt/keyrings/%%KEYRING%%.gpg</code> with
+            <a href="%%PAGES_URL%%/keys/%%KEYRING%%.fingerprint">the published fingerprint</a>.
         </p>
     </div>
 

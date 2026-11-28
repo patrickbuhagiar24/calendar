@@ -7,7 +7,7 @@
         "type": "entry",
         "default": "{weekday-short}, {day} {month-short}",
         "description": "Panel date format",
-        "tooltip": "Every {token} is drawn separately, so it can get its own colour and font. Separators such as the comma, the full stop, dashes, slashes and colons are drawn separately too, each with the colour of its own group. Tokens: {weekday} {weekday-short} {weekday-num} {day} {day-2} {day-of-year} {month} {month-short} {month-num} {month-num-2} {year} {year-2} {week} {week-sun} {week-mon} {hour-24} {hour-12} {hour-12-unpadded} {minute} {second} {nanoseconds} {ampm} {ampm-lower} {time} {locale-time} {locale-date} {locale-datetime} {timezone} {percent}. Example: {weekday}, {day} {month} {year} {time}"
+        "tooltip": "Every {token} is drawn separately, so it can get its own colour and font. Separators such as the comma, the full stop, dashes, slashes and colons are drawn separately too, each with the colour of its own group. Tokens: {weekday} {weekday-short} {weekday-num} {day} {day-2} {day-of-year} {month} {month-short} {month-num} {month-num-2} {year} {year-2} {week} {week-sun} {week-mon} {hour-24} {hour-12} {hour-12-unpadded} {minute} {second} {nanoseconds} {ampm} {ampm-lower} {time} {locale-time} {locale-date} {locale-datetime} {timezone} {percent} {newline}. Example: {weekday}, {day} {month} {year} {time}"
     },
     "time-format": {
         "type": "entry",
@@ -654,6 +654,27 @@
         "type": "combobox",
         "default": "theme",
         "description": "Percent sign font weight",
+        "options": {
+            "Theme default": "theme",
+            "Normal": "normal",
+            "Bold": "bold",
+            "Light": "light"
+        }
+    },
+    "token-newline-font-size": {
+        "type": "spinbutton",
+        "default": 0,
+        "min": 0,
+        "max": 72,
+        "step": 1,
+        "units": "px",
+        "description": "Line break font size",
+        "tooltip": "Applies to the {newline} token only, which breaks the panel label into two lines."
+    },
+    "token-newline-font-weight": {
+        "type": "combobox",
+        "default": "theme",
+        "description": "Line break font weight",
         "options": {
             "Theme default": "theme",
             "Normal": "normal",

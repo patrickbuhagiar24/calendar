@@ -324,6 +324,10 @@ Calendar.TOKEN_NAMES.forEach((token) => {
         "schema has a font weight for " + token);
 });
 
+check(Calendar.TOKEN_NAMES.indexOf("percent") !== -1, "the percent token exists");
+check(Calendar.TOKEN_NAMES.indexOf("newline") !== -1, "the newline token exists");
+equal(Calendar.parseSegments("{percent}{newline}").length, 2, "percent and newline parse as tokens");
+
 const panelTooltip = schema["panel-format"].tooltip;
 Calendar.TOKEN_NAMES.forEach((token) => {
     check(panelTooltip.indexOf("{" + token + "}") !== -1,

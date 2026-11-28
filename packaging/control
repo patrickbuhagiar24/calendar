@@ -14,7 +14,7 @@ Description: fully colourable calendar applet for Cinnamon
  of the calendar window (weekend days, other month days, today, holidays, week
  numbers, grid lines and the window background).
  .
- The panel format understands 29 tokens following the Cinnamon strftime
+ The panel format understands 30 tokens following the Cinnamon strftime
  reference, including weekday names and numbers, day of the year, ISO, Sunday
  based and Monday based week numbers, hour, minute, second, AM/PM, time zone,
  and local date and time.  The font size and weight can be set per token, so a

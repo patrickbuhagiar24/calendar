@@ -12,14 +12,14 @@ repository, so the applet is installed and updated with `apt` only.
 
 ## Features
 
-- **Every format token can be coloured separately.** The panel label is built from 29 tokens that
+- **Every format token can be coloured separately.** The panel label is built from 30 tokens that
   follow the [strftime reference](https://cinnamon-spices.linuxmint.com/strftime.php): weekday
   names, day of the year, week numbers, hours, minutes, seconds, AM/PM, time zone and more. Each
   token picks up its own colour, so `Sat` can be grey, `28` white, `Nov` blue and `09:30` green.
 - **Every separator can be coloured separately.** Punctuation inside the panel format is split
   into its own pieces, so the comma after `Sat`, the full stop after `28`, a dash, a slash and a
   colon can all have different colours.
-- **Font size and weight per token.** Every one of the 29 tokens can have its own font size and
+- **Font size and weight per token.** Every one of the 30 tokens can have its own font size and
   weight on top of the panel wide font, so `{weekday-short}` can stay small while `{day}` is big
   and bold.
 - **Every day type can be coloured separately.** Weekend days (and their background), days of the
@@ -200,6 +200,7 @@ The panel format is a template. Words and spaces are drawn in the *Plain text* c
 | `{locale-datetime}` | `%c` | Sat, 28 Nov 2026 09:30:00 | Plain text |
 | `{timezone}` | `%Z` | UTC | Plain text |
 | `{percent}` | `%%` | % | Plain text |
+| `{newline}` | `%n` | line break | Plain text |
 
 Examples:
 

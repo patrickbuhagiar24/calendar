@@ -34,6 +34,30 @@ function equal(actual, expected, message) {
 
 /* ------------------------------------------------------------- St fakes */
 
+/* GObject rejects constructor properties it does not know, which is how a
+ * y_fill (a box layout child property) in a St.BoxLayout constructor made the
+ * whole popup fail to build.  The fakes are strict about it. */
+const ACTOR_PROPERTIES = new Set([
+    "style", "style_class", "text", "child", "x_expand", "y_expand",
+    "x_align", "y_align", "reactive", "visible", "can_focus", "track_hover"
+]);
+
+const WIDGET_PROPERTIES = {
+    BoxLayout: new Set(["vertical"]),
+    Label: new Set(["clutter_text"]),
+    Button: new Set([]),
+    Bin: new Set([]),
+    Icon: new Set(["icon_name", "gicon", "icon_size", "icon_type"])
+};
+
+function checkProperties(widget, props) {
+    const allowed = WIDGET_PROPERTIES[widget] || new Set();
+    Object.keys(props || {}).forEach((key) => {
+        if (ACTOR_PROPERTIES.has(key) || allowed.has(key)) return;
+        throw new TypeError("Invalid property " + key + " on St." + widget);
+    });
+}
+
 class FakeActor {
     constructor(props) {
         props = props || {};
@@ -138,6 +162,7 @@ class FakeActor {
 
 class FakeLabel extends FakeActor {
     constructor(props) {
+        checkProperties("Label", props);
         super(props);
         this.clutter_text = { ellipsize: null };
     }
@@ -153,6 +178,7 @@ class FakeLabel extends FakeActor {
 
 class FakeBoxLayout extends FakeActor {
     constructor(props) {
+        checkProperties("BoxLayout", props);
         super(props);
         this.vertical = props && props.vertical;
     }
@@ -160,6 +186,7 @@ class FakeBoxLayout extends FakeActor {
 
 class FakeBin extends FakeActor {
     constructor(props) {
+        checkProperties("Bin", props);
         super(props);
         if (props && props.child) this.child = props.child;
     }
@@ -167,6 +194,7 @@ class FakeBin extends FakeActor {
 
 class FakeButton extends FakeActor {
     constructor(props) {
+        checkProperties("Button", props);
         super(props);
         if (props && props.child) this.child = props.child;
         this.can_focus = true;
@@ -179,6 +207,7 @@ class FakeButton extends FakeActor {
 
 class FakeIcon extends FakeActor {
     constructor(props) {
+        checkProperties("Icon", props);
         super(props);
         props = props || {};
         this.icon_name = props.icon_name;
@@ -635,6 +664,13 @@ applet._settings.setValue("panel-format",
 equal(labelTexts(applet.actor).join(""),
     "332|6|47|47|09|09|9|30|00|000000000|AM|am|11/28/26|09:30:00|UTC",
     "every new token renders its strftime value");
+
+applet._settings.setValue("panel-format", "{day}{percent}");
+equal(labelTexts(applet.actor).join(""), "28%", "{percent} renders a literal percent sign");
+
+applet._settings.setValue("panel-format", "{day}{newline}{month-num}");
+const twoLines = applet._tokenLabels.map((entry) => entry.label.text).join("|");
+equal(twoLines, "28|\n|11", "{newline} breaks the panel label into two lines");
 
 applet._settings.setValue("panel-format", "{second}");
 const clockBefore = clock.timers.length;

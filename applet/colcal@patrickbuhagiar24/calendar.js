@@ -19,7 +19,7 @@ var TOKEN_NAMES = [
     "hour-24", "hour-12", "hour-12-unpadded", "minute", "second", "nanoseconds",
     "ampm", "ampm-lower",
     "time", "locale-time", "locale-date", "locale-datetime", "timezone",
-    "percent"
+    "percent", "newline"
 ];
 
 /* Separator kinds that can be coloured independently in the panel format.

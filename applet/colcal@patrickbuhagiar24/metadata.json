@@ -5,6 +5,6 @@
     "icon": "x-office-calendar",
     "max-instances": -1,
     "cinnamon-version": [
-        "6.8"
+        "6.6"
     ]
 }

@@ -3,7 +3,7 @@ Version: @VERSION@
 Section: x11
 Priority: optional
 Architecture: all
-Depends: cinnamon (>= 6.8)
+Depends: cinnamon (>= 6.6)
 Installed-Size: @INSTALLED_SIZE@
 Maintainer: Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>
 Homepage: https://github.com/patrickbuhagiar24/calendar

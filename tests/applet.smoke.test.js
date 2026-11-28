@@ -446,14 +446,19 @@ const imports = {
             PopupMenuManager: FakePopupMenuManager,
             PopupMenu: FakePopupMenu
         },
-        settings: Settings,
-        extension: {
-            getCurrentExtension: () => ({ imports: { calendar: Calendar, palettes: Palettes } })
-        }
+        settings: Settings
     }
 };
 
-const context = vm.createContext({ imports, console });
+/* Cinnamon 6.6 hands every xlet a require() that resolves sibling modules. */
+function requireModule(path) {
+    const name = String(path).replace(/^\.\//, "").replace(/\.js$/, "");
+    if (name === "calendar") return Calendar;
+    if (name === "palettes") return Palettes;
+    throw new Error("Unknown module: " + path);
+}
+
+const context = vm.createContext({ imports, console, require: requireModule });
 vm.runInContext(fs.readFileSync(path.join(APPLET_DIR, "applet.js"), "utf8"), context, { filename: "applet.js" });
 
 const metadata = JSON.parse(fs.readFileSync(path.join(APPLET_DIR, "metadata.json"), "utf8"));

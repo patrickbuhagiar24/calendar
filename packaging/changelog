@@ -1,6 +1,7 @@
 cinnamon-applet-colcal (1.0.0) stable; urgency=medium
 
-  * Initial release of Colcal, a calendar applet for the Cinnamon panel.
+  * Initial release of Colcal, a calendar applet for the Cinnamon panel of
+    Linux Mint 22.3 "Zena" (Cinnamon 6.6).
   * Every token of the panel date format has its own colour.
   * Every separator has its own colour: comma and semicolon, full stop, dash
     and underscore, slash and backslash, colon, and all other punctuation.

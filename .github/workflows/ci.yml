@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test and build the package
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Calendar logic tests
+        run: node tests/logic.test.js
+
+      - name: Applet smoke tests
+        run: node tests/applet.smoke.test.js
+
+      - name: Static validation of the applet and its settings
+        run: python3 tests/validate-applet.py
+
+      - name: Build the Debian package
+        run: bash scripts/build-deb.sh
+
+      - name: Inspect the package
+        run: |
+          deb=$(ls build/cinnamon-applet-colour-calendar_*_all.deb)
+          dpkg-deb --info "$deb"
+          dpkg-deb --contents "$deb"
+
+      - name: Lint the package
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lintian
+          deb=$(ls build/cinnamon-applet-colour-calendar_*_all.deb)
+          lintian --display-info --fail-on error "$deb"
+
+      - name: Generate an unsigned APT repository
+        run: |
+          deb=$(ls build/cinnamon-applet-colour-calendar_*_all.deb)
+          bash scripts/make-apt-repo.sh --site build/site --deb "$deb"
+
+      - name: Check that apt can read the repository
+        run: |
+          echo "deb [trusted=yes] file://$PWD/build/site stable main" | sudo tee /etc/apt/sources.list.d/colour-calendar-test.list
+          sudo apt-get -o APT::Sandbox::User=root update
+          apt-cache policy cinnamon-applet-colour-calendar | tee /tmp/policy.txt
+          grep -q "Candidate: " /tmp/policy.txt
+          cd /tmp && apt-get download cinnamon-applet-colour-calendar
+          ls -l /tmp/cinnamon-applet-colour-calendar_*.deb
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinnamon-applet-colour-calendar
+          path: |
+            build/*.deb
+            build/sha256sums.txt
+          if-no-files-found: error

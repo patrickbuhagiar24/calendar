@@ -1,0 +1,76 @@
+/* Colour Calendar - layout only.  All colours are applied at runtime from the
+ * palette, so every visual part can be recoloured from the settings window. */
+
+.cc-panel {
+    spacing: 0.35em;
+}
+
+.cc-icon {
+    padding: 0 0.1em;
+}
+
+.cc-popup {
+    padding: 10px 12px;
+    min-width: 250px;
+}
+
+.cc-popup-content {
+    spacing: 4px;
+}
+
+.cc-header {
+    spacing: 4px;
+    padding: 2px 0 6px 0;
+}
+
+.cc-title {
+    spacing: 0.3em;
+}
+
+.cc-nav {
+    border-radius: 6px;
+    padding: 3px 5px;
+}
+
+.cc-nav:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.cc-nav:active {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+.cc-weekdays {
+    padding: 2px 0;
+}
+
+.cc-week {
+    spacing: 0;
+}
+
+.cc-cell {
+    min-width: 32px;
+    min-height: 26px;
+}
+
+.cc-cell-label {
+    text-align: center;
+    padding: 0 2px;
+}
+
+.cc-week-number-cell {
+    min-width: 26px;
+}
+
+.cc-weekday-cell .cc-cell-label {
+    padding: 0 4px;
+}
+
+.cc-today .cc-cell-label {
+    font-weight: bold;
+}
+
+.cc-footer {
+    padding-top: 6px;
+    font-size: 0.85em;
+}

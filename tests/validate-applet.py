@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Static validation for the Colour Calendar applet.
+
+Checks that the applet, its metadata, its settings schema and its palette
+tables all agree with each other, and that nothing in the project ships text
+that is not plain English ASCII.
+
+Exit status is non zero when a check fails, so this can run in CI.
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UUID = "colour-calendar@patrickbuhagiar24"
+APPLET_DIR = os.path.join(ROOT, "applet", UUID)
+
+errors = []
+checks = 0
+
+
+def check(condition, message):
+    global checks
+    checks += 1
+    if not condition:
+        errors.append(message)
+
+
+def read(path):
+    with open(path, "r", encoding="utf-8") as handle:
+        return handle.read()
+
+
+HEX_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
+FUNC_COLOUR_RE = re.compile(r"^(?:rgba?|hsla?)\([^()]*\)$", re.IGNORECASE)
+NAMED = {
+    "transparent", "black", "white", "red", "green", "blue", "yellow", "orange",
+    "purple", "pink", "brown", "gray", "grey", "silver", "gold", "teal",
+    "navy", "maroon", "olive", "lime", "aqua", "cyan", "magenta", "fuchsia",
+    "coral", "crimson", "indigo", "violet", "salmon", "khaki", "beige",
+    "ivory", "lavender", "turquoise", "tan", "plum", "orchid", "azure",
+}
+
+
+def is_colour(value):
+    if not isinstance(value, str) or not value.strip():
+        return False
+    text = value.strip()
+    if HEX_RE.match(text) or FUNC_COLOUR_RE.match(text):
+        return True
+    return text.lower() in NAMED
+
+
+def main():
+    # ------------------------------------------------------------- metadata
+    metadata_path = os.path.join(APPLET_DIR, "metadata.json")
+    check(os.path.isfile(metadata_path), "metadata.json exists")
+    metadata = json.loads(read(metadata_path))
+
+    check(metadata.get("uuid") == UUID, "metadata uuid matches the applet directory")
+    check(bool(metadata.get("name")), "metadata has a name")
+    check(bool(metadata.get("description")), "metadata has a description")
+    check(bool(metadata.get("icon")), "metadata has an icon")
+    versions = metadata.get("cinnamon-version")
+    check(isinstance(versions, list) and versions, "metadata lists supported Cinnamon versions")
+    for version in versions or []:
+        check(re.match(r"^\d+\.\d+$", str(version)) is not None, "cinnamon-version %r looks like X.Y" % (version,))
+
+    # ---------------------------------------------------------------- files
+    expected = {"applet.js", "calendar.js", "palettes.js", "metadata.json",
+                "settings-schema.json", "stylesheet.css"}
+    present = set(os.listdir(APPLET_DIR))
+    check(expected <= present, "applet directory contains %s" % sorted(expected - present))
+
+    applet_js = read(os.path.join(APPLET_DIR, "applet.js"))
+    palettes_js = read(os.path.join(APPLET_DIR, "palettes.js"))
+
+    # --------------------------------------------------------------- schema
+    schema_path = os.path.join(APPLET_DIR, "settings-schema.json")
+    schema = json.loads(read(schema_path))
+
+    widget_types = {
+        "entry", "textview", "switch", "checkbox", "spinbutton", "scale",
+        "combobox", "radiogroup", "colorchooser", "fontchooser",
+        "iconfilechooser", "filechooser", "soundfilechooser", "datechooser",
+        "timechooser", "keybinding", "list", "button", "generic", "label",
+        "section", "header", "separator",
+    }
+
+    settings_keys = []
+    colour_keys = []
+
+    for key, info in schema.items():
+        check(isinstance(info, dict), "schema entry %s is an object" % key)
+        widget = info.get("type")
+        check(widget in widget_types, "schema entry %s has a known type (%r)" % (key, widget))
+
+        if widget == "section":
+            check(bool(info.get("description")), "section %s has a description" % key)
+            continue
+
+        settings_keys.append(key)
+        check(bool(info.get("description")), "setting %s has a description" % key)
+
+        if widget == "colorchooser":
+            colour_keys.append(key)
+            check(is_colour(info.get("default")), "setting %s has a valid colour default" % key)
+
+        if widget == "combobox":
+            options = info.get("options")
+            check(isinstance(options, dict) and len(options) >= 2, "combobox %s has options" % key)
+            if isinstance(options, dict):
+                check(info.get("default") in options.values(),
+                      "combobox %s default is one of its options" % key)
+
+        if widget == "spinbutton":
+            check(isinstance(info.get("default"), (int, float)), "spinbutton %s has a numeric default" % key)
+            check("min" in info and "max" in info, "spinbutton %s has min and max" % key)
+
+        dependency = info.get("dependency")
+        if dependency:
+            dep_key = re.split(r"(?:<=|>=|!=|=|<|>)", dependency, maxsplit=1)[0].lstrip("!")
+            check(dep_key in schema, "dependency of %s refers to a real setting (%s)" % (key, dependency))
+
+    # -------------------------------------------------- JS / schema coupling
+    bound = set(re.findall(r'settings\.bind\(\s*"([^"]+)"', applet_js))
+    check(bound, "applet.js binds settings")
+
+    for key in bound:
+        check(key in schema, "applet.js binds a setting that exists in the schema: %s" % key)
+        check(schema[key]["type"] != "section", "applet.js does not bind a section: %s" % key)
+
+    for key in settings_keys:
+        if key in colour_keys:
+            check(key in palettes_js, "colour setting %s is mapped in palettes.js" % key)
+        else:
+            check(key in bound, "setting %s is bound in applet.js" % key)
+
+    roles = re.findall(r'"([A-Za-z]+)",', palettes_js.split("var CUSTOM_COLOUR_KEYS")[0])
+    check(len(roles) >= 20, "palettes.js defines the colour roles")
+
+    # Roles referenced by the applet must exist in the palette table.
+    for role in sorted(set(re.findall(r'_(?:colourStyle|backgroundStyle)\("([A-Za-z]+)"\)', applet_js))):
+        check('"%s"' % role in palettes_js, "applet.js uses a known colour role: %s" % role)
+
+    # Modules imported through Me.imports must exist.
+    for module in re.findall(r"Me\.imports\.([A-Za-z0-9_]+)", applet_js):
+        check(os.path.isfile(os.path.join(APPLET_DIR, module + ".js")),
+              "Me.imports.%s resolves to a file" % module)
+
+    # -------------------------------------------------------------- JS syntax
+    for name in ("applet.js", "calendar.js", "palettes.js"):
+        path = os.path.join(APPLET_DIR, name)
+        result = subprocess.run(["node", "--check", path], capture_output=True, text=True)
+        check(result.returncode == 0, "node --check passes for %s: %s" % (name, result.stderr.strip()))
+
+    # ------------------------------------------------------------ English only
+    text_files = []
+    for base, _dirs, files in os.walk(ROOT):
+        if "/.git" in base:
+            continue
+        for name in files:
+            if name.endswith((".js", ".json", ".css", ".md", ".sh", ".py", ".yml",
+                              ".yaml", ".html", ".svg", ".1", ".txt")):
+                text_files.append(os.path.join(base, name))
+
+    for path in text_files:
+        try:
+            data = read(path)
+        except UnicodeDecodeError:
+            errors.append("cannot read as UTF-8: %s" % path)
+            continue
+        for lineno, line in enumerate(data.splitlines(), start=1):
+            for char in line:
+                if ord(char) > 127:
+                    errors.append("non ASCII character %r in %s:%d" % (char, os.path.relpath(path, ROOT), lineno))
+                    break
+            else:
+                continue
+            break
+
+    # ---------------------------------------------------------------- report
+    if errors:
+        for message in errors:
+            print("FAIL: " + message)
+        print("%d checks, %d failure(s)" % (checks, len(errors)))
+        return 1
+
+    print("%d checks, 0 failure(s)" % checks)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

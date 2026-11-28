@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour Calendar - signed APT repository</title>
+<meta name="description" content="A colour configurable calendar applet for Linux Mint. Install it with apt from this signed repository.">
+<style>
+:root {
+    --bg: #17191b;
+    --card: #232629;
+    --card-soft: #2b2e31;
+    --text: #e8eaed;
+    --muted: #9aa0a6;
+    --line: #3b3f43;
+    --green: #4e8a2a;
+    --green-soft: #87b158;
+    --yellow: #ffd166;
+    --red: #ff8a80;
+    --code: #101214;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 50% -200px, #2c3a26 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: "Ubuntu", "DejaVu Sans", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.6;
+}
+a { color: var(--green-soft); }
+.wrap { max-width: 1020px; margin: 0 auto; padding: 48px 20px 80px; }
+header { text-align: center; margin-bottom: 40px; }
+h1 { font-size: 2.6rem; margin: 0 0 8px; letter-spacing: -0.5px; }
+.tagline { color: var(--muted); font-size: 1.1rem; margin: 0 auto; max-width: 640px; }
+.badges { margin-top: 18px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.badge {
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 24px;
+}
+.card h2 { font-size: 1.15rem; margin: 0 0 12px; }
+.card p { color: var(--muted); margin-top: 0; }
+pre {
+    background: var(--code);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    margin: 0;
+    color: #d7dde3;
+}
+code { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
+.copy {
+    background: var(--card-soft);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    margin-top: 10px;
+}
+.copy:hover { border-color: var(--green-soft); }
+.copy.done { border-color: var(--green-soft); color: var(--green-soft); }
+
+/* Calendar preview, drawn with the Mint dark palette of the applet. */
+.calendar {
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+    background: var(--card-soft);
+    border-radius: 12px;
+    padding: 12px 14px 14px;
+    border: 1px solid var(--line);
+}
+.cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+}
+.cal-head .year { color: var(--muted); font-weight: 400; }
+.cal-nav { color: var(--muted); font-size: 1.1rem; user-select: none; }
+.cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.cal-weekdays {
+    background: #34383c;
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-align: center;
+    padding: 4px 0;
+    margin-bottom: 6px;
+}
+.cal-weekdays .wk { color: var(--red); }
+.cal-cell {
+    text-align: center;
+    padding: 5px 0;
+    font-size: 0.85rem;
+    border-radius: 6px;
+}
+.cal-cell.out { color: #6b7075; }
+.cal-cell.wk { color: var(--red); }
+.cal-cell.holiday { color: var(--yellow); background: #3b352a; }
+.cal-cell.today { color: #fff; background: var(--green); font-weight: 700; }
+.cal-footer {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.72rem;
+    text-align: center;
+}
+
+.features { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
+@media (max-width: 760px) { .features { grid-template-columns: 1fr; } }
+.feature { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.feature h3 { margin: 0 0 6px; font-size: 1rem; }
+.feature p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+.schemes { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.scheme {
+    flex: 1 1 140px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: var(--card-soft);
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+.swatches { display: flex; gap: 4px; margin-bottom: 6px; }
+.swatches span { width: 16px; height: 16px; border-radius: 4px; display: inline-block; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; }
+td code { color: var(--green-soft); }
+
+footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 48px; }
+h2.section { margin-top: 44px; font-size: 1.35rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+    <h1>Colour Calendar</h1>
+    <p class="tagline">
+        A calendar applet for Linux Mint where every part of the date format and every part of the
+        calendar window has its own colour. Installed and updated with apt from the signed
+        repository below.
+    </p>
+    <div class="badges">
+        <span class="badge">Version %%VERSION%%</span>
+        <span class="badge">Cinnamon 6.0 and newer</span>
+        <span class="badge">Package %%PACKAGE%%</span>
+        <span class="badge">Published %%DATE%%</span>
+    </div>
+</header>
+
+<div class="grid">
+    <div class="card">
+        <h2>Install with apt</h2>
+        <p>Run these commands once. From then on the applet is updated with
+            <code>sudo apt upgrade</code> like any other package.</p>
+        <pre id="install-script"><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL %%PAGES_URL%%/keys/%%KEYRING%%.gpg | sudo tee /etc/apt/keyrings/%%KEYRING%%.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/%%KEYRING%%.gpg] %%PAGES_URL%% stable main" | sudo tee /etc/apt/sources.list.d/colour-calendar.list
+sudo apt update
+sudo apt install %%PACKAGE%%</code></pre>
+        <button class="copy" data-target="install-script">Copy commands</button>
+        <p style="margin-top:16px">
+            The repository is signed with the key in
+            <code>%%PAGES_URL%%/keys/%%KEYRING%%.gpg</code>, and apt verifies it on every update.
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>What it looks like</h2>
+        <div class="calendar">
+            <div class="cal-head">
+                <span class="cal-nav">&lt;</span>
+                <span>November <span class="year">2026</span></span>
+                <span class="cal-nav">&gt;</span>
+            </div>
+            <div class="cal-weekdays">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span class="wk">Sat</span><span class="wk">Sun</span>
+            </div>
+            <div class="cal-grid">
+                <span class="cal-cell out">26</span><span class="cal-cell out">27</span><span class="cal-cell out">28</span><span class="cal-cell out">29</span><span class="cal-cell out">30</span><span class="cal-cell out wk">31</span><span class="cal-cell wk">1</span>
+                <span class="cal-cell">2</span><span class="cal-cell">3</span><span class="cal-cell">4</span><span class="cal-cell">5</span><span class="cal-cell">6</span><span class="cal-cell wk">7</span><span class="cal-cell wk">8</span>
+                <span class="cal-cell">9</span><span class="cal-cell">10</span><span class="cal-cell holiday">11</span><span class="cal-cell">12</span><span class="cal-cell">13</span><span class="cal-cell wk">14</span><span class="cal-cell wk">15</span>
+                <span class="cal-cell">16</span><span class="cal-cell">17</span><span class="cal-cell">18</span><span class="cal-cell">19</span><span class="cal-cell">20</span><span class="cal-cell wk">21</span><span class="cal-cell wk">22</span>
+                <span class="cal-cell">23</span><span class="cal-cell">24</span><span class="cal-cell">25</span><span class="cal-cell">26</span><span class="cal-cell">27</span><span class="cal-cell wk">28</span><span class="cal-cell wk">29</span>
+                <span class="cal-cell">30</span><span class="cal-cell out">1</span><span class="cal-cell out">2</span><span class="cal-cell out">3</span><span class="cal-cell out">4</span><span class="cal-cell out wk">5</span><span class="cal-cell out wk">6</span>
+            </div>
+            <div class="cal-footer">Remembrance Day (11 Nov)</div>
+        </div>
+        <p style="margin-top:14px">Weekend days, holidays, today and days of other months each use their
+            own colour. The preview above uses the Mint dark scheme.</p>
+    </div>
+</div>
+
+<h2 class="section">Colour schemes</h2>
+<div class="schemes">
+    <div class="scheme">
+        <div class="swatches"><span style="background:#2b2e31"></span><span style="background:#e8eaed"></span><span style="background:#ff8a80"></span><span style="background:#3f7a1f"></span><span style="background:#ffd166"></span></div>
+        Mint dark
+    </div>
+    <div class="scheme">
+        <div class="swatches"><span style="background:#ffffff"></span><span style="background:#1f2328"></span><span style="background:#cf222e"></span><span style="background:#4e8a2a"></span><span style="background:#8a5a00"></span></div>
+        Mint light
+    </div>
+    <div class="scheme">
+        <div class="swatches"><span style="background:#002b36"></span><span style="background:#93a1a1"></span><span style="background:#cb4b16"></span><span style="background:#268bd2"></span><span style="background:#b58900"></span></div>
+        Solarized dark
+    </div>
+    <div class="scheme">
+        <div class="swatches"><span style="background:#2e3440"></span><span style="background:#e5e9f0"></span><span style="background:#bf616a"></span><span style="background:#88c0d0"></span><span style="background:#ebcb8b"></span></div>
+        Nord
+    </div>
+    <div class="scheme">
+        <div class="swatches"><span style="background:#383838"></span><span style="background:#ffffff"></span><span style="background:#87b158"></span><span style="background:#4aa3df"></span><span style="background:#f5c211"></span></div>
+        Cinnamon theme
+    </div>
+    <div class="scheme">
+        <div class="swatches"><span style="background:#123456"></span><span style="background:#abcdef"></span><span style="background:#ff00ff"></span><span style="background:#00c8ff"></span><span style="background:#ffcc00"></span></div>
+        Custom colours
+    </div>
+</div>
+
+<div class="features">
+    <div class="feature">
+        <h3>Every format has its own colour</h3>
+        <p>The panel format is built from tokens. Colour the weekday, day, month, year, week number
+            and time separately, or let a scheme do it for you.</p>
+    </div>
+    <div class="feature">
+        <h3>Every day type has its own colour</h3>
+        <p>Weekend days, days of other months, today, holidays, week numbers, grid lines and the
+            window background all have their own colour setting.</p>
+    </div>
+    <div class="feature">
+        <h3>Holidays from a simple list</h3>
+        <p>Add entries such as <code>12-25:Christmas Day</code> or
+            <code>2026-08-17:Independence Day</code> and they are highlighted in the grid and listed
+            in the footer.</p>
+    </div>
+    <div class="feature">
+        <h3>Follows the desktop</h3>
+        <p>Pick a built-in scheme, follow the Cinnamon theme, or switch to custom colours and set
+            every one of the settings yourself.</p>
+    </div>
+</div>
+
+<h2 class="section">Format tokens</h2>
+<div class="card">
+    <table>
+        <tr><th>Token</th><th>Shows</th><th>Colour setting</th></tr>
+        <tr><td><code>{weekday}</code></td><td>Saturday</td><td>Weekday</td></tr>
+        <tr><td><code>{weekday-short}</code></td><td>Sat</td><td>Weekday</td></tr>
+        <tr><td><code>{day}</code> <code>{day-2}</code></td><td>8 / 08</td><td>Day number</td></tr>
+        <tr><td><code>{month}</code> <code>{month-short}</code></td><td>November / Nov</td><td>Month</td></tr>
+        <tr><td><code>{month-num}</code> <code>{month-num-2}</code></td><td>11 / 11</td><td>Month</td></tr>
+        <tr><td><code>{year}</code> <code>{year-2}</code></td><td>2026 / 26</td><td>Year</td></tr>
+        <tr><td><code>{week}</code></td><td>48</td><td>Week number</td></tr>
+        <tr><td><code>{time}</code></td><td>09:30</td><td>Time</td></tr>
+    </table>
+</div>
+
+<h2 class="section">Add it to the panel</h2>
+<div class="card">
+    <p>After installing, right-click the panel, choose <strong>Applets</strong>, select
+        <strong>Colour Calendar</strong> and press <strong>Add to panel</strong>. Left click opens the
+        calendar, a middle click jumps back to the current month, and
+        <strong>Configure</strong> in the right-click menu opens every colour setting.</p>
+    <p>Package source and issue tracker:
+        <a href="https://github.com/%%OWNER%%/%%REPO%%">github.com/%%OWNER%%/%%REPO%%</a></p>
+</div>
+
+<footer>
+    Colour Calendar %%VERSION%% - MIT licensed - repository published %%DATE%%
+</footer>
+
+</div>
+
+<script>
+document.querySelectorAll(".copy").forEach(function (button) {
+    button.addEventListener("click", function () {
+        var target = document.getElementById(button.dataset.target);
+        var text = target.innerText;
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(function () {
+                button.textContent = "Copied";
+                button.classList.add("done");
+                setTimeout(function () {
+                    button.textContent = "Copy commands";
+                    button.classList.remove("done");
+                }, 2000);
+            });
+        }
+    });
+});
+</script>
+</body>
+</html>

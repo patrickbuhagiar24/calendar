@@ -1,0 +1,260 @@
+/* Colour Calendar - calendar helpers.
+ *
+ * This module intentionally has no Cinnamon or GJS imports so it can be
+ * exercised by the Node test-suite in tests/logic.test.js.
+ *
+ * Everything here is deterministic and locale independent; the applet adds
+ * localised day names on top with GLib.DateTime#format().
+ */
+
+const MSECS_IN_DAY = 24 * 60 * 60 * 1000;
+
+/* Every token understood in the panel format and in the popup header format. */
+var TOKEN_NAMES = [
+    "weekday", "weekday-short",
+    "day", "day-2",
+    "month", "month-short", "month-num", "month-num-2",
+    "year", "year-2",
+    "week", "time"
+];
+
+const NAMED_COLOURS = [
+    "transparent", "black", "white", "red", "green", "blue", "yellow",
+    "orange", "purple", "pink", "brown", "gray", "grey", "silver", "gold",
+    "teal", "navy", "maroon", "olive", "lime", "aqua", "cyan", "magenta",
+    "fuchsia", "coral", "crimson", "indigo", "violet", "salmon", "khaki",
+    "beige", "ivory", "lavender", "turquoise", "tan", "plum", "orchid",
+    "azure", "mintcream", "whitesmoke", "lightgray", "lightgrey",
+    "darkgray", "darkgrey", "dimgray", "dimgrey", "slategray", "slategrey"
+];
+
+const HEX_COLOUR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+const RGB_COLOUR_RE = /^rgba?\(\s*[\d.]+%?\s*,\s*[\d.]+%?\s*,\s*[\d.]+%?\s*(?:,\s*[\d.]+%?\s*)?\)$/i;
+const HSL_COLOUR_RE = /^hsla?\(\s*[\d.]+(?:deg)?\s*,\s*[\d.]+%\s*,\s*[\d.]+%\s*(?:,\s*[\d.]+%?\s*)?\)$/i;
+
+function pad2(value) {
+    return value < 10 ? "0" + value : String(value);
+}
+
+function isLeapYear(year) {
+    return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+function daysInMonth(year, month) {
+    /* month is 0 based, like Date#getMonth(). */
+    return new Date(year, month + 1, 0).getDate();
+}
+
+function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() &&
+        a.getMonth() === b.getMonth() &&
+        a.getDate() === b.getDate();
+}
+
+function dateKey(date) {
+    return date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate());
+}
+
+/* ISO-8601 week number (weeks start on Monday, week 1 holds the first
+ * Thursday of the year). */
+function isoWeekNumber(date) {
+    let target = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    let dayNumber = (target.getUTCDay() + 6) % 7;
+    target.setUTCDate(target.getUTCDate() - dayNumber + 3);
+
+    let firstThursday = new Date(Date.UTC(target.getUTCFullYear(), 0, 4));
+    let firstDayNumber = (firstThursday.getUTCDay() + 6) % 7;
+    firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDayNumber + 3);
+
+    return 1 + Math.round((target.getTime() - firstThursday.getTime()) / (7 * MSECS_IN_DAY));
+}
+
+function isValidDate(year, month, day) {
+    /* year may be null (recurring date); month is 1 based. */
+    if (!(month >= 1 && month <= 12)) return false;
+    if (!(day >= 1 && day <= 31)) return false;
+    let probe = year === null || year === undefined ? 2000 : year;
+    return day <= daysInMonth(probe, month - 1);
+}
+
+/* Parse the "holiday dates" text setting.
+ *
+ * Accepted entries (separated by commas, semicolons or new lines):
+ *   12-25               recurring every 25 December
+ *   12-25:Christmas     recurring with a name
+ *   2026-08-17:Independence Day
+ */
+function parseHolidays(text) {
+    let holidays = [];
+    if (text === null || text === undefined) return holidays;
+
+    let parts = String(text).split(/[\n,;]+/);
+    for (let i = 0; i < parts.length; i++) {
+        let entry = parts[i].trim();
+        if (!entry) continue;
+
+        let datePart = entry;
+        let name = "";
+        let colon = entry.indexOf(":");
+        if (colon !== -1) {
+            datePart = entry.slice(0, colon).trim();
+            name = entry.slice(colon + 1).trim();
+        }
+
+        let year = null;
+        let month = 0;
+        let day = 0;
+
+        let full = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(datePart);
+        if (full) {
+            year = parseInt(full[1], 10);
+            month = parseInt(full[2], 10);
+            day = parseInt(full[3], 10);
+        } else {
+            let recurring = /^(\d{1,2})-(\d{1,2})$/.exec(datePart);
+            if (!recurring) continue;
+            month = parseInt(recurring[1], 10);
+            day = parseInt(recurring[2], 10);
+        }
+
+        if (!isValidDate(year, month, day)) continue;
+
+        holidays.push({
+            year: year,
+            month: month,
+            day: day,
+            name: name
+        });
+    }
+
+    return holidays;
+}
+
+/* Returns the matching holiday entry or null. */
+function findHoliday(holidays, date) {
+    if (!holidays || !holidays.length) return null;
+
+    let month = date.getMonth() + 1;
+    let day = date.getDate();
+    let year = date.getFullYear();
+
+    let recurring = null;
+    for (let i = 0; i < holidays.length; i++) {
+        let holiday = holidays[i];
+        if (holiday.month !== month || holiday.day !== day) continue;
+        if (holiday.year === year) return holiday;
+        if (holiday.year === null) recurring = recurring || holiday;
+    }
+    return recurring;
+}
+
+/* Build the day grid for one month.
+ *
+ * weekStart    0 = Sunday ... 6 = Saturday
+ * weekendDays  array of weekday numbers that count as weekend
+ * holidays     array returned by parseHolidays()
+ *
+ * Returns an array of weeks, each an array of day objects:
+ *   { date, day, month, year, weekday, inMonth, isWeekend,
+ *     weekNumber, holiday }
+ */
+function buildMonth(year, month, weekStart, weekendDays, holidays) {
+    let first = new Date(year, month, 1);
+    let offset = ((first.getDay() - weekStart) % 7 + 7) % 7;
+    let total = offset + daysInMonth(year, month);
+    let rows = Math.ceil(total / 7);
+
+    let weekend = weekendDays || [];
+    let parsedHolidays = holidays || [];
+    let weeks = [];
+
+    for (let row = 0; row < rows; row++) {
+        let week = [];
+        for (let column = 0; column < 7; column++) {
+            let date = new Date(year, month, 1 - offset + row * 7 + column);
+            week.push({
+                date: date,
+                day: date.getDate(),
+                month: date.getMonth(),
+                year: date.getFullYear(),
+                weekday: date.getDay(),
+                inMonth: date.getMonth() === month && date.getFullYear() === year,
+                isWeekend: weekend.indexOf(date.getDay()) !== -1,
+                weekNumber: isoWeekNumber(date),
+                holiday: findHoliday(parsedHolidays, date)
+            });
+        }
+        weeks.push(week);
+    }
+
+    return weeks;
+}
+
+/* Split a format string into literal text pieces and {token} pieces.
+ *
+ * Unknown tokens are returned as tokens too so the caller can decide how to
+ * render them (the applet shows them verbatim, which makes typos obvious).
+ */
+function parseFormat(format) {
+    let source = typeof format === "string" ? format : "";
+    let pieces = [];
+    let pattern = /\{([A-Za-z0-9-]+)\}/g;
+    let lastIndex = 0;
+    let match;
+
+    while ((match = pattern.exec(source)) !== null) {
+        if (match.index > lastIndex) {
+            pieces.push({ type: "text", text: source.slice(lastIndex, match.index) });
+        }
+        pieces.push({ type: "token", name: match[1].toLowerCase() });
+        lastIndex = match.index + match[0].length;
+    }
+
+    if (lastIndex < source.length) {
+        pieces.push({ type: "text", text: source.slice(lastIndex) });
+    }
+
+    return pieces;
+}
+
+/* Validate a colour string coming from a settings value.
+ *
+ * Returns something St's CSS parser understands, or null when the role should
+ * simply inherit the theme colour. */
+function normalizeColour(value) {
+    if (value === null || value === undefined) return null;
+
+    let text = String(value).trim();
+    if (!text) return null;
+
+    let lower = text.toLowerCase();
+    if (lower === "inherit" || lower === "default" || lower === "theme") return null;
+
+    if (HEX_COLOUR_RE.test(text)) return text;
+    if (RGB_COLOUR_RE.test(text)) return text;
+    if (HSL_COLOUR_RE.test(text)) return text;
+    if (NAMED_COLOURS.indexOf(lower) !== -1) return lower;
+
+    return null;
+}
+
+/* Blend a colour towards transparency, used for hover/soft backgrounds.
+ * Only #rrggbb and rgb()/rgba() inputs are handled; anything else passes
+ * through untouched. */
+function withAlpha(value, alpha) {
+    let colour = normalizeColour(value);
+    if (!colour) return null;
+
+    let hex = /^#([0-9a-f]{6})$/i.exec(colour);
+    if (hex) {
+        let rgb = parseInt(hex[1], 16);
+        return "rgba(" + ((rgb >> 16) & 255) + ", " + ((rgb >> 8) & 255) + ", " + (rgb & 255) + ", " + alpha + ")";
+    }
+
+    let rgbMatch = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(colour);
+    if (rgbMatch) {
+        return "rgba(" + rgbMatch[1] + ", " + rgbMatch[2] + ", " + rgbMatch[3] + ", " + alpha + ")";
+    }
+
+    return null;
+}

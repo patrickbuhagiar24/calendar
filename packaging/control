@@ -1,0 +1,19 @@
+Package: cinnamon-applet-colour-calendar
+Version: @VERSION@
+Section: x11
+Priority: optional
+Architecture: all
+Depends: cinnamon (>= 6.0)
+Installed-Size: @INSTALLED_SIZE@
+Maintainer: Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>
+Homepage: https://github.com/patrickbuhagiar24/calendar
+Description: colour configurable calendar applet for Cinnamon
+ Colour Calendar is a Cinnamon panel applet for Linux Mint. Every part of the
+ panel date format, and every part of the calendar window, has its own colour:
+ weekday, day, month, year, week number, time, weekend days, other month days,
+ today, holidays, week numbers, grid lines and the window background itself.
+ .
+ Six colour schemes are included (Mint dark, Mint light, Solarized dark, Nord,
+ the Cinnamon theme and fully custom colours), so the calendar can either blend
+ into the desktop or stand out from it. Holidays are highlighted from a simple
+ text list and can repeat every year.

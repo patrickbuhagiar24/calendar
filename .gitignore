@@ -1,0 +1,17 @@
+# Build output and generated sites
+build/
+site/
+dist/
+*.deb
+*.dsc
+*.changes
+*.buildinfo
+*.tar.xz
+
+# Editor and OS files
+*~
+*.swp
+.DS_Store
+
+node_modules/
+__pycache__/

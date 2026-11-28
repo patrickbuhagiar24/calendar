@@ -1,0 +1,101 @@
+name: APT repository
+
+# Builds the package, adds it to the signed APT repository and publishes the
+# repository on GitHub Pages.  The repository itself is kept in the gh-pages
+# branch, so old versions stay downloadable.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: apt-repository
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish the signed repository
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run the test suite
+        run: |
+          node tests/logic.test.js
+          node tests/applet.smoke.test.js
+          python3 tests/validate-applet.py
+
+      - name: Restore the previously published repository
+        run: |
+          mkdir -p site
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch --depth=1 origin gh-pages:refs/remotes/origin/gh-pages
+            git archive refs/remotes/origin/gh-pages | tar -x -C site
+            echo "Restored the previous repository from gh-pages"
+          else
+            echo "No gh-pages branch yet, starting a new repository"
+          fi
+
+      - name: Build, sign and publish the repository
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          SITE: ${{ github.workspace }}/site
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: bash scripts/publish-apt-repo.sh
+
+      - name: Verify the signed repository with apt
+        run: |
+          sudo install -d -m 0755 /etc/apt/keyrings
+          sudo cp site/keys/colour-calendar-archive-keyring.gpg /etc/apt/keyrings/colour-calendar-archive-keyring.gpg
+          echo "deb [signed-by=/etc/apt/keyrings/colour-calendar-archive-keyring.gpg] file://$PWD/site stable main" | sudo tee /etc/apt/sources.list.d/colour-calendar-verify.list
+          sudo rm -f /etc/apt/sources.list.d/colour-calendar-test.list
+          sudo apt-get -o APT::Sandbox::User=root update
+          apt-cache policy cinnamon-applet-colour-calendar | tee /tmp/policy.txt
+          grep -q "Candidate: " /tmp/policy.txt
+          cd /tmp && apt-get download cinnamon-applet-colour-calendar
+          ls -l /tmp/cinnamon-applet-colour-calendar_*.deb
+
+      - name: Update the gh-pages branch
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/pages-tree"
+          cd "$RUNNER_TEMP/pages-tree"
+          git checkout --orphan gh-pages
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          rsync -a --exclude .git "$GITHUB_WORKSPACE/site/" ./
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="github-actions[bot]@users.noreply.github.com" \
+              commit -m "Publish the Colour Calendar APT repository"
+          git push origin HEAD:gh-pages --force
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

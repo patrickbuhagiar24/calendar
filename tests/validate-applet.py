@@ -170,6 +170,26 @@ def main():
               "require(\"./%s\") resolves to a file" % module)
     check('require("./calendar")' in applet_js, "applet.js loads calendar.js")
     check('require("./palettes")' in applet_js, "applet.js loads palettes.js")
+    # The custom palette is switched on by a dedicated switch instead of an
+    # entry in the colour scheme combobox, which keeps the combobox short and
+    # makes custom colours easy to find.
+    check("custom-colours" in schema, "the colour-everything switch exists")
+    check(schema.get("custom-colours", {}).get("type") == "switch",
+          "the colour-everything switch is a switch")
+    check(schema.get("custom-colours", {}).get("default") is False,
+          "the colour-everything switch is off by default")
+    check("custom" not in schema["colour-scheme"]["options"].values(),
+          "the colour scheme combobox only lists presets")
+    stale = [key for key, info in schema.items()
+             if isinstance(info, dict) and info.get("dependency") == "colour-scheme=custom"]
+    check(not stale, "no setting depends on the removed custom scheme")
+    switch_rows = [key for key, info in schema.items()
+                   if isinstance(info, dict) and info.get("dependency") == "custom-colours"]
+    check(len(switch_rows) >= 31,
+          "every custom colour depends on the switch (%d)" % len(switch_rows))
+    check('settings.bind("custom-colours", "customColours"' in applet_js,
+          "applet.js binds the colour-everything switch")
+
     # Cinnamon 6.6 binds settings with bind(key, property, callback); passing
     # the applet as a second argument shifts the callback into the property
     # slot and Cinnamon fails with "second argument to Lang.bind() must be a

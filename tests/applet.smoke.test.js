@@ -571,12 +571,12 @@ check(dotEntry !== undefined && dotEntry.role === "panelDot", "full stop is its 
 check(applet._tokenLabels.filter((entry) => entry.role === "panelText").length === 2,
     "the spaces stay in the plain text role");
 
-applet._settings.setValue("colour-scheme", "custom");
+applet._settings.setValue("custom-colours", true);
 applet._settings.setValue("custom-panel-comma-colour", "#ff0000");
 applet._settings.setValue("custom-panel-dot-colour", "#00ff00");
 check(commaEntry.label.style.indexOf("#ff0000") !== -1, "the comma can be coloured on its own");
 check(dotEntry.label.style.indexOf("#00ff00") !== -1, "the full stop can be coloured on its own");
-applet._settings.setValue("colour-scheme", "mint-dark");
+applet._settings.setValue("custom-colours", false);
 
 applet._settings.setValue("panel-format", "{year}|{month-num}");
 let pipeEntry = applet._tokenLabels.find((entry) => entry.label.text === "|");
@@ -616,8 +616,8 @@ applet._settings.setValue("colour-scheme", "theme");
 check(applet._palette.dayCell === null, "theme scheme inherits all colours");
 check(applet._tokenLabels[0].label.style === "", "theme scheme leaves panel labels unstyled");
 
-applet._settings.setValue("colour-scheme", "custom");
-check(applet._palette.dayCell === "#e8eaed", "custom scheme uses custom colour settings");
+applet._settings.setValue("custom-colours", true);
+check(applet._palette.dayCell === "#e8eaed", "the colour-everything switch uses custom colour settings");
 applet._settings.setValue("custom-day-cell-colour", "#123456");
 equal(applet._palette.dayCell, "#123456", "custom colours are picked up when they change");
 
@@ -625,6 +625,7 @@ applet._settings.setValue("custom-day-cell-colour", "not a colour");
 check(applet._palette.dayCell === null, "invalid custom colours fall back to the theme");
 applet._settings.setValue("custom-day-cell-colour", "#e8eaed");
 
+applet._settings.setValue("custom-colours", false);
 applet._settings.setValue("colour-scheme", "mint-dark");
 
 /* Popup rendering. */

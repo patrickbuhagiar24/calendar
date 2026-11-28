@@ -48,7 +48,6 @@
             "Light": "light"
         }
     },
-
     "section-token-fonts": {
         "type": "section",
         "description": "Font per token"
@@ -313,17 +312,21 @@
         "type": "combobox",
         "default": "mint-dark",
         "description": "Colour scheme",
-        "tooltip": "Pick a ready made palette, follow the Cinnamon theme, or choose Custom colours to colour every part yourself.",
+        "tooltip": "Pick a ready made palette or follow the Cinnamon theme.  Turn on \"Colour every part myself\" below to ignore the scheme and set every colour here.",
         "options": {
             "Mint dark": "mint-dark",
             "Mint light": "mint-light",
             "Solarized dark": "solarized-dark",
             "Nord": "nord",
-            "Follow the Cinnamon theme": "theme",
-            "Custom colours": "custom"
+            "Follow the Cinnamon theme": "theme"
         }
     },
-
+    "custom-colours": {
+        "type": "switch",
+        "default": false,
+        "description": "Colour every part myself",
+        "tooltip": "Ignore the colour scheme and give every token, every separator and every part of the calendar window its own colour."
+    },
     "section-window": {
         "type": "section",
         "description": "Calendar window"
@@ -389,7 +392,6 @@
         "description": "Holidays",
         "tooltip": "One entry per line, for example 12-25:Christmas Day for a date that repeats every year, or 2026-08-17:Independence Day for a single date. Holidays use the holiday colours."
     },
-
     "section-custom-panel": {
         "type": "section",
         "description": "Custom colours: panel"
@@ -398,83 +400,82 @@
         "type": "colorchooser",
         "default": "#e8eaed",
         "description": "Plain text",
-        "dependency": "colour-scheme=custom",
+        "dependency": "custom-colours",
         "tooltip": "Words and spaces outside the tokens. The separators below have their own colours."
     },
     "custom-panel-comma-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
         "description": "Comma and semicolon",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-panel-dot-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
         "description": "Full stop",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-panel-dash-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
         "description": "Dash and underscore",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-panel-slash-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
         "description": "Slash and backslash",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-panel-colon-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
         "description": "Colon",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-panel-other-separator-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
         "description": "Other separators",
-        "dependency": "colour-scheme=custom",
+        "dependency": "custom-colours",
         "tooltip": "Any other punctuation, for example | ( ) [ ] @ # +."
     },
     "custom-panel-weekday-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
         "description": "Weekday",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-panel-day-colour": {
         "type": "colorchooser",
         "default": "#ffffff",
         "description": "Day number",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-panel-month-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
         "description": "Month",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-panel-year-colour": {
         "type": "colorchooser",
         "default": "#ffffff",
         "description": "Year",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-panel-time-colour": {
         "type": "colorchooser",
         "default": "#e8eaed",
         "description": "Time",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-panel-week-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
         "description": "Week number",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
-
     "section-custom-window": {
         "type": "section",
         "description": "Custom colours: calendar window"
@@ -483,45 +484,44 @@
         "type": "colorchooser",
         "default": "#2b2e31",
         "description": "Window background",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-header-colour": {
         "type": "colorchooser",
         "default": "#ffffff",
         "description": "Header month",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-header-year-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
         "description": "Header year",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-nav-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
         "description": "Previous and next arrows",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-weekday-header-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
         "description": "Weekday headings",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-weekday-header-background-colour": {
         "type": "colorchooser",
         "default": "#34383c",
         "description": "Weekday heading background",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-footer-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
         "description": "Holiday list in the footer",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
-
     "section-custom-grid": {
         "type": "section",
         "description": "Custom colours: day grid"
@@ -530,66 +530,66 @@
         "type": "colorchooser",
         "default": "#e8eaed",
         "description": "Days of this month",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-weekend-cell-colour": {
         "type": "colorchooser",
         "default": "#ff8a80",
         "description": "Weekend days",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-weekend-cell-background-colour": {
         "type": "colorchooser",
         "default": "#302c2c",
         "description": "Weekend day background",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-other-month-colour": {
         "type": "colorchooser",
         "default": "#6b7075",
         "description": "Days of other months",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-today-colour": {
         "type": "colorchooser",
         "default": "#ffffff",
         "description": "Today text",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-today-background-colour": {
         "type": "colorchooser",
         "default": "#3f7a1f",
         "description": "Today background",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-holiday-colour": {
         "type": "colorchooser",
         "default": "#ffd166",
         "description": "Holiday text",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-holiday-background-colour": {
         "type": "colorchooser",
         "default": "#3b352a",
         "description": "Holiday background",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-week-number-colour": {
         "type": "colorchooser",
         "default": "#7f858b",
         "description": "Week number text",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-week-number-background-colour": {
         "type": "colorchooser",
         "default": "#34383c",
         "description": "Week number background",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     },
     "custom-grid-colour": {
         "type": "colorchooser",
         "default": "#3b3f43",
         "description": "Grid lines",
-        "dependency": "colour-scheme=custom"
+        "dependency": "custom-colours"
     }
 }

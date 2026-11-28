@@ -684,8 +684,17 @@ applet._settings.setValue("panel-format", "{day}{percent}");
 equal(labelTexts(applet.actor).join(""), "28%", "{percent} renders a literal percent sign");
 
 applet._settings.setValue("panel-format", "{day}{newline}{month-num}");
-const twoLines = applet._tokenLabels.map((entry) => entry.label.text).join("|");
-equal(twoLines, "28|\n|11", "{newline} breaks the panel label into two lines");
+const panelRows = applet._panelBox.get_children();
+equal(panelRows.length, 2, "{newline} starts a new row on the panel");
+equal(panelRows[0].get_children().map((child) => child.text).join(""), "28", "the first row holds the day");
+equal(panelRows[1].get_children().map((child) => child.text).join(""), "11", "the second row holds the month");
+check(applet._panelBox.vertical === true, "the panel stacks the rows");
+equal(applet._tokenLabels.filter((entry) => entry.token === "newline").length, 0,
+    "the newline token draws no label of its own");
+
+applet._settings.setValue("panel-format", "{day} {month-num}");
+equal(applet._panelBox.get_children().length, 3, "a single line format stays flat");
+check(applet._panelBox.vertical === false, "a single line format is not stacked");
 
 applet._settings.setValue("panel-format", "{second}");
 const clockBefore = clock.timers.length;
@@ -994,6 +1003,40 @@ applet._settings.setValue("panel-format", "");
 applet._renderPopup();
 equal(pieceLabels(currentBuilder()).length, 0, "an empty format has no pieces");
 check(labelTexts(currentBuilder()).indexOf("empty format") !== -1, "an empty format says so");
+
+/* Moving and deleting a piece of the format with the mouse. */
+applet._settings.setValue("panel-format", "{day}-{month-num}");
+applet._renderPopup();
+findChip(currentBuilder(), "{month-num}").click();
+findChip(currentBuilder(), "<").click();
+equal(applet.panelFormat, "{day}{month-num}-", "the < chip moves the picked piece one slot left");
+findChip(currentBuilder(), ">").click();
+equal(applet.panelFormat, "{day}-{month-num}", "the > chip moves it back");
+
+applet._settings.setValue("panel-format", "{day}-{month-num}");
+applet._renderPopup();
+findChip(currentBuilder(), "{day}").click();
+findChip(currentBuilder(), ">").click();
+equal(applet.panelFormat, "-{day}{month-num}", "a piece moves past a separator");
+equal(pieceLabels(currentBuilder()).join("|"), "-|{day}|{month-num}", "the moved piece keeps the order of the format");
+check(findChip(currentBuilder(), "{day}").styleClasses.has("cc-chip-picked"),
+    "the moved piece stays picked");
+findChip(currentBuilder(), "<").click();
+equal(applet.panelFormat, "{day}-{month-num}", "the first piece cannot move past the start");
+equal(applet.panelFormat, "{day}-{month-num}", "moving out of the format changes nothing");
+
+findChip(currentBuilder(), "Delete").click();
+equal(applet.panelFormat, "-{month-num}", "Delete removes the picked piece");
+check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
+    "Delete closes the appearance row");
+
+applet._settings.setValue("panel-format", "{day}{day}");
+applet._renderPopup();
+equal(pieceLabels(currentBuilder()).filter((label) => label === "{day}").length, 2,
+    "a token used twice has two chips");
+findChip(currentBuilder(), "{day}").click();
+findChip(currentBuilder(), "Delete").click();
+equal(applet.panelFormat, "{day}", "deleting one of two equal pieces leaves the other");
 
 applet._settings.setValue("panel-format", "{day}:{minute}");
 applet._renderPopup();

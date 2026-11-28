@@ -1,3 +1,14 @@
+cinnamon-applet-colcal (1.0.1) stable; urgency=medium
+
+  * Do not assign to Applet.Applet._panelHeight, which is a getter only; the
+    applet failed to load with "setting getter-only property _panelHeight".
+  * Keep the panel height in a private field and refresh the token fonts when
+    the panel height changes.
+  * Smoke test now runs applet.js in strict mode with a getter-only
+    _panelHeight, the way Cinnamon loads it.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 12:00:00 +0000
+
 cinnamon-applet-colcal (1.0.0) stable; urgency=medium
 
   * Initial release of Colcal, a calendar applet for the Cinnamon panel of
@@ -13,4 +24,4 @@ cinnamon-applet-colcal (1.0.0) stable; urgency=medium
   * ISO week numbers, configurable first day of the week and weekend days.
   * Packaging and a signed APT repository so the applet installs with apt.
 
- -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 20:00:00 +0000
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 10:00:00 +0000

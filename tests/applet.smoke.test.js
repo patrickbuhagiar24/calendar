@@ -359,11 +359,17 @@ class FakePopupMenuManager {
 class FakeApplet {
     constructor(orientation, panelHeight, instanceId) {
         this._orientation = orientation;
-        this._panelHeight = panelHeight;
         this._instanceId = instanceId;
         this.actor = new FakeBoxLayout({});
         this.allowedLayout = null;
         this.tooltip = null;
+        this.panel = null;
+    }
+
+    /* Cinnamon's Applet.Applet exposes _panelHeight as a getter only, so an
+     * applet that assigns to it dies while loading. */
+    get _panelHeight() {
+        return this.panel ? this.panel.height : 0;
     }
 
     setAllowedLayout(layout) {
@@ -459,7 +465,10 @@ function requireModule(path) {
 }
 
 const context = vm.createContext({ imports, console, require: requireModule });
-vm.runInContext(fs.readFileSync(path.join(APPLET_DIR, "applet.js"), "utf8"), context, { filename: "applet.js" });
+/* Cinnamon runs every xlet file in strict mode, so the test does too: that is
+ * what turns "silently ignored" into "fails to load". */
+const appletSource = fs.readFileSync(path.join(APPLET_DIR, "applet.js"), "utf8");
+vm.runInContext("'use strict';\n" + appletSource, context, { filename: "applet.js" });
 
 const metadata = JSON.parse(fs.readFileSync(path.join(APPLET_DIR, "metadata.json"), "utf8"));
 

@@ -342,6 +342,22 @@ equal(Calendar.removeLastPiece("{weekday}, "), "{weekday},", "backspace removes 
 equal(Calendar.removeLastPiece("{day-2}"), "", "tokens with digits are removed as a whole");
 equal(Calendar.removeLastPiece("Sat"), "Sa", "plain text loses its last character");
 
+/* formatToParts feeds the settings list widget. */
+equal(JSON.stringify(Calendar.formatToParts("{day}:{minute}")),
+    JSON.stringify([{ piece: "{day}" }, { piece: ":" }, { piece: "{minute}" }]),
+    "a format becomes list rows");
+equal(JSON.stringify(Calendar.formatToParts("")), "[]", "an empty format has no rows");
+equal(Calendar.formatToParts("{weekday-short}, {day}").map((row) => row.piece).join(""),
+    "{weekday-short}, {day}", "joining the rows gives the format back");
+
+const listSetting = schema["panel-format-parts"];
+equal(listSetting.type, "list", "the format can be built from a list in the settings window");
+equal(listSetting.columns[0].type, "string", "the list column stores strings");
+check(Object.keys(listSetting.columns[0].options).length >= 30,
+    "the list offers every token and the usual separators");
+equal(listSetting.default.map((row) => row.piece).join(""),
+    schema["panel-format"].default, "the list default matches the default format");
+
 const schemes = schema["colour-scheme"].options;
 check(!Object.values(schemes).includes("custom"), "the scheme combobox only lists presets");
 equal(Object.keys(schemes).length, 5, "the scheme combobox lists five presets");

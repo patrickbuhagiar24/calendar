@@ -181,6 +181,7 @@ class ColcalApplet extends Applet.Applet {
         let settings = this._settings;
 
         settings.bind("panel-format", "panelFormat", () => this._onPanelChanged());
+        settings.bind("panel-format-parts", "panelFormatParts", () => this._onFormatPartsChanged());
         settings.bind("time-format", "timeFormat", () => this._onPanelChanged());
         settings.bind("show-icon", "showIcon", () => this._onPanelChanged());
         settings.bind("icon-name", "iconName", () => this._onPanelChanged());
@@ -413,6 +414,27 @@ class ColcalApplet extends Applet.Applet {
     _colourStyle(role) {
         let colour = this._palette[role];
         return colour ? "color: " + colour + ";" : "";
+    }
+
+    /* The list of pieces in the settings window writes the format string. */
+    _onFormatPartsChanged() {
+        let parts = this.panelFormatParts;
+        if (!parts || typeof parts.length !== "number" || !parts.length) return;
+
+        let text = "";
+        for (let i = 0; i < parts.length; i++) {
+            let piece = parts[i] ? parts[i].piece : "";
+            text += String(piece === undefined || piece === null ? "" : piece);
+        }
+
+        if (text === this.panelFormat) return;
+
+        if (this._settings && typeof this._settings.setValue === "function") {
+            this._settings.setValue("panel-format", text);
+        }
+
+        this.panelFormat = text;
+        this._onPanelChanged();
     }
 
     _onPanelChanged() {
@@ -798,14 +820,19 @@ class ColcalApplet extends Applet.Applet {
     _setPanelFormat(format) {
         let value = String(format === undefined || format === null ? "" : format);
 
-        if (this._settings && typeof this._settings.setValue === "function") {
-            this._settings.setValue("panel-format", value);
+        try {
+            if (this._settings && typeof this._settings.setValue === "function") {
+                this._settings.setValue("panel-format", value);
+                this._settings.setValue("panel-format-parts", Calendar.formatToParts(value));
+            }
+
+            this.panelFormat = value;
+            if (this._builderValue) this._builderValue.set_text(value);
+
+            this._onPanelChanged();
+        } catch (error) {
+            global.logError("Colcal: could not save the panel format: " + error);
         }
-
-        this.panelFormat = value;
-        if (this._builderValue) this._builderValue.set_text(value);
-
-        this._onPanelChanged();
     }
 
     _buildHeader() {

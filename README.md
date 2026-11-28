@@ -212,10 +212,15 @@ Examples:
 {weekday-short} {day-of-year}/{day-of-year}    Sat 332/332
 ```
 
-The format can be typed into *Panel date format* in the settings window, or built with the mouse:
-open the calendar and press **Format** in its header, then click the tokens and separators you
-want. **Backspace** removes the last piece, **Reset** restores the default format and **Close**
-hides the builder again.
+There are three ways to set the format:
+
+1. **Settings window, built from pieces.** *Panel date format, built from pieces* is a list: press
+   **+**, pick a token or a separator from the drop down, and use the arrows to move rows. Every
+   change writes the format string, so the panel updates as you build it.
+2. **Settings window, typed.** *Panel date format (type it)* takes the same format as text.
+3. **Calendar window.** Press **Format** in the calendar header and click the tokens and
+   separators; **Backspace** removes the last piece, **Reset** restores the default and **Close**
+   hides the builder. The builder keeps the list in the settings window in step.
 
 The time itself is formatted with the *Time format* setting (any GLib `strftime` pattern, for
 example `%H:%M`, `%I:%M %p` or `%H:%M:%S`).

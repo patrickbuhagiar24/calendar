@@ -526,7 +526,17 @@ function requireModule(path) {
     throw new Error("Unknown module: " + path);
 }
 
-const context = vm.createContext({ imports, console, require: requireModule });
+const globalLog = [];
+const context = vm.createContext({
+    imports,
+    console,
+    require: requireModule,
+    global: {
+        log(message) { globalLog.push(String(message)); },
+        logError(message) { globalLog.push("error: " + String(message)); },
+        logWarning(message) { globalLog.push("warning: " + String(message)); }
+    }
+});
 /* Cinnamon runs every xlet file in strict mode, so the test does too: that is
  * what turns "silently ignored" into "fails to load". */
 const appletSource = fs.readFileSync(path.join(APPLET_DIR, "applet.js"), "utf8");
@@ -804,6 +814,21 @@ menuTexts = labelTexts(applet._menuContent);
 check(menuTexts.indexOf("Wk") !== -1, "week number heading is shown");
 check(menuTexts.indexOf("48") !== -1, "week number 48 is shown");
 
+/* The panel date format list from the settings window. */
+applet._settings.setValue("panel-format-parts", [
+    { piece: "{year}" }, { piece: "-" }, { piece: "{month-num-2}" }, { piece: "-" }, { piece: "{day-2}" }
+]);
+equal(applet.panelFormat, "{year}-{month-num-2}-{day-2}", "the settings list writes the panel format");
+equal(labelTexts(applet.actor).join(""), "2026-11-28", "the panel follows the settings list");
+
+applet._settings.setValue("panel-format-parts", []);
+equal(applet.panelFormat, "{year}-{month-num-2}-{day-2}",
+    "an empty list leaves the typed format alone");
+
+applet._settings.setValue("panel-format", "{weekday-short}, {day} {month-short}");
+check(globalLog.filter((entry) => entry.indexOf("could not save") !== -1).length === 0,
+    "saving the panel format does not log an error");
+
 /* The panel format builder: tokens, separators, backspace and reset. */
 function currentHeaderButtons() {
     const body = applet._menuContent.get_children()[0];
@@ -844,6 +869,9 @@ findChip(builder, ":").click();
 findChip(builder, "{minute}").click();
 equal(applet.panelFormat, "{day}:{minute}", "chips append tokens and separators to the panel format");
 equal(applet._settings.values["panel-format"], "{day}:{minute}", "the builder writes the panel format setting");
+equal(JSON.stringify(applet._settings.values["panel-format-parts"]),
+    JSON.stringify([{ piece: "{day}" }, { piece: ":" }, { piece: "{minute}" }]),
+    "the builder keeps the settings list in step");
 equal(labelTexts(applet.actor).join(""), "28:30", "the panel follows the builder immediately");
 check(applet._builderValue.text.indexOf("{minute}") !== -1, "the builder shows the format it builds");
 

@@ -1,3 +1,15 @@
+cinnamon-applet-colcal (1.0.8) stable; urgency=medium
+
+  * The panel date format can be built from a list of pieces in the settings
+    window: add a row, pick a token or a separator, move the rows into order and
+    the format string follows.  The typed entry stays as the advanced
+    alternative.
+  * The Format button in the calendar window now writes the list as well, so
+    both ways of building the format stay in step, and a failed save is logged
+    instead of disappearing.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 29 Nov 2026 00:30:00 +0000
+
 cinnamon-applet-colcal (1.0.7) stable; urgency=medium
 
   * Fix the calendar window not showing at all: the events box passed y_fill to

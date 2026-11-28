@@ -315,6 +315,24 @@ function appendPiece(format, piece) {
     return String(format === undefined || format === null ? "" : format) + String(piece);
 }
 
+/* Split a format string into list rows for the settings list widget. */
+function formatToParts(format) {
+    let segments = parseSegments(format);
+    let parts = [];
+
+    for (let i = 0; i < segments.length; i++) {
+        let segment = segments[i];
+
+        if (segment.type === "token") {
+            parts.push({ piece: "{" + segment.name + "}" });
+        } else if (segment.text) {
+            parts.push({ piece: segment.text });
+        }
+    }
+
+    return parts;
+}
+
 function removeLastPiece(format) {
     let text = String(format === undefined || format === null ? "" : format);
     if (!text.length) return text;

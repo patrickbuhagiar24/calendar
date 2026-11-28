@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Unit tests for the pure modules of the Colour Calendar applet.
+/* Unit tests for the pure modules of the Colcal applet.
  *
  * The modules are loaded into a Node VM context exactly the way GJS imports
  * them (top level `var`s and functions become properties of the module), so
@@ -12,7 +12,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const APPLET_DIR = path.join(__dirname, "..", "applet", "colour-calendar@patrickbuhagiar24");
+const APPLET_DIR = path.join(__dirname, "..", "applet", "colcal@patrickbuhagiar24");
 const SCHEMA_PATH = path.join(APPLET_DIR, "settings-schema.json");
 
 function loadModule(file) {
@@ -182,6 +182,53 @@ equal(unknown[0].name, "nope", "unknown token keeps its name");
 equal(Calendar.parseFormat("").length, 0, "empty format has no pieces");
 equal(Calendar.parseFormat("{week}").length, 1, "single token format parsed");
 
+/* ------------------------------------------------------------- separators */
+
+equal(Calendar.separatorKind(","), "comma", "comma is its own separator kind");
+equal(Calendar.separatorKind(";"), "comma", "semicolon is grouped with the comma");
+equal(Calendar.separatorKind("."), "dot", "full stop is its own separator kind");
+equal(Calendar.separatorKind("-"), "dash", "hyphen is a dash");
+equal(Calendar.separatorKind("_"), "dash", "underscore is grouped with the dash");
+equal(Calendar.separatorKind("/"), "slash", "slash is its own separator kind");
+equal(Calendar.separatorKind("\\"), "slash", "backslash is grouped with the slash");
+equal(Calendar.separatorKind(":"), "colon", "colon is its own separator kind");
+equal(Calendar.separatorKind("|"), "other", "other punctuation falls back to the other kind");
+equal(Calendar.separatorKind("@"), "other", "at sign falls back to the other kind");
+equal(Calendar.separatorKind(" "), null, "spaces are plain text");
+equal(Calendar.separatorKind("a"), null, "letters are plain text");
+equal(Calendar.separatorKind("7"), null, "digits are plain text");
+check(Calendar.SEPARATOR_KINDS.indexOf("comma") !== -1, "SEPARATOR_KINDS lists the comma");
+equal(Calendar.SEPARATOR_KINDS.length, 6, "six separator kinds are offered");
+
+let segments = Calendar.parseSegments("{weekday-short}, {day} {month-short}");
+equal(segments.length, 6, "segments split tokens, separators and text");
+equal(segments[0].type, "token", "segment 0 is the weekday token");
+equal(segments[1].type, "separator", "segment 1 is a separator");
+equal(segments[1].kind, "comma", "the comma has its own kind");
+equal(segments[1].text, ",", "the separator keeps its text");
+equal(segments[2].type, "text", "the space after the comma is plain text");
+equal(segments[2].text, " ", "the plain text run is the space");
+equal(segments[3].name, "day", "segment 3 is the day token");
+equal(segments[4].text, " ", "the space before the month is plain text");
+equal(segments[5].name, "month-short", "segment 5 is the month token");
+
+segments = Calendar.parseSegments("{year}-{month-num-2}-{day-2}");
+equal(segments.filter((segment) => segment.kind === "dash").length, 2, "both dashes are separators");
+equal(segments.filter((segment) => segment.type === "token").length, 3, "three tokens survive the split");
+
+segments = Calendar.parseSegments("{time} | {week}");
+equal(segments.length, 5, "spaces around a separator stay separate text runs");
+equal(segments[2].kind, "other", "a pipe is an other separator");
+equal(segments[2].text, "|", "the pipe keeps its text");
+equal(segments[1].text, " ", "the space before the pipe stays plain text");
+
+segments = Calendar.parseSegments("{day} at {month}");
+equal(segments.length, 3, "words around tokens stay one text run");
+equal(segments[1].text, " at ", "the text run keeps its words and spaces");
+
+equal(Calendar.parseSegments("").length, 0, "empty format has no segments");
+equal(Calendar.parseSegments("{nope}").length, 1, "an unknown token is still a token segment");
+
 /* ---------------------------------------------------------------- palettes */
 
 check(Palettes.SCHEMES.length >= 6, "at least six colour schemes are offered");
@@ -220,6 +267,28 @@ equal(customPalette.panelText, null, "unset custom values fall back to the theme
 
 let unknownScheme = Palettes.resolve("does-not-exist", {});
 equal(unknownScheme.panelText, null, "unknown scheme falls back to the theme palette");
+
+/* -------------------------------------------------- panel token fonts */
+
+const fontSchema = JSON.parse(fs.readFileSync(SCHEMA_PATH, "utf8"));
+
+Calendar.TOKEN_NAMES.forEach((token) => {
+    const sizeKey = "token-" + token + "-font-size";
+    const weightKey = "token-" + token + "-font-weight";
+    check(Object.prototype.hasOwnProperty.call(fontSchema, sizeKey), "schema defines " + sizeKey);
+    check(Object.prototype.hasOwnProperty.call(fontSchema, weightKey), "schema defines " + weightKey);
+    equal(fontSchema[sizeKey].default, 0, sizeKey + " defaults to the panel font size");
+    equal(fontSchema[weightKey].default, "theme", weightKey + " defaults to the theme weight");
+    check(fontSchema[weightKey].options["Bold"] === "bold", weightKey + " offers bold");
+    check(fontSchema[weightKey].options["Light"] === "light", weightKey + " offers light");
+});
+
+const separatorRoles = ["panelComma", "panelDot", "panelDash", "panelSlash", "panelColon", "panelOtherSeparator"];
+separatorRoles.forEach((role) => {
+    check(Palettes.ROLES.indexOf(role) !== -1, "palettes.js offers the " + role + " role");
+    check(Palettes.SCHEMES.every((scheme) => scheme === "custom" || scheme === "theme" ||
+        Palettes.presetFor(scheme)[role] !== undefined), "every preset colours " + role);
+});
 
 /* ------------------------------------------------------- schema consistency */
 

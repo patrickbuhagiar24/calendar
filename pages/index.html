@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Colour Calendar - signed APT repository</title>
+<title>Colcal - signed APT repository</title>
 <meta name="description" content="A colour configurable calendar applet for Linux Mint. Install it with apt from this signed repository.">
 <style>
 :root {
@@ -159,11 +159,12 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
 <div class="wrap">
 
 <header>
-    <h1>Colour Calendar</h1>
+    <h1>Colcal</h1>
     <p class="tagline">
         A calendar applet for Linux Mint where every part of the date format and every part of the
-        calendar window has its own colour. Installed and updated with apt from the signed
-        repository below.
+        calendar window has its own colour, every separator can be coloured on its own, and every
+        token can have its own font size and weight. Installed and updated with apt from the
+        signed repository below.
     </p>
     <div class="badges">
         <span class="badge">Version %%VERSION%%</span>
@@ -188,7 +189,7 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
         <!--install:end-->
         <button class="copy" data-target="install-script">Copy commands</button>
         <p style="margin-top:16px">
-            The block installs <code>/etc/apt/keyrings/colour-calendar.gpg</code> and the deb822
+            The block installs <code>/etc/apt/keyrings/colcal.gpg</code> and the deb822
             source <code>/etc/apt/sources.list.d/%%SOURCES_NAME%%.sources</code>
             (<code>Suites: stable</code>, <code>Components: main</code>,
             <code>Architectures: all</code>). If the fingerprint you type does not match the
@@ -252,9 +253,10 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
 
 <div class="features">
     <div class="feature">
-        <h3>Every format has its own colour</h3>
-        <p>The panel format is built from tokens. Colour the weekday, day, month, year, week number
-            and time separately, or let a scheme do it for you.</p>
+        <h3>Every format piece has its own colour</h3>
+        <p>The panel format is built from tokens and separators. Colour the weekday, day, month,
+            year, week number and time separately, give the comma, full stop, dash, slash and colon
+            their own colours, and set a font size and weight for every token.</p>
     </div>
     <div class="feature">
         <h3>Every day type has its own colour</h3>
@@ -287,12 +289,29 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
         <tr><td><code>{week}</code></td><td>48</td><td>Week number</td></tr>
         <tr><td><code>{time}</code></td><td>09:30</td><td>Time</td></tr>
     </table>
+    <p style="margin-top:12px">Every token also has its own <strong>font size</strong> and
+        <strong>font weight</strong>, on top of the panel wide font.</p>
+</div>
+
+<h2 class="section">Separators</h2>
+<div class="card">
+    <table>
+        <tr><th>Separator</th><th>Characters</th><th>Colour setting</th></tr>
+        <tr><td>Comma</td><td><code>,</code> <code>;</code></td><td>Comma and semicolon</td></tr>
+        <tr><td>Full stop</td><td><code>.</code></td><td>Full stop</td></tr>
+        <tr><td>Dash</td><td><code>-</code> <code>_</code></td><td>Dash and underscore</td></tr>
+        <tr><td>Slash</td><td><code>/</code> <code>\</code></td><td>Slash and backslash</td></tr>
+        <tr><td>Colon</td><td><code>:</code></td><td>Colon</td></tr>
+        <tr><td>Everything else</td><td><code>|</code> <code>(</code> <code>)</code> <code>@</code> ...</td><td>Other separators</td></tr>
+    </table>
+    <p style="margin-top:12px">Words and spaces keep the plain text colour, so <code>Sat, 28 Nov</code>
+        can have a grey <code>Sat</code>, a red comma and a white <code>28</code>.</p>
 </div>
 
 <h2 class="section">Add it to the panel</h2>
 <div class="card">
     <p>After installing, right-click the panel, choose <strong>Applets</strong>, select
-        <strong>Colour Calendar</strong> and press <strong>Add to panel</strong>. Left click opens the
+        <strong>Colcal</strong> and press <strong>Add to panel</strong>. Left click opens the
         calendar, a middle click jumps back to the current month, and
         <strong>Configure</strong> in the right-click menu opens every colour setting.</p>
     <p>Package source and issue tracker:
@@ -300,7 +319,7 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
 </div>
 
 <footer>
-    Colour Calendar %%VERSION%% - MIT licensed - repository published %%DATE%%
+    Colcal %%VERSION%% - MIT licensed - repository published %%DATE%%
 </footer>
 
 </div>

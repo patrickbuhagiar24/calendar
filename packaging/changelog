@@ -1,4 +1,18 @@
-cinnamon-applet-colour-calendar (1.0.1) stable; urgency=medium
+cinnamon-applet-colcal (2.0.0) stable; urgency=medium
+
+  * Renamed from Colour Calendar to Colcal. The applet uuid is now
+    colcal@patrickbuhagiar24 and the package is cinnamon-applet-colcal, which
+    conflicts with, replaces and provides the old package; the old per-user
+    settings are copied on first start.
+  * Every separator in the panel format has its own colour: comma and
+    semicolon, full stop, dash and underscore, slash and backslash, colon, and
+    all other punctuation.
+  * Font size and font weight can be set for each of the twelve panel tokens,
+    independent of the panel wide font.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 20:00:00 +0000
+
+cinnamon-applet-colcal (1.0.1) stable; urgency=medium
 
   * Install from a deb822 .sources file and an archive keyring published at
     the root of the repository, matching the paste and youtube archives.
@@ -9,7 +23,7 @@ cinnamon-applet-colour-calendar (1.0.1) stable; urgency=medium
 
  -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 18:00:00 +0000
 
-cinnamon-applet-colour-calendar (1.0.0) stable; urgency=medium
+cinnamon-applet-colcal (1.0.0) stable; urgency=medium
 
   * Initial release.
   * Panel date formats where every token has its own colour.

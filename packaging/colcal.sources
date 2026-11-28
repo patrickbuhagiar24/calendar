@@ -3,4 +3,4 @@ URIs: https://patrickbuhagiar24.github.io/calendar
 Suites: stable
 Components: main
 Architectures: all
-Signed-By: /etc/apt/keyrings/colour-calendar.gpg
+Signed-By: /etc/apt/keyrings/colcal.gpg

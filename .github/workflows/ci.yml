@@ -32,14 +32,20 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gjs
-          LANG=C.UTF-8 gjs tests/gjs-import.test.js
+          gjs --version
+          if ! output=$(LANG=C.UTF-8 gjs tests/gjs-import.test.js 2>&1); then
+            printf '%s\n' "$output"
+            echo "::error::$(printf '%s' "$output" | tr '\n' ' ' | cut -c1-900)"
+            exit 1
+          fi
+          printf '%s\n' "$output"
 
       - name: Build the Debian package
         run: bash scripts/build-deb.sh
 
       - name: Inspect the package
         run: |
-          deb=$(ls build/cinnamon-applet-colour-calendar_*_all.deb)
+          deb=$(ls build/cinnamon-applet-colcal_*_all.deb)
           dpkg-deb --info "$deb"
           dpkg-deb --contents "$deb"
 
@@ -47,39 +53,39 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y lintian
-          deb=$(ls build/cinnamon-applet-colour-calendar_*_all.deb)
+          deb=$(ls build/cinnamon-applet-colcal_*_all.deb)
           lintian --display-info --fail-on error "$deb"
 
       - name: Generate an unsigned APT repository
         run: |
-          deb=$(ls build/cinnamon-applet-colour-calendar_*_all.deb)
+          deb=$(ls build/cinnamon-applet-colcal_*_all.deb)
           bash scripts/make-apt-repo.sh --site build/site --deb "$deb" \
-            --sources-name colour-calendar \
+            --sources-name colcal \
             --base-url "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
 
       - name: Check the published .sources template
         run: |
-          diff -u packaging/colour-calendar.sources build/site/colour-calendar.sources
+          diff -u packaging/colcal.sources build/site/colcal.sources
 
       - name: Check that apt can read the deb822 source
         run: |
           # The CI repository is unsigned, so drop the signed-by key and trust
           # the local directory. The rest of the file is what users download.
-          grep -v '^Signed-By:' build/site/colour-calendar.sources |
-            sed "s|^URIs:.*|URIs: file://$PWD/build/site|" > /tmp/colour-calendar.sources
-          echo "Trusted: yes" >> /tmp/colour-calendar.sources
-          cat /tmp/colour-calendar.sources
-          sudo install -m 0644 /tmp/colour-calendar.sources /etc/apt/sources.list.d/colour-calendar.sources
+          grep -v '^Signed-By:' build/site/colcal.sources |
+            sed "s|^URIs:.*|URIs: file://$PWD/build/site|" > /tmp/colcal.sources
+          echo "Trusted: yes" >> /tmp/colcal.sources
+          cat /tmp/colcal.sources
+          sudo install -m 0644 /tmp/colcal.sources /etc/apt/sources.list.d/colcal.sources
           sudo apt-get -o APT::Sandbox::User=root update
-          apt-cache policy cinnamon-applet-colour-calendar | tee /tmp/policy.txt
+          apt-cache policy cinnamon-applet-colcal | tee /tmp/policy.txt
           grep -q "Candidate: " /tmp/policy.txt
-          cd /tmp && apt-get download cinnamon-applet-colour-calendar
-          ls -l /tmp/cinnamon-applet-colour-calendar_*.deb
+          cd /tmp && apt-get download cinnamon-applet-colcal
+          ls -l /tmp/cinnamon-applet-colcal_*.deb
 
       - name: Upload the package
         uses: actions/upload-artifact@v7
         with:
-          name: cinnamon-applet-colour-calendar
+          name: cinnamon-applet-colcal
           path: |
             build/*.deb
             build/sha256sums.txt

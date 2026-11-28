@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 #
-# Build the Debian package for the Colour Calendar applet.
+# Build the Debian package for the Colcal applet.
 #
 # The package is assembled with dpkg-deb (part of dpkg, which is installed on
 # every Debian and Ubuntu system), so no extra build dependencies are needed.
 #
-# Output: build/cinnamon-applet-colour-calendar_<version>_all.deb
+# Output: build/cinnamon-applet-colcal_<version>_all.deb
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PACKAGE="cinnamon-applet-colour-calendar"
-UUID="colour-calendar@patrickbuhagiar24"
+PACKAGE="cinnamon-applet-colcal"
+UUID="colcal@patrickbuhagiar24"
 
 OUT_DIR="${OUT_DIR:-$ROOT/build}"
 STAGE="$OUT_DIR/root"

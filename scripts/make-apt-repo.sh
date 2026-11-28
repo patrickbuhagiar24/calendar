@@ -3,8 +3,8 @@
 # Add one or more .deb files to the APT repository in --site and regenerate
 # (and, when a key is given, sign) the repository metadata.
 #
-#   scripts/make-apt-repo.sh --site public --deb build/cinnamon-applet-colour-calendar_1.0.0_all.deb \
-#       --base-url https://patrickbuhagiar24.github.io/calendar --sources-name colour-calendar
+#   scripts/make-apt-repo.sh --site public --deb build/cinnamon-applet-colcal_1.0.0_all.deb \
+#       --base-url https://patrickbuhagiar24.github.io/calendar --sources-name colcal
 #
 # The archive is architecture independent, so the package index lives in
 # dists/<suite>/main/binary-all/Packages and the generated deb822 source file
@@ -24,10 +24,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SITE=""
 SUITE="stable"
 CODENAME=""
-ORIGIN="Colour Calendar"
-LABEL="Colour Calendar"
+ORIGIN="Colcal"
+LABEL="Colcal"
 ARCHES="all"
-DESCRIPTION="Colour Calendar APT repository"
+DESCRIPTION="Colcal APT repository"
 KEY_ID=""
 PASSPHRASE=""
 SOURCES_NAME=""
@@ -49,7 +49,7 @@ usage() {
     echo "  --description TEXT     Release Description field"
     echo "  --key-id KEYID         GPG key used to sign the repository"
     echo "  --passphrase TEXT      passphrase of the signing key"
-    echo "  --sources-name NAME    write NAME.sources for deb822 sources (for example colour-calendar)"
+    echo "  --sources-name NAME    write NAME.sources for deb822 sources (for example colcal)"
     echo "  --base-url URL         repository URL written into the .sources file"
     echo "  --keep-versions N      old versions kept in the pool (default: $KEEP_VERSIONS)"
 }

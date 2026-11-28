@@ -1,4 +1,4 @@
-/* Colour Calendar - calendar helpers.
+/* Colcal - calendar helpers.
  *
  * This module intentionally has no Cinnamon or GJS imports so it can be
  * exercised by the Node test-suite in tests/logic.test.js.
@@ -17,6 +17,11 @@ var TOKEN_NAMES = [
     "year", "year-2",
     "week", "time"
 ];
+
+/* Separator kinds that can be coloured independently in the panel format.
+ * Everything that is not a token, not a letter or digit and not a space falls
+ * into one of these groups, so a comma can be red while a full stop is green. */
+var SEPARATOR_KINDS = ["comma", "dot", "dash", "slash", "colon", "other"];
 
 const NAMED_COLOURS = [
     "transparent", "black", "white", "red", "green", "blue", "yellow",
@@ -215,6 +220,88 @@ function parseFormat(format) {
     }
 
     return pieces;
+}
+
+/* Which colour group a separator character belongs to.
+ *
+ * Returns null for letters, digits and spaces: those are drawn in the plain
+ * text colour, because a coloured space cannot be seen. */
+function separatorKind(character) {
+    if (character === " " || character === "\t" || character === "\u00a0") return null;
+
+    switch (character) {
+    case ",":
+    case ";":
+        return "comma";
+    case ".":
+        return "dot";
+    case "-":
+    case "_":
+        return "dash";
+    case "/":
+    case "\\":
+        return "slash";
+    case ":":
+        return "colon";
+    default:
+        break;
+    }
+
+    if ((character >= "0" && character <= "9") ||
+        (character >= "A" && character <= "Z") ||
+        (character >= "a" && character <= "z")) {
+        return null;
+    }
+
+    return "other";
+}
+
+/* Split the panel format into tokens, runs of plain text and runs of
+ * separators, so every piece can be given its own colour and font.
+ *
+ * The result is a list of:
+ *   { type: "token", name: "day" }
+ *   { type: "separator", kind: "comma", text: "," }
+ *   { type: "text", text: " at " }
+ */
+function parseSegments(format) {
+    let segments = [];
+    let pieces = parseFormat(format);
+
+    for (let i = 0; i < pieces.length; i++) {
+        let piece = pieces[i];
+
+        if (piece.type === "token") {
+            segments.push({ type: "token", name: piece.name });
+            continue;
+        }
+
+        let text = String(piece.text === undefined || piece.text === null ? "" : piece.text);
+        let index = 0;
+
+        while (index < text.length) {
+            let kind = separatorKind(text.charAt(index));
+            let start = index;
+
+            while (index < text.length && separatorKind(text.charAt(index)) === kind) {
+                index++;
+            }
+
+            let run = text.slice(start, index);
+            if (kind === null) {
+                let previous = segments[segments.length - 1];
+                if (previous && previous.type === "text") {
+                    previous.text += run;
+                } else {
+                    segments.push({ type: "text", text: run });
+                }
+            } else {
+                segments.push({ type: "separator", kind: kind, text: run });
+            }
+        }
+    }
+
+    return segments;
 }
 
 /* Validate a colour string coming from a settings value.

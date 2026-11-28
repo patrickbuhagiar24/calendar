@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the APT metadata for the Colour Calendar repository.
+"""Generate the APT metadata for the Colcal repository.
 
 Only dpkg-deb (from dpkg) and the Python standard library are used, so this
 works on a stock Linux Mint installation without apt-utils or dpkg-dev.
@@ -146,10 +146,10 @@ def main():
     parser.add_argument("--site", required=True, help="repository root directory")
     parser.add_argument("--suite", default="stable")
     parser.add_argument("--codename", default=None)
-    parser.add_argument("--origin", default="Colour Calendar")
-    parser.add_argument("--label", default="Colour Calendar")
+    parser.add_argument("--origin", default="Colcal")
+    parser.add_argument("--label", default="Colcal")
     parser.add_argument("--arches", default="amd64 arm64")
-    parser.add_argument("--description", default="Colour Calendar APT repository")
+    parser.add_argument("--description", default="Colcal APT repository")
     parser.add_argument("--date", default=None, help="override the Release date (RFC 2822)")
     parser.add_argument("--expect-deb", action="append", default=[],
                         help="fail unless this .deb is part of the repository")

@@ -6,14 +6,14 @@ APT repository that GitHub Pages serves over HTTPS.
 ## What the package contains
 
 ```text
-/usr/share/cinnamon/applets/colour-calendar@patrickbuhagiar24/
+/usr/share/cinnamon/applets/colcal@patrickbuhagiar24/
     applet.js
     calendar.js
     palettes.js
     metadata.json
     settings-schema.json
     stylesheet.css
-/usr/share/doc/cinnamon-applet-colour-calendar/
+/usr/share/doc/cinnamon-applet-colcal/
     README.md
     changelog.Debian.gz
     copyright
@@ -35,7 +35,7 @@ The script:
 2. stages the applet below `build/root/usr/share/cinnamon/applets/`;
 3. adds the documentation and a `changelog.Debian.gz` with a fixed timestamp;
 4. substitutes `@VERSION@` and `@INSTALLED_SIZE@` in `packaging/control`;
-5. builds `build/cinnamon-applet-colour-calendar_<version>_all.deb` with
+5. builds `build/cinnamon-applet-colcal_<version>_all.deb` with
    `dpkg-deb --root-owner-group` and writes `build/package.env` and `build/sha256sums.txt`.
 
 Only `dpkg` and `python3` are required, so the same command works on a Mint laptop and on the CI
@@ -54,8 +54,8 @@ site/
   archive-keyring.gpg                       public signing key (binary)
   archive-keyring.asc                       public signing key (armored)
   archive-keyring.fingerprint.txt           full 40-character fingerprint
-  colour-calendar.sources                   deb822 source installed by users
-  pool/main/c/cinnamon-applet-colour-calendar/*.deb
+  colcal.sources                   deb822 source installed by users
+  pool/main/c/cinnamon-applet-colcal/*.deb
   dists/stable/Release
   dists/stable/Release.gpg
   dists/stable/InRelease
@@ -65,7 +65,7 @@ site/
 The package is `Architecture: all`, so the index lives in `binary-all` and the source file asks
 for `Architectures: all`; apt skips the index only for architectures that are not listed, and
 `all` covers every machine. There is no `keys/` directory any more: the keyring sits next to
-`colour-calendar.sources` at the root, exactly like `https://<owner>.github.io/paste/`.
+`colcal.sources` at the root, exactly like `https://<owner>.github.io/paste/`.
 
 `apt_repo.py` reads each `.deb` with `dpkg-deb --field`, so the package metadata in `Packages` is
 exactly the metadata inside the package, and it writes the `Release` file with MD5, SHA1, SHA256
@@ -75,6 +75,11 @@ verified with `gpgv` before the script returns.
 
 Old versions stay in the pool; the three newest versions of every package are kept, so pinning an
 older version still works for a while without the site growing forever.
+
+The applet was published as `cinnamon-applet-colour-calendar` until 2.0.0. `publish-apt-repo.sh`
+deletes that package from the restored pool and the old root level `colour-calendar.sources` file
+before it regenerates the metadata, and `packaging/control` declares `Conflicts`, `Replaces` and
+`Provides` on the old name, so apt replaces the old package instead of offering both.
 
 ## Installation instructions
 
@@ -88,12 +93,12 @@ differ from the README. The block:
    contain exactly one primary key;
 3. prints the downloaded fingerprint, asks the user for the fingerprint they verified
    independently, and stops before touching the system if the two differ;
-4. downloads `colour-calendar.sources` and installs it and the keyring with `install(1)` as
-   `/etc/apt/keyrings/colour-calendar.gpg` and
-   `/etc/apt/sources.list.d/colour-calendar.sources`;
-5. runs `apt update` and `apt install cinnamon-applet-colour-calendar`.
+4. downloads `colcal.sources` and installs the keyring and the source file with `install(1)` as
+   `/etc/apt/keyrings/colcal.gpg` and
+   `/etc/apt/sources.list.d/colcal.sources`;
+5. runs `apt update` and `apt install cinnamon-applet-colcal`.
 
-`packaging/colour-calendar.sources` is the checked-in copy of the source file. The publishing
+`packaging/colcal.sources` is the checked-in copy of the source file. The publishing
 script publishes it verbatim apart from the `URIs:` line, and `ci.yml` diffs the checked-in file
 against the generated one, so the template and the published file cannot drift apart.
 
@@ -117,7 +122,7 @@ gpg --batch --full-generate-key <<'EOF'
 %no-protection
 Key-Type: RSA
 Key-Length: 4096
-Name-Real: Colour Calendar Archive
+Name-Real: Colcal Archive
 Name-Email: archive@example.org
 Expire-Date: 0
 %commit
@@ -148,13 +153,13 @@ URIs: https://<owner>.github.io/<repo>
 Suites: stable
 Components: main
 Architectures: all
-Signed-By: /etc/apt/keyrings/colour-calendar.gpg
+Signed-By: /etc/apt/keyrings/colcal.gpg
 ```
 
 ### Why the workflow can verify itself
 
 After signing, the workflow writes the repository to `site/`, installs `site/archive-keyring.gpg`
-as `/etc/apt/keyrings/colour-calendar.gpg`, and writes the published `site/colour-calendar.sources`
+as `/etc/apt/keyrings/colcal.gpg`, and writes the published `site/colcal.sources`
 into `/etc/apt/sources.list.d/` with only the `URIs:` line rewritten to a local `file://` path.
 Only a correctly signed `InRelease` makes `apt update` pass, and `apt download` proves that apt can
 fetch the package from the pool. The job fails before publishing if any of that breaks, and `ci.yml`

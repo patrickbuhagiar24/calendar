@@ -352,6 +352,12 @@ equal(Calendar.movePiece("{day}-{month}", 2, 1), "{day}-{month}", "the last piec
 equal(Calendar.movePiece("{day}-{month}", 9, 1), "{day}-{month}", "an index outside the format is ignored");
 equal(Calendar.removePieceAt("{day}-{month}", 1), "{day}{month}", "a piece can be removed");
 equal(Calendar.removePieceAt("{day}", 5), "{day}", "removing outside the format changes nothing");
+equal(Calendar.movePieceTo("{day}-{month}", 2, 0), "{month}{day}-", "a dragged piece can go first");
+equal(Calendar.movePieceTo("{day}-{month}", 0, 2), "-{month}{day}", "a dragged piece can go last");
+equal(Calendar.movePieceTo("{day}-{month}", 1, 1), "{day}-{month}", "dropping a piece on itself changes nothing");
+equal(Calendar.movePieceTo("{day}-{month}", 7, 0), "{day}-{month}", "a drop from outside the format is ignored");
+equal(Calendar.movePieceTo("{day}-{month}", 0, 7), "{day}-{month}", "a drop onto nothing is ignored");
+equal(Calendar.movePieceTo("{day}", 0, 0), "{day}", "a one piece format cannot move");
 equal(Calendar.splitPieces(Calendar.removePieceAt("{day}-{month}", 1)).length, 2,
     "removing leaves the other pieces alone");
 

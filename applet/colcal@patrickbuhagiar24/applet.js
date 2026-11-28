@@ -123,6 +123,9 @@ const BUILDER_COLOURS = [
 
 const FONT_WEIGHT_ORDER = ["theme", "light", "normal", "bold"];
 
+/* How far the pointer has to travel before a press becomes a drag. */
+const DRAG_DISTANCE = 6;
+
 const FONT_WEIGHTS = {
     "theme": "",
     "normal": "400",
@@ -171,6 +174,10 @@ class ColcalApplet extends Applet.Applet {
         this._usesSeconds = false;
         this._showBuilder = false;
         this._builderValue = null;
+        this._builderSelection = null;
+        this._drag = null;
+        this._dropChip = null;
+        this._suppressClick = false;
 
         this.setAllowedLayout(Applet.AllowedLayout.BOTH);
 
@@ -794,7 +801,7 @@ class ColcalApplet extends Applet.Applet {
         }), { y_align: St.Align.MIDDLE, y_fill: false });
 
         title.add(new St.Label({
-            text: "click a piece to colour it",
+            text: "click a piece to colour it, hold and move it to change the order",
             style_class: "cc-builder-hint",
             style: this._colourStyle("otherMonthCell"),
             x_expand: true,
@@ -902,9 +909,17 @@ class ColcalApplet extends Applet.Applet {
 
             for (let i = start; i < Math.min(start + perRow, pieces.length); i++) {
                 let piece = pieces[i];
-                let picked = this._isPicked(piece.selection);
-                row.add(this._makeChip(piece.label, () => this._toggleSelection(piece.selection), picked),
-                    { x_expand: true });
+                let chip = this._makeChip(piece.label, () => {
+                    if (this._suppressClick) {
+                        this._suppressClick = false;
+                        return;
+                    }
+
+                    this._toggleSelection(piece.selection);
+                }, this._isPicked(piece.selection));
+
+                this._wireDrag(chip, piece.selection);
+                row.add(chip, { x_expand: true });
             }
 
             for (let i = pieces.length - start; i < perRow; i++) {
@@ -915,6 +930,90 @@ class ColcalApplet extends Applet.Applet {
         }
 
         return box;
+    }
+
+    /* Press, hold and move a piece of the format to change its order. */
+    _wireDrag(chip, selection) {
+        chip.connect("button-press-event", (actor, event) => {
+            let coords = event && typeof event.get_coords === "function" ? event.get_coords() : null;
+
+            this._suppressClick = false;
+            this._drag = {
+                selection: selection,
+                start: coords || [0, 0],
+                target: selection.index,
+                active: false
+            };
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        chip.connect("motion-event", (actor, event) => {
+            let drag = this._drag;
+            if (!drag) return Clutter.EVENT_PROPAGATE;
+
+            let coords = event && typeof event.get_coords === "function" ? event.get_coords() : null;
+            if (!coords) return Clutter.EVENT_PROPAGATE;
+
+            if (!drag.active) {
+                let moved = Math.abs(coords[0] - drag.start[0]);
+                let sideways = Math.abs(coords[1] - drag.start[1]);
+                if (moved < DRAG_DISTANCE && sideways < DRAG_DISTANCE) return Clutter.EVENT_PROPAGATE;
+                drag.active = true;
+            }
+
+            drag.target = selection.index;
+            this._markDropChip(actor);
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        chip.connect("button-release-event", () => {
+            this._endDrag();
+            return Clutter.EVENT_PROPAGATE;
+        });
+    }
+
+    _markDropChip(chip) {
+        if (this._dropChip && this._dropChip !== chip &&
+            typeof this._dropChip.remove_style_class_name === "function") {
+            this._dropChip.remove_style_class_name("cc-chip-drop");
+        }
+
+        this._dropChip = chip;
+
+        if (chip && typeof chip.add_style_class_name === "function") {
+            chip.add_style_class_name("cc-chip-drop");
+        }
+    }
+
+    _endDrag() {
+        let drag = this._drag;
+        this._drag = null;
+
+        if (this._dropChip) {
+            if (typeof this._dropChip.remove_style_class_name === "function") {
+                this._dropChip.remove_style_class_name("cc-chip-drop");
+            }
+            this._dropChip = null;
+        }
+
+        if (!drag || !drag.active) return;
+
+        this._suppressClick = true;
+
+        if (drag.target === drag.selection.index) return;
+
+        let format = Calendar.movePieceTo(this.panelFormat, drag.selection.index, drag.target);
+        if (format === this.panelFormat) return;
+
+        this._builderSelection = {
+            type: drag.selection.type,
+            value: drag.selection.value,
+            role: drag.selection.role,
+            index: drag.target
+        };
+
+        this._setPanelFormat(format);
+        this._renderPopup();
     }
 
     /* One entry per piece of the current format, in order. */

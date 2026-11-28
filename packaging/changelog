@@ -1,3 +1,12 @@
+cinnamon-applet-colcal (1.0.12) stable; urgency=medium
+
+  * Pieces of the panel date format can be dragged: press and hold a chip, move
+    it over the piece it should land on, which is outlined, and release.  A
+    press without moving still picks the piece, and < and > stay for single
+    steps.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 29 Nov 2026 04:30:00 +0000
+
 cinnamon-applet-colcal (1.0.11) stable; urgency=medium
 
   * A piece picked in the format builder can be moved one slot left or right

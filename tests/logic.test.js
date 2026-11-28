@@ -394,8 +394,12 @@ equal(Calendar.formatToParts("{weekday-short}, {day}").map((row) => row.piece).j
 const listSetting = schema["panel-format-parts"];
 equal(listSetting.type, "list", "the format can be built from a list in the settings window");
 equal(listSetting.columns[0].type, "string", "the list column stores strings");
-check(Object.keys(listSetting.columns[0].options).length >= 30,
+check(Object.keys(listSetting.columns[0].options).length >= 32,
     "the list offers every token and the usual separators");
+equal(listSetting.columns[0].options.comma, ",", "the list can add a plain comma");
+equal(listSetting.columns[0].options["full stop"], ".", "the list can add a plain full stop");
+equal(listSetting.columns[0].options["comma and space"], ", ",
+    "the list can still add a comma with a space");
 equal(listSetting.default.map((row) => row.piece).join(""),
     schema["panel-format"].default, "the list default matches the default format");
 

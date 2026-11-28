@@ -989,11 +989,25 @@ check(!currentBuilder().get_children().some((child) => child.styleClasses.has("c
 applet._settings.setValue("panel-format", "{day}");
 findChip(currentBuilder(), ":").click();
 equal(applet.panelFormat, "{day}:", "a separator chip appends the separator");
+
 check(currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
     "the separator shows its colour swatches");
 findSwatch(currentBuilder(), "#e0574a").click();
 equal(applet._settings.values["custom-panel-colon-colour"], "#e0574a",
     "a separator swatch writes the separator colour");
+
+/* The comma and the full stop chips add the character and nothing else. */
+applet._builderSelection = null;
+applet._settings.setValue("panel-format", "{day}");
+applet._renderPopup();
+findChip(currentBuilder(), ",").click();
+equal(applet.panelFormat, "{day},", "the comma chip adds a comma");
+equal(pieceLabels(currentBuilder()).join("|"), "{day}|,", "the comma chip adds no space piece");
+findChip(currentBuilder(), ".").click();
+equal(applet.panelFormat, "{day},.", "the full stop chip adds a full stop");
+equal(pieceLabels(currentBuilder()).join("|"), "{day}|,|.", "the full stop chip adds no space piece either");
+findChip(currentBuilder(), "space").click();
+equal(applet.panelFormat, "{day},. ", "the space chip adds a space of its own");
 
 findChip(currentBuilder(), "Clear").click();
 check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),

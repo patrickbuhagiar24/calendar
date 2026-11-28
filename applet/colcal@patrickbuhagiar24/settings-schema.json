@@ -50,6 +50,8 @@
                     "{percent}": "{percent}",
                     "{newline}": "{newline}",
                     "space": " ",
+                    "comma": ",",
+                    "full stop": ".",
                     "comma and space": ", ",
                     "full stop and space": ". ",
                     "dash": "-",
@@ -192,7 +194,7 @@
         "step": 1,
         "units": "px",
         "description": "Day number font size",
-        "tooltip": "Applies to the {day} token only. Set to 0 to use the panel font size."
+        "tooltip": "Applies to the {day} token only (the day as 8, no leading zero). Set to 0 to use the panel font size."
     },
     "token-day-font-weight": {
         "type": "combobox",
@@ -213,7 +215,7 @@
         "step": 1,
         "units": "px",
         "description": "Day number (two digits) font size",
-        "tooltip": "Applies to the {day-2} token only. Set to 0 to use the panel font size."
+        "tooltip": "Applies to the {day-2} token only (the day as 08, two digits). Set to 0 to use the panel font size."
     },
     "token-day-2-font-weight": {
         "type": "combobox",
@@ -297,7 +299,7 @@
         "step": 1,
         "units": "px",
         "description": "Month number font size",
-        "tooltip": "Applies to the {month-num} token only. Set to 0 to use the panel font size."
+        "tooltip": "Applies to the {month-num} token only (the month as 3, no leading zero)."
     },
     "token-month-num-font-weight": {
         "type": "combobox",
@@ -308,7 +310,8 @@
             "Normal": "normal",
             "Bold": "bold",
             "Light": "light"
-        }
+        },
+        "tooltip": "Applies to the {month-num} token only (the month as 3, no leading zero)."
     },
     "token-month-num-2-font-size": {
         "type": "spinbutton",
@@ -318,7 +321,7 @@
         "step": 1,
         "units": "px",
         "description": "Month number (two digits) font size",
-        "tooltip": "Applies to the {month-num-2} token only. Set to 0 to use the panel font size."
+        "tooltip": "Applies to the {month-num-2} token only (the month as 03, two digits)."
     },
     "token-month-num-2-font-weight": {
         "type": "combobox",
@@ -329,7 +332,8 @@
             "Normal": "normal",
             "Bold": "bold",
             "Light": "light"
-        }
+        },
+        "tooltip": "Applies to the {month-num-2} token only (the month as 03, two digits)."
     },
     "token-year-font-size": {
         "type": "spinbutton",

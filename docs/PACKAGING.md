@@ -19,8 +19,10 @@ APT repository that GitHub Pages serves over HTTPS.
     copyright
 ```
 
-`packaging/control` declares `Depends: cinnamon (>= 6.8)` and `metadata.json` lists Cinnamon 6.8
-only, which is the Cinnamon release line of Linux Mint 27. No other runtime dependency is needed: the applet is plain Cinnamon
+`packaging/control` declares `Depends: cinnamon (>= 6.6)` and `metadata.json` lists Cinnamon 6.6
+only, which is the Cinnamon release of Linux Mint 22.3 "Zena". The applet loads `calendar.js` and
+`palettes.js` with `require()`, exactly like Cinnamon's own calendar applet in 6.6; the
+`Extension.getCurrentExtension()` API that 6.8 introduced is not available there. No other runtime dependency is needed: the applet is plain Cinnamon
 JavaScript and its settings are JSON.
 
 ## Build

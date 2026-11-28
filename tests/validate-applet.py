@@ -163,10 +163,15 @@ def main():
     for role in sorted(set(re.findall(r'_(?:colourStyle|backgroundStyle)\("([A-Za-z]+)"\)', applet_js))):
         check('"%s"' % role in palettes_js, "applet.js uses a known colour role: %s" % role)
 
-    # Modules imported through Me.imports must exist.
-    for module in re.findall(r"Me\.imports\.([A-Za-z0-9_]+)", applet_js):
+    # Cinnamon 6.6 xlets load sibling modules with require(); the
+    # getCurrentExtension() API only exists from Cinnamon 6.8.
+    for module in re.findall(r'require\(\s*"\./([A-Za-z0-9_]+)"\s*\)', applet_js):
         check(os.path.isfile(os.path.join(APPLET_DIR, module + ".js")),
-              "Me.imports.%s resolves to a file" % module)
+              "require(\"./%s\") resolves to a file" % module)
+    check('require("./calendar")' in applet_js, "applet.js loads calendar.js")
+    check('require("./palettes")' in applet_js, "applet.js loads palettes.js")
+    check("imports.ui.extension" not in applet_js,
+          "applet.js does not depend on the Cinnamon 6.8 extension API")
 
     # -------------------------------------------------------------- JS syntax
     for name in ("applet.js", "calendar.js", "palettes.js"):

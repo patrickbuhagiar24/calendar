@@ -17,9 +17,10 @@ const Clutter = imports.gi.Clutter;
 const Pango = imports.gi.Pango;
 const Cinnamon = imports.gi.Cinnamon;
 
-const Me = imports.ui.extension.getCurrentExtension();
-const Calendar = Me.imports.calendar;
-const Palettes = Me.imports.palettes;
+/* Cinnamon 6.6 loads sibling modules through require(), the same way its own
+ * calendar applet does.  Extension.getCurrentExtension() only exists in 6.8. */
+const Calendar = require("./calendar");
+const Palettes = require("./palettes");
 
 const UUID = "colcal@patrickbuhagiar24";
 

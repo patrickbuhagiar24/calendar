@@ -330,33 +330,71 @@ function splitPieces(format) {
     return pieces;
 }
 
-/* Swap one piece with the piece next to it. */
-function movePiece(format, index, delta) {
+/* How many tokens come before this piece?  The first token is 0. */
+function tokenOrdinal(format, pieceIndex) {
     let pieces = splitPieces(format);
-    let target = index + delta;
+    let tokens = 0;
 
-    if (index < 0 || index >= pieces.length) return format;
-    if (target < 0 || target >= pieces.length) return format;
+    for (let i = 0; i < pieces.length && i < pieceIndex; i++) {
+        if (isTokenPiece(pieces[i])) tokens++;
+    }
 
-    let piece = pieces[index];
-    pieces[index] = pieces[target];
-    pieces[target] = piece;
-
-    return pieces.join("");
+    return tokens;
 }
 
-/* Move one piece of the format to a position of its own, for dragging. */
-function movePieceTo(format, from, to) {
+/* Where is the n-th token in the list of pieces? */
+function pieceIndexOfToken(format, tokenIndex) {
     let pieces = splitPieces(format);
+    let tokens = 0;
 
-    if (from < 0 || from >= pieces.length) return format;
-    if (to < 0 || to >= pieces.length) return format;
+    for (let i = 0; i < pieces.length; i++) {
+        if (!isTokenPiece(pieces[i])) continue;
+        if (tokens === tokenIndex) return i;
+        tokens++;
+    }
+
+    return -1;
+}
+
+function isTokenPiece(piece) {
+    return typeof piece === "string" && piece.charAt(0) === "{" && piece.charAt(piece.length - 1) === "}";
+}
+
+/* Move a token to another token position.  The separators are glue that stays
+ * where it is, so moving {day} in "{day}, {month}" gives "{month}, {day}". */
+function moveTokenTo(format, from, to) {
+    let pieces = splitPieces(format);
+    let tokens = [];
+    let layout = [];
+
+    for (let i = 0; i < pieces.length; i++) {
+        if (isTokenPiece(pieces[i])) {
+            layout.push({ token: tokens.length });
+            tokens.push(pieces[i]);
+            continue;
+        }
+
+        layout.push({ text: pieces[i] });
+    }
+
+    if (from < 0 || from >= tokens.length) return format;
+    if (to < 0 || to >= tokens.length) return format;
     if (from === to) return format;
 
-    let piece = pieces.splice(from, 1)[0];
-    pieces.splice(to, 0, piece);
+    let token = tokens.splice(from, 1)[0];
+    tokens.splice(to, 0, token);
 
-    return pieces.join("");
+    let result = "";
+    for (let i = 0; i < layout.length; i++) {
+        result += layout[i].token === undefined ? layout[i].text : tokens[layout[i].token];
+    }
+
+    return result;
+}
+
+/* Move a token one position left or right. */
+function moveTokenStep(format, tokenIndex, delta) {
+    return moveTokenTo(format, tokenIndex, tokenIndex + delta);
 }
 
 /* Drop one piece of the format. */

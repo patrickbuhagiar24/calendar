@@ -1,3 +1,17 @@
+cinnamon-applet-colcal (1.0.13) stable; urgency=medium
+
+  * Moving a token no longer drags the separators around: {day}, {month} turns
+    into {month}, {day} instead of {month}{day}, .  The separators keep their
+    place, which is what < and > did not do.
+  * Dragging works on a real panel again.  A St.Button grabs the pointer when
+    it is pressed, so the press never reached the chip: the presses, motion and
+    releases are now watched from the box that holds the chips, and the drop
+    target is found under the pointer.
+  * A separator has no < and > because it has no place of its own; it can be
+    deleted, coloured or added again.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 29 Nov 2026 05:30:00 +0000
+
 cinnamon-applet-colcal (1.0.12) stable; urgency=medium
 
   * Pieces of the panel date format can be dragged: press and hold a chip, move

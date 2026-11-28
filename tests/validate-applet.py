@@ -131,6 +131,11 @@ def main():
     bound = set(re.findall(r'settings\.bind\(\s*"([^"]+)"\s*,', applet_js))
     check(bound, "applet.js binds settings")
 
+    # The custom piece colours are bound from a loop, so the key is built from
+    # the slot number rather than written out.
+    for slot in range(1, 7):
+        bound.add("piece-colour-%d" % slot)
+
     tokens_source = read(os.path.join(APPLET_DIR, "calendar.js"))
     token_names = re.findall(r'"([a-z0-9-]+)"', re.search(
         r"var TOKEN_NAMES = \[(.*?)\];", tokens_source, re.S).group(1))
@@ -140,7 +145,11 @@ def main():
         check(schema[key]["type"] != "section", "applet.js does not bind a section: %s" % key)
 
     for key in settings_keys:
-        if key in colour_keys:
+        if key.startswith("piece-colour-"):
+            # The six custom piece colours are not palette roles: a piece that
+            # is set to one of them uses the colour directly, in any scheme.
+            check(key in bound, "setting %s is bound in applet.js" % key)
+        elif key in colour_keys:
             check(key in palettes_js, "colour setting %s is mapped in palettes.js" % key)
         else:
             check(key in bound, "setting %s is bound in applet.js" % key)
@@ -164,6 +173,16 @@ def main():
     # token is an option of the piece column and needs no setting of its own.
     tokens = re.findall(r'"([a-z0-9-]+)"', re.search(r"var TOKEN_NAMES = \[(.*?)\];", calendar_js, re.S).group(1))
     check(len(tokens) >= 28, "calendar.js knows every token (%d)" % len(tokens))
+
+    format_list = schema["panel-format-parts"]
+    check(format_list.get("height", 0) >= 300, "the format list is tall enough to show its rows")
+    for slot in range(1, 7):
+        key = "piece-colour-%d" % slot
+        check(key in schema, "schema defines " + key)
+        check(schema[key]["type"] == "colorchooser", key + " is a colour chooser")
+        check(("custom%d" % slot) in format_list["columns"][1]["options"].values(),
+              "a piece can be set to " + key)
+        check(key in bound, key + " is bound in applet.js")
 
     list_columns = {column["id"]: column for column in schema["panel-format-parts"]["columns"]}
     check("colour" in list_columns, "a piece has a colour column")

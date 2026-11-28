@@ -1,3 +1,18 @@
+cinnamon-applet-colcal (1.3.0) stable; urgency=medium
+
+  * The colour column of the panel date format offers six custom colours next
+    to the theme colour and the colour roles.  A piece set to Custom 1 to
+    Custom 6 takes the colour chosen in Custom piece colours below the list,
+    and that colour is not part of a colour scheme: it stays the same whatever
+    scheme is selected, so one piece can be any colour at all without turning
+    on Colour every part myself.
+  * The list of pieces is about ten rows tall instead of five, so a long format
+    can be read without scrolling inside a small box.
+  * An invalid custom colour falls back to the colour the piece would have had,
+    so a half typed value never makes a piece disappear.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 29 Nov 2026 17:00:00 +0000
+
 cinnamon-applet-colcal (1.2.0) stable; urgency=medium
 
   * A row of the panel date format is now the piece.  The piece, its colour,

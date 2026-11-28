@@ -292,12 +292,25 @@ Calendar.TOKEN_NAMES.forEach((token) => {
  * colour plus one entry per colour role of the panel. */
 const panelRoles = Palettes.ROLES.filter((role) => role.indexOf("panel") === 0);
 const colourValues = Object.values(rowColumns.colour.options);
-equal(colourValues.length, panelRoles.length + 1, "the colour column offers every panel role");
+equal(colourValues.length, panelRoles.length + 7,
+    "the colour column offers every panel role and six custom colours");
 equal(colourValues[0], "theme", "the first colour choice is the theme");
 panelRoles.forEach((role) => {
     check(colourValues.indexOf(role) !== -1, "the colour column offers " + role);
 });
 equal(rowColumns.colour.default, "theme", "a new row uses the theme colour");
+
+/* A piece can also be set to a colour of its own, which is a setting rather
+ * than a palette role, so it works in every colour scheme. */
+const customSlots = colourValues.filter((value) => value.indexOf("custom") === 0);
+equal(customSlots.length, 6, "the colour column offers six custom colours");
+for (let i = 1; i <= 6; i++) {
+    const key = "piece-colour-" + i;
+    check(Object.prototype.hasOwnProperty.call(rowSchema, key), "schema defines " + key);
+    equal(rowSchema[key].type, "colorchooser", key + " is a colour chooser");
+    equal(rowSchema[key].dependency, undefined, key + " is not tied to the colour scheme switch");
+    check(Calendar.normalizeColour(rowSchema[key].default) !== null, key + " default is a colour");
+}
 
 /* The size is a percentage of the panel font, the weight the same four values
  * the panel font weight has. */
@@ -335,7 +348,8 @@ Palettes.ROLES.forEach((role) => {
 });
 
 const colourSettings = settingsKeys.filter((key) => schema[key].type === "colorchooser");
-equal(colourSettings.length, Palettes.ROLES.length, "every colour chooser is backed by a palette role");
+equal(colourSettings.length, Palettes.ROLES.length + 6,
+    "every colour chooser is either a palette role or one of the six custom piece colours");
 
 /* The default palette of the applet must match the defaults in the schema. */
 Palettes.ROLES.forEach((role) => {

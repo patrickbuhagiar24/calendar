@@ -1,3 +1,16 @@
+cinnamon-applet-colcal (1.0.7) stable; urgency=medium
+
+  * Fix the calendar window not showing at all: the events box passed y_fill to
+    the St.BoxLayout constructor, which is a box layout child property, so GJS
+    threw and the popup was left empty (no events box, no calendar, no Format
+    button).
+  * The smoke test fakes now reject unknown constructor properties, the same
+    way GObject does, so this cannot pass a test again.
+  * {newline} renders %n, the last conversion of the Cinnamon strftime
+    reference.  30 tokens in total.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 23:30:00 +0000
+
 cinnamon-applet-colcal (1.0.6) stable; urgency=medium
 
   * The package description, the README and the landing page say 29 tokens, the

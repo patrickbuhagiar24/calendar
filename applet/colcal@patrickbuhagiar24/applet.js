@@ -53,7 +53,8 @@ const TOKEN_ROLES = {
     "locale-date": "panelText",
     "locale-datetime": "panelText",
     "timezone": "panelText",
-    "percent": "panelText"
+    "percent": "panelText",
+    "newline": "panelText"
 };
 
 /* Tokens that need the clock and tokens that change every second. */
@@ -463,6 +464,8 @@ class ColcalApplet extends Applet.Applet {
         }
         case "percent":
             return "%";
+        case "newline":
+            return "\n";
         default: {
             let format = TOKEN_STRFTIME[token];
             if (!format) return "{" + token + "}";
@@ -648,8 +651,7 @@ class ColcalApplet extends Applet.Applet {
         let palette = this._palette;
         let box = new St.BoxLayout({
             vertical: true,
-            style_class: "cc-events",
-            y_fill: true
+            style_class: "cc-events"
         });
 
         let styles = [];
@@ -914,6 +916,8 @@ class ColcalApplet extends Applet.Applet {
             return String(year).slice(-2);
         case "percent":
             return "%";
+        case "newline":
+            return "\n";
         default: {
             let format = TOKEN_STRFTIME[token];
             if (!format) return "{" + token + "}";

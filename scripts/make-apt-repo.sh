@@ -3,7 +3,7 @@
 # Add one or more .deb files to the APT repository in --site and regenerate
 # (and, when a key is given, sign) the repository metadata.
 #
-#   scripts/make-apt-repo.sh --site public --deb build/cinnamon-applet-colcal_1.0.6_all.deb \
+#   scripts/make-apt-repo.sh --site public --deb build/cinnamon-applet-colcal_1.0.7_all.deb \
 #       --base-url https://patrickbuhagiar24.github.io/calendar --sources-name colcal
 #
 # The archive is architecture independent, so the package index lives in

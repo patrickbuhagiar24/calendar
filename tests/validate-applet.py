@@ -170,6 +170,12 @@ def main():
               "require(\"./%s\") resolves to a file" % module)
     check('require("./calendar")' in applet_js, "applet.js loads calendar.js")
     check('require("./palettes")' in applet_js, "applet.js loads palettes.js")
+    # Cinnamon 6.6 binds settings with bind(key, property, callback); passing
+    # the applet as a second argument shifts the callback into the property
+    # slot and Cinnamon fails with "second argument to Lang.bind() must be a
+    # function, not string".
+    check(not re.search(r"settings\.bind\([^;]*,\s*this\s*,", applet_js),
+          "settings.bind() uses the Cinnamon 6.6 argument order")
     check("imports.ui.extension" not in applet_js,
           "applet.js does not depend on the Cinnamon 6.8 extension API")
 

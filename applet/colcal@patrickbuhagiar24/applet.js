@@ -118,54 +118,54 @@ class ColcalApplet extends Applet.Applet {
     _bindSettings() {
         let settings = this._settings;
 
-        settings.bind("panel-format", this, "panelFormat", () => this._onPanelChanged());
-        settings.bind("time-format", this, "timeFormat", () => this._onPanelChanged());
-        settings.bind("show-icon", this, "showIcon", () => this._onPanelChanged());
-        settings.bind("icon-name", this, "iconName", () => this._onPanelChanged());
-        settings.bind("panel-font-size", this, "panelFontSize", () => this._applyPanelStyle());
-        settings.bind("panel-font-weight", this, "panelFontWeight", () => this._applyPanelStyle());
+        settings.bind("panel-format", "panelFormat", () => this._onPanelChanged());
+        settings.bind("time-format", "timeFormat", () => this._onPanelChanged());
+        settings.bind("show-icon", "showIcon", () => this._onPanelChanged());
+        settings.bind("icon-name", "iconName", () => this._onPanelChanged());
+        settings.bind("panel-font-size", "panelFontSize", () => this._applyPanelStyle());
+        settings.bind("panel-font-weight", "panelFontWeight", () => this._applyPanelStyle());
 
         /* Font size and weight for every token of the panel format. */
-        settings.bind("token-weekday-font-size", this, "tokenFontWeekdaySize", () => this._applyTokenStyles());
-        settings.bind("token-weekday-font-weight", this, "tokenFontWeekdayWeight", () => this._applyTokenStyles());
-        settings.bind("token-weekday-short-font-size", this, "tokenFontWeekdayShortSize", () => this._applyTokenStyles());
-        settings.bind("token-weekday-short-font-weight", this, "tokenFontWeekdayShortWeight", () => this._applyTokenStyles());
-        settings.bind("token-day-font-size", this, "tokenFontDaySize", () => this._applyTokenStyles());
-        settings.bind("token-day-font-weight", this, "tokenFontDayWeight", () => this._applyTokenStyles());
-        settings.bind("token-day-2-font-size", this, "tokenFontDay2Size", () => this._applyTokenStyles());
-        settings.bind("token-day-2-font-weight", this, "tokenFontDay2Weight", () => this._applyTokenStyles());
-        settings.bind("token-month-font-size", this, "tokenFontMonthSize", () => this._applyTokenStyles());
-        settings.bind("token-month-font-weight", this, "tokenFontMonthWeight", () => this._applyTokenStyles());
-        settings.bind("token-month-short-font-size", this, "tokenFontMonthShortSize", () => this._applyTokenStyles());
-        settings.bind("token-month-short-font-weight", this, "tokenFontMonthShortWeight", () => this._applyTokenStyles());
-        settings.bind("token-month-num-font-size", this, "tokenFontMonthNumSize", () => this._applyTokenStyles());
-        settings.bind("token-month-num-font-weight", this, "tokenFontMonthNumWeight", () => this._applyTokenStyles());
-        settings.bind("token-month-num-2-font-size", this, "tokenFontMonthNum2Size", () => this._applyTokenStyles());
-        settings.bind("token-month-num-2-font-weight", this, "tokenFontMonthNum2Weight", () => this._applyTokenStyles());
-        settings.bind("token-year-font-size", this, "tokenFontYearSize", () => this._applyTokenStyles());
-        settings.bind("token-year-font-weight", this, "tokenFontYearWeight", () => this._applyTokenStyles());
-        settings.bind("token-year-2-font-size", this, "tokenFontYear2Size", () => this._applyTokenStyles());
-        settings.bind("token-year-2-font-weight", this, "tokenFontYear2Weight", () => this._applyTokenStyles());
-        settings.bind("token-week-font-size", this, "tokenFontWeekSize", () => this._applyTokenStyles());
-        settings.bind("token-week-font-weight", this, "tokenFontWeekWeight", () => this._applyTokenStyles());
-        settings.bind("token-time-font-size", this, "tokenFontTimeSize", () => this._applyTokenStyles());
-        settings.bind("token-time-font-weight", this, "tokenFontTimeWeight", () => this._applyTokenStyles());
+        settings.bind("token-weekday-font-size", "tokenFontWeekdaySize", () => this._applyTokenStyles());
+        settings.bind("token-weekday-font-weight", "tokenFontWeekdayWeight", () => this._applyTokenStyles());
+        settings.bind("token-weekday-short-font-size", "tokenFontWeekdayShortSize", () => this._applyTokenStyles());
+        settings.bind("token-weekday-short-font-weight", "tokenFontWeekdayShortWeight", () => this._applyTokenStyles());
+        settings.bind("token-day-font-size", "tokenFontDaySize", () => this._applyTokenStyles());
+        settings.bind("token-day-font-weight", "tokenFontDayWeight", () => this._applyTokenStyles());
+        settings.bind("token-day-2-font-size", "tokenFontDay2Size", () => this._applyTokenStyles());
+        settings.bind("token-day-2-font-weight", "tokenFontDay2Weight", () => this._applyTokenStyles());
+        settings.bind("token-month-font-size", "tokenFontMonthSize", () => this._applyTokenStyles());
+        settings.bind("token-month-font-weight", "tokenFontMonthWeight", () => this._applyTokenStyles());
+        settings.bind("token-month-short-font-size", "tokenFontMonthShortSize", () => this._applyTokenStyles());
+        settings.bind("token-month-short-font-weight", "tokenFontMonthShortWeight", () => this._applyTokenStyles());
+        settings.bind("token-month-num-font-size", "tokenFontMonthNumSize", () => this._applyTokenStyles());
+        settings.bind("token-month-num-font-weight", "tokenFontMonthNumWeight", () => this._applyTokenStyles());
+        settings.bind("token-month-num-2-font-size", "tokenFontMonthNum2Size", () => this._applyTokenStyles());
+        settings.bind("token-month-num-2-font-weight", "tokenFontMonthNum2Weight", () => this._applyTokenStyles());
+        settings.bind("token-year-font-size", "tokenFontYearSize", () => this._applyTokenStyles());
+        settings.bind("token-year-font-weight", "tokenFontYearWeight", () => this._applyTokenStyles());
+        settings.bind("token-year-2-font-size", "tokenFontYear2Size", () => this._applyTokenStyles());
+        settings.bind("token-year-2-font-weight", "tokenFontYear2Weight", () => this._applyTokenStyles());
+        settings.bind("token-week-font-size", "tokenFontWeekSize", () => this._applyTokenStyles());
+        settings.bind("token-week-font-weight", "tokenFontWeekWeight", () => this._applyTokenStyles());
+        settings.bind("token-time-font-size", "tokenFontTimeSize", () => this._applyTokenStyles());
+        settings.bind("token-time-font-weight", "tokenFontTimeWeight", () => this._applyTokenStyles());
 
-        settings.bind("colour-scheme", this, "colourScheme", () => this._refreshPalette());
+        settings.bind("colour-scheme", "colourScheme", () => this._refreshPalette());
         for (let i = 0; i < Palettes.ROLES.length; i++) {
             let role = Palettes.ROLES[i];
             let key = Palettes.CUSTOM_COLOUR_KEYS[role];
             if (!key) continue;
-            settings.bind(key, this, "custom_" + role, () => this._refreshPalette());
+            settings.bind(key, "custom_" + role, () => this._refreshPalette());
         }
 
-        settings.bind("header-format", this, "headerFormat", () => this._onCalendarChanged());
-        settings.bind("show-week-numbers", this, "showWeekNumbers", () => this._onCalendarChanged());
-        settings.bind("week-start", this, "weekStart", () => this._onCalendarChanged());
-        settings.bind("weekend-days", this, "weekendDays", () => this._onCalendarChanged());
-        settings.bind("popup-radius", this, "popupRadius", () => this._onCalendarChanged());
-        settings.bind("popup-font-size", this, "popupFontSize", () => this._onCalendarChanged());
-        settings.bind("holiday-dates", this, "holidayDates", () => this._onCalendarChanged());
+        settings.bind("header-format", "headerFormat", () => this._onCalendarChanged());
+        settings.bind("show-week-numbers", "showWeekNumbers", () => this._onCalendarChanged());
+        settings.bind("week-start", "weekStart", () => this._onCalendarChanged());
+        settings.bind("weekend-days", "weekendDays", () => this._onCalendarChanged());
+        settings.bind("popup-radius", "popupRadius", () => this._onCalendarChanged());
+        settings.bind("popup-font-size", "popupFontSize", () => this._onCalendarChanged());
+        settings.bind("holiday-dates", "holidayDates", () => this._onCalendarChanged());
     }
 
     _customColourValues() {

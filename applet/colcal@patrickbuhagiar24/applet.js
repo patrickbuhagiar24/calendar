@@ -759,15 +759,22 @@ class ColcalApplet extends Applet.Applet {
             style: this._colourStyle("footer")
         }), { y_align: St.Align.MIDDLE, y_fill: false });
 
-        this._builderValue = new St.Label({
-            text: this.panelFormat || "",
-            style_class: "cc-builder-value",
-            style: this._colourStyle("panelText"),
+        title.add(new St.Label({
+            text: "click a piece to colour it",
+            style_class: "cc-builder-hint",
+            style: this._colourStyle("otherMonthCell"),
             x_expand: true,
             x_align: Clutter.ActorAlign.END
-        });
-        title.add(this._builderValue, { x_expand: true });
+        }), { x_expand: true });
         box.add(title, { x_expand: true });
+        box.add(this._buildFormatPieces(), { x_expand: true });
+
+        box.add(new St.Label({
+            text: "Add a token",
+            style_class: "cc-builder-title",
+            style: this._colourStyle("footer"),
+            x_align: Clutter.ActorAlign.START
+        }), { x_expand: true });
 
         let tokens = Calendar.TOKEN_NAMES;
         let perRow = 6;
@@ -835,38 +842,113 @@ class ColcalApplet extends Applet.Applet {
         return button;
     }
 
+    /* The pieces that are in the panel date format right now, clickable. */
+    _buildFormatPieces() {
+        let box = new St.BoxLayout({
+            vertical: true,
+            style_class: "cc-format-pieces",
+            x_expand: true
+        });
+
+        let pieces = this._formatPieces();
+
+        if (!pieces.length) {
+            box.add(new St.Label({
+                text: "empty format",
+                style_class: "cc-builder-hint",
+                style: this._colourStyle("otherMonthCell"),
+                x_align: Clutter.ActorAlign.START
+            }), { x_expand: true });
+            return box;
+        }
+
+        let perRow = 6;
+        for (let start = 0; start < pieces.length; start += perRow) {
+            let row = new St.BoxLayout({ vertical: false, style_class: "cc-chip-row", x_expand: true });
+
+            for (let i = start; i < Math.min(start + perRow, pieces.length); i++) {
+                let piece = pieces[i];
+                let picked = this._isPicked(piece.selection);
+                row.add(this._makeChip(piece.label, () => this._toggleSelection(piece.selection), picked),
+                    { x_expand: true });
+            }
+
+            for (let i = pieces.length - start; i < perRow; i++) {
+                row.add(new St.Label({ text: "" }), { x_expand: true });
+            }
+
+            box.add(row, { x_expand: true });
+        }
+
+        return box;
+    }
+
+    /* One entry per piece of the current format, in order. */
+    _formatPieces() {
+        let segments = Calendar.parseSegments(this.panelFormat);
+        let pieces = [];
+
+        for (let i = 0; i < segments.length; i++) {
+            let segment = segments[i];
+
+            if (segment.type === "token") {
+                pieces.push({
+                    label: "{" + segment.name + "}",
+                    selection: {
+                        type: "token",
+                        value: segment.name,
+                        role: TOKEN_ROLES[segment.name] || "panelText"
+                    }
+                });
+                continue;
+            }
+
+            if (!segment.text) continue;
+
+            pieces.push({
+                label: this._separatorLabel(segment.text),
+                selection: {
+                    type: "separator",
+                    value: segment.text,
+                    role: SEPARATOR_ROLES[segment.kind] || "panelOtherSeparator"
+                }
+            });
+        }
+
+        return pieces;
+    }
+
+    _separatorLabel(text) {
+        if (!text) return "";
+        if (/^[ ]+$/.test(text)) return "space";
+        return text;
+    }
+
+    _isPicked(selection) {
+        let current = this._builderSelection;
+        return !!current && current.type === selection.type && current.value === selection.value;
+    }
+
+    _toggleSelection(selection) {
+        this._builderSelection = this._isPicked(selection) ? null : selection;
+        this._renderPopup();
+    }
+
     /* A token is added when it is new, and shows its own colour and font when
      * it is already part of the format. */
     _pickToken(token) {
-        let selection = this._builderSelection;
-
-        if (selection && selection.type === "token" && selection.value === token) {
-            this._builderSelection = null;
-            this._renderPopup();
-            return;
-        }
-
         if (!Calendar.hasToken(this.panelFormat, token)) {
             this._setPanelFormat(Calendar.appendPiece(this.panelFormat, "{" + token + "}"));
         }
 
-        this._builderSelection = {
+        this._toggleSelection({
             type: "token",
             value: token,
             role: TOKEN_ROLES[token] || "panelText"
-        };
-        this._renderPopup();
+        });
     }
 
     _pickSeparator(piece, kind) {
-        let selection = this._builderSelection;
-
-        if (selection && selection.type === "separator" && selection.value === piece) {
-            this._builderSelection = null;
-            this._renderPopup();
-            return;
-        }
-
         this._setPanelFormat(Calendar.appendPiece(this.panelFormat, piece));
         this._builderSelection = {
             type: "separator",
@@ -1059,9 +1141,9 @@ class ColcalApplet extends Applet.Applet {
             }
 
             this.panelFormat = value;
-            if (this._builderValue) this._builderValue.set_text(value);
 
             this._onPanelChanged();
+            if (this._showBuilder && this.menu && this.menu.isOpen) this._renderPopup();
         } catch (error) {
             global.logError("Colcal: could not save the panel format: " + error);
         }

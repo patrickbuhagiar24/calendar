@@ -222,8 +222,9 @@ There are three ways to set the format:
    separators; **Backspace** removes the last piece, **Reset** restores the default and **Close**
    hides the builder. The builder keeps the list in the settings window in step.
 
-Click a token that is already part of the format and a row opens under the chips with everything
-about that one piece: twelve colour swatches plus **T** for the theme colour, **A-** and **A+** for
+The top of the builder shows the pieces that are in *Panel date format* right now, one chip per
+piece and in order, so a space has its own chip next to the comma. Clicking one of those chips
+opens everything about that one piece: twelve colour swatches plus **T** for the theme colour, **A-** and **A+** for
 its font size, a **Weight** button that steps through theme, light, normal and bold, **Add again**
 to use the token twice, and **Clear** to close the row. Separators open the same colour swatches,
 because each kind of separator has its own colour. The first colour you pick turns on *Colour every

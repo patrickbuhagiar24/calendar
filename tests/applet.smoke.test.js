@@ -841,6 +841,10 @@ function currentHeaderButtons() {
     return calendar.get_children()[0].get_children().filter((child) => child instanceof FakeButton);
 }
 
+function currentBuilderAt(index) {
+    return applet._menuContent.get_children()[index];
+}
+
 function findChip(root, text) {
     let found = null;
     (function walk(actor) {
@@ -878,13 +882,36 @@ equal(JSON.stringify(applet._settings.values["panel-format-parts"]),
     JSON.stringify([{ piece: "{day}" }, { piece: ":" }, { piece: "{minute}" }]),
     "the builder keeps the settings list in step");
 equal(labelTexts(applet.actor).join(""), "28:30", "the panel follows the builder immediately");
-check(applet._builderValue.text.indexOf("{minute}") !== -1, "the builder shows the format it builds");
+check(findChip(currentBuilderAt(1), "{minute}") !== null, "the format shows its own pieces");
 
 /* Picking a piece that is already in the format shows its colour and font. */
 applet._settings.setValue("panel-format", "{day}");
 
 function currentBuilder() {
     return applet._menuContent.get_children()[1];
+}
+
+function pieceLabels(root) {
+    let labels = [];
+
+    (function walk(actor) {
+        const children = actor.get_children ? actor.get_children() : [];
+        for (const child of children) {
+            if (child.styleClasses && child.styleClasses.has("cc-format-pieces")) {
+                (function collect(node) {
+                    const items = node.get_children ? node.get_children() : [];
+                    for (const item of items) {
+                        if (item instanceof FakeButton && item.child instanceof FakeLabel) labels.push(item.child.text);
+                        collect(item);
+                    }
+                })(child);
+                return;
+            }
+            walk(child);
+        }
+    })(root);
+
+    return labels;
 }
 
 function findSwatch(root, colour) {
@@ -945,7 +972,31 @@ findChip(currentBuilder(), "Clear").click();
 check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
     "Clear closes the appearance controls");
 
+/* The pieces of the panel date format are the ones that can be clicked. */
+applet._settings.setValue("panel-format", "{day}, {month-short}");
+applet._renderPopup();
+equal(pieceLabels(currentBuilder()).join("|"), "{day}|,|space|{month-short}",
+    "the format shows its own pieces in order, one chip per piece");
+
+findChip(currentBuilder(), ",").click();
+equal(applet.panelFormat, "{day}, {month-short}", "clicking a piece of the format changes nothing");
+check(currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
+    "clicking a piece of the format opens its colour");
+findSwatch(currentBuilder(), "#4caf7d").click();
+equal(applet._settings.values["custom-panel-comma-colour"], "#4caf7d",
+    "the comma piece writes the comma colour");
+
+applet._settings.setValue("panel-format", "{day} {month-short}");
+applet._renderPopup();
+equal(pieceLabels(currentBuilder()).join("|"), "{day}|space|{month-short}", "a space piece is labelled space");
+
+applet._settings.setValue("panel-format", "");
+applet._renderPopup();
+equal(pieceLabels(currentBuilder()).length, 0, "an empty format has no pieces");
+check(labelTexts(currentBuilder()).indexOf("empty format") !== -1, "an empty format says so");
+
 applet._settings.setValue("panel-format", "{day}:{minute}");
+applet._renderPopup();
 builder = currentBuilder();
 
 findChip(builder, "Backspace").click();

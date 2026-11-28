@@ -1,3 +1,15 @@
+cinnamon-applet-colcal (1.5.0) stable; urgency=medium
+
+  * Removed the Panel colours group.  Seventeen colour settings for a panel
+    that is already coloured row by row was one place too many to look for a
+    colour: a piece of the format names its colour in its own row, and a row
+    that names none takes the colour of its role, which is what the removed
+    settings used to decide.
+  * The calendar window and the day grid keep their colour buttons, and they
+    are the only colour groups left in the settings window.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 29 Nov 2026 21:00:00 +0000
+
 cinnamon-applet-colcal (1.4.0) stable; urgency=medium
 
   * Removed the colour schemes.  Five schemes and a switch that replaced all of

@@ -21,8 +21,7 @@ Description: fully colourable calendar applet for Cinnamon
  size and weight, so a short weekday can be small and grey while the day number
  is large and bold.
  .
- Every part of the applet has one colour setting and there are no schemes, so
- changing a colour changes that part and nothing else; a piece of the format
- can also name a colour of its own (yellow, red, blue and nine more) without
- touching the rest. Holidays are highlighted from a simple text list and can
- repeat every year.
+ There are no schemes: every piece of the panel format names its colour in the
+ row that holds it (yellow, red, blue and nine more, or the default of its
+ role), and every part of the calendar window has a colour button of its own.
+ Holidays are highlighted from a simple text list and can repeat every year.

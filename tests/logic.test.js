@@ -233,14 +233,28 @@ equal(Calendar.parseSegments("{nope}").length, 1, "an unknown token is still a t
 /* ---------------------------------------------------------------- palettes */
 
 Palettes.ROLES.forEach((role) => {
-    check(typeof Palettes.CUSTOM_COLOUR_KEYS[role] === "string", "role " + role + " has a colour setting");
     check(Calendar.normalizeColour(Palettes.DEFAULTS[role]) !== null,
         "role " + role + " has a default colour");
 });
 
-Object.keys(Palettes.CUSTOM_COLOUR_KEYS).forEach((role) => {
-    check(Palettes.ROLES.indexOf(role) !== -1, "custom colour setting " + role + " maps to a known role");
+/* The panel is coloured by the rows of the format, so its roles have a colour
+ * but no setting; the window and the grid keep one setting each. */
+const panelRoles = Palettes.ROLES.filter((role) => role.indexOf("panel") === 0);
+const windowRoles = Palettes.ROLES.filter((role) => role.indexOf("panel") !== 0);
+equal(panelRoles.length, 17, "the panel has seventeen colour roles");
+windowRoles.forEach((role) => {
+    check(typeof Palettes.CUSTOM_COLOUR_KEYS[role] === "string",
+        "the window role " + role + " has a colour setting");
 });
+panelRoles.forEach((role) => {
+    check(!(role in Palettes.CUSTOM_COLOUR_KEYS), "the panel role " + role + " has no setting of its own");
+});
+
+Object.keys(Palettes.CUSTOM_COLOUR_KEYS).forEach((role) => {
+    check(Palettes.ROLES.indexOf(role) !== -1, "colour setting " + role + " maps to a known role");
+});
+equal(Object.keys(Palettes.CUSTOM_COLOUR_KEYS).length, windowRoles.length,
+    "every window role has exactly one colour setting");
 
 /* The palette is the settings, role by role, with the defaults behind them. */
 let defaultPalette = Palettes.resolve({});
@@ -319,7 +333,7 @@ separatorRoles.forEach((role) => {
 const schema = JSON.parse(fs.readFileSync(SCHEMA_PATH, "utf8"));
 const settingsKeys = Object.keys(schema).filter((key) => schema[key].type !== "section");
 
-Palettes.ROLES.forEach((role) => {
+Object.keys(Palettes.CUSTOM_COLOUR_KEYS).forEach((role) => {
     const key = Palettes.CUSTOM_COLOUR_KEYS[role];
     check(Object.prototype.hasOwnProperty.call(schema, key), "schema defines " + key);
     equal(schema[key].type, "colorchooser", key + " uses a colour chooser");
@@ -329,7 +343,15 @@ Palettes.ROLES.forEach((role) => {
 });
 
 const colourSettings = settingsKeys.filter((key) => schema[key].type === "colorchooser");
-equal(colourSettings.length, Palettes.ROLES.length, "every colour chooser is backed by a palette role");
+equal(colourSettings.length, windowRoles.length, "every colour chooser is backed by a palette role");
+
+/* The panel colour settings are gone: nothing colours the panel behind the
+ * back of the rows of the format. */
+panelRoles.forEach((role) => {
+    const key = "custom-" + role.replace(/([A-Z])/g, "-$1").toLowerCase() + "-colour";
+    check(!Object.prototype.hasOwnProperty.call(schema, key),
+        "the panel role " + role + " has no setting (" + key + ")");
+});
 
 /* The scheme is gone: the settings are the palette, and the switch that used
  * to turn them on is gone with it. */

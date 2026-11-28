@@ -155,18 +155,23 @@ Open the applet settings with **Configure** in the right-click menu of the apple
 
 ### Colours
 
-There are no colour schemes. Every part of the applet has one colour setting, and the applet is
-drawn with exactly the colours that are set, so changing one colour changes that one part and
-nothing else. The settings start at the colours of the dark panel that Linux Mint ships with; on a
-light panel, set the colours you want once.
+There are no colour schemes. The applet is drawn with exactly the colours that are set, and
+changing one colour changes that one part and nothing else.
 
-The settings are grouped as *Panel colours*, *Calendar window colours* and *Day grid colours*.
-Each group is a list of colour buttons: click one, pick a colour, done.
+The **panel** has no colour group of its own: every piece of the format names its colour in the row
+that holds it, and a row left on *Default* takes the colour of its role, which is the colour the
+dark panel of Linux Mint gives it.
+
+The **calendar window** is coloured in two groups, *Calendar window colours* and *Day grid
+colours*: the window background, the header, the arrows, the weekday headings, today, weekends,
+holidays, the week numbers and the grid lines. Each group is a list of colour buttons: click one,
+pick a colour, done.
 
 ### Panel formats
 
-The panel format is a template. Words and spaces are drawn in the *Plain text* colour, every
-`{token}` in the colour of that token, and every separator in the colour of its own group.
+The panel format is a template. Every row of it is drawn in the colour that row names; a row that
+names none takes the colour of its role, which is where words and spaces get the plain text colour,
+`{token}` gets the colour of that token, and every separator gets the colour of its own group.
 
 Tokens that end in `-2` are the padded ones: `{day}` and `{day-2}` are the same number, but in
 March the day 8 is `8` for `{day}` and `08` for `{day-2}`. The same goes for `{month-num}` (`3`)
@@ -296,6 +301,9 @@ on. The month uses the *Header month* colour, the year uses the *Header year* co
 | --- | --- |
 | Plain text | Words and spaces in the panel format |
 | Comma, full stop, dash, slash, colon, other | The separator groups of the panel format |
+
+The panel roles have no settings of their own: they are the colour a row of the format takes when
+it names none.
 | Window background | The whole calendar window |
 | Header month / Header year | The month and the year in the window header |
 | Previous and next arrows | The navigation buttons |
@@ -411,8 +419,8 @@ The keyring must be readable by `_apt`; `/etc/apt/keyrings` with mode `0755` and
 file with mode `0644` work. Re-run step 1 of the installation.
 
 **The colours of the panel text are hard to read.**
-The settings start at the colours of the dark panel Linux Mint ships with. On a light panel, open
-*Panel colours* and darken the text colours once; they are kept after that.
+The panel starts at the colours of the dark panel Linux Mint ships with. On a light panel, set the
+colour of the rows in *Panel date format* to a dark colour (*Black*, or a colour of your own).
 
 **The date is not in my language.**
 Day and month names come from the system locale (`LANG`), which is what Cinnamon itself uses.

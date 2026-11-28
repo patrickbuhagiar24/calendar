@@ -687,12 +687,26 @@ check(dotEntry !== undefined && dotEntry.role === "panelDot", "full stop is its 
 check(applet._tokenLabels.filter((entry) => entry.role === "panelText").length === 2,
     "the spaces stay in the plain text role");
 
-applet._settings.setValue("custom-panel-comma-colour", "#ff0000");
-applet._settings.setValue("custom-panel-dot-colour", "#00ff00");
+equal(commaEntry.label.style.indexOf("#e8eaed") !== -1, true,
+    "a separator with no colour of its own uses the default of its role");
+
+setPanelRows([
+    { piece: "{weekday-short}" },
+    { piece: ",", colour: "#ff0000" },
+    { piece: " " },
+    { piece: "{day}" },
+    { piece: ".", colour: "#00ff00" },
+    { piece: " " },
+    { piece: "{month-short}" }
+]);
+commaEntry = applet._tokenLabels.find((entry) => entry.label.text === ",");
+dotEntry = applet._tokenLabels.find((entry) => entry.label.text === ".");
 check(commaEntry.label.style.indexOf("#ff0000") !== -1, "the comma can be coloured on its own");
 check(dotEntry.label.style.indexOf("#00ff00") !== -1, "the full stop can be coloured on its own");
-applet._settings.setValue("custom-panel-comma-colour", "#e8eaed");
-applet._settings.setValue("custom-panel-dot-colour", "#e8eaed");
+check(applet._tokenLabels.filter((entry) => entry.label.text === " " &&
+    entry.label.style.indexOf("#e8eaed") !== -1).length === 2,
+    "the spaces keep the plain text colour");
+setPanelFormat( "{weekday-short}, {day}. {month-short}");
 
 setPanelFormat( "{year}|{month-num}");
 let pipeEntry = applet._tokenLabels.find((entry) => entry.label.text === "|");
@@ -752,14 +766,13 @@ check(yellowEntry.label.style.indexOf("#ffd166") !== -1,
 check(blueEntry.label.style.indexOf("#3b82f6") !== -1, "another piece can be blue");
 check(yellowEntry.label.style.indexOf("#3b82f6") === -1, "the two pieces do not share a colour");
 
-/* The named colour wins over the role colour of the panel, whatever that is. */
-applet._settings.setValue("custom-panel-day-colour", "#123456");
-check(yellowEntry.label.style.indexOf("#ffd166") !== -1,
-    "a named colour is not overridden by the role colour");
+/* A row with no colour of its own uses the colour of its role. */
 setPanelRows([{ piece: "{day}" }]);
-check(applet._tokenLabels[0].label.style.indexOf("#123456") !== -1,
+check(applet._tokenLabels[0].label.style.indexOf("#ffffff") !== -1,
     "a piece with no colour of its own follows its role");
-applet._settings.setValue("custom-panel-day-colour", "#ffffff");
+setPanelRows([{ piece: "{weekday-short}" }]);
+check(applet._tokenLabels[0].label.style.indexOf("#9aa0a6") !== -1,
+    "another role brings its own colour");
 
 /* A colour that is neither a name nor a role falls back to the role colour. */
 setPanelRows([{ piece: "{day}", colour: "not a colour" }]);
@@ -850,10 +863,6 @@ check(clockBefore >= 0, "clock timers are replaced, not stacked");
 
 /* Hour, minute, second and AM/PM have their own colour roles. */
 setPanelFormat( "{hour-24}{minute}{second}{ampm}{weekday-num}{day-of-year}");
-applet._settings.setValue("custom-panel-hour-colour", "#ff0000");
-applet._settings.setValue("custom-panel-minute-colour", "#00ff00");
-applet._settings.setValue("custom-panel-second-colour", "#0000ff");
-applet._settings.setValue("custom-panel-ampm-colour", "#ffff00");
 let roleOf = (token) => applet._tokenLabels.find((entry) => entry.token === token).role;
 equal(roleOf("hour-24"), "panelHour", "the hour token uses the hour role");
 equal(roleOf("minute"), "panelMinute", "the minute token uses the minute role");
@@ -861,24 +870,33 @@ equal(roleOf("second"), "panelSecond", "the second token uses the second role");
 equal(roleOf("ampm"), "panelAmpm", "the AM/PM token uses the AM/PM role");
 equal(roleOf("weekday-num"), "panelWeekday", "the weekday number uses the weekday colour");
 equal(roleOf("day-of-year"), "panelDay", "the day of the year uses the day colour");
-check(applet._tokenLabels.find((entry) => entry.token === "hour-24").label.style.indexOf("#ff0000") !== -1,
-    "the hour can be coloured on its own");
-applet._settings.setValue("custom-panel-hour-colour", "#e8eaed");
-applet._settings.setValue("custom-panel-minute-colour", "#e8eaed");
-applet._settings.setValue("custom-panel-second-colour", "#e8eaed");
-applet._settings.setValue("custom-panel-ampm-colour", "#9aa0a6");
+const hourLabel = applet._tokenLabels.find((entry) => entry.token === "hour-24").label;
+check(hourLabel.style.indexOf(applet._palette.panelHour) !== -1,
+    "the hour is drawn in the colour of its role");
+setPanelRows([
+    { piece: "{hour-24}", colour: "#ff0000" },
+    { piece: ":" },
+    { piece: "{minute}", colour: "#00ff00" }
+]);
+equal(applet._tokenLabels.find((entry) => entry.token === "hour-24").label.style.indexOf("#ff0000") !== -1,
+    true, "a row can colour the hour on its own");
+equal(applet._tokenLabels.find((entry) => entry.token === "minute").label.style.indexOf("#00ff00") !== -1,
+    true, "a row can colour the minute on its own");
 setPanelFormat( "{weekday-short}, {day} {month-short}");
 
-/* Every colour is a setting of its own: there is no scheme on top. */
+/* The window colours are settings; the panel colours are the defaults the rows
+ * start from. */
 equal(Object.keys(applet._palette).length, Palettes.ROLES.length, "the palette is one colour per role");
+equal(applet._palette.panelText, Palettes.DEFAULTS.panelText,
+    "a panel colour is the default of its role");
 equal(applet._palette.dayCell, "#e8eaed", "a role starts at its default colour");
 applet._settings.setValue("custom-day-cell-colour", "#123456");
 equal(applet._palette.dayCell, "#123456", "a colour change is picked up at once");
 applet._settings.setValue("custom-day-cell-colour", "not a colour");
 check(applet._palette.dayCell === null, "an invalid colour falls back to the theme");
 applet._settings.setValue("custom-day-cell-colour", "#e8eaed");
-check(applet._tokenLabels[0].label.style.indexOf("#9aa0a6") !== -1,
-    "the panel labels are drawn in the role colours");
+check(applet._tokenLabels[0].label.style.indexOf(Palettes.DEFAULTS.panelWeekday) !== -1,
+    "the panel labels are drawn in the default colours of their roles");
 
 /* Popup rendering: an events box on the left, the calendar on the right. */
 applet.on_applet_clicked({});

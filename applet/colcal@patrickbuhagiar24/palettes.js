@@ -46,25 +46,12 @@ var ROLES = [
     "footer"
 ];
 
-/* Settings key used by each role when "colour-scheme" is "custom". */
+/* Settings key of each role that has a colour setting.
+ *
+ * The colours of the panel are not settings: every piece of the panel format
+ * names its own colour, and the colours below are what a piece that names none
+ * is drawn in.  The window and the day grid are coloured here. */
 var CUSTOM_COLOUR_KEYS = {
-    panelText: "custom-panel-text-colour",
-    panelWeekday: "custom-panel-weekday-colour",
-    panelDay: "custom-panel-day-colour",
-    panelMonth: "custom-panel-month-colour",
-    panelYear: "custom-panel-year-colour",
-    panelTime: "custom-panel-time-colour",
-    panelHour: "custom-panel-hour-colour",
-    panelMinute: "custom-panel-minute-colour",
-    panelSecond: "custom-panel-second-colour",
-    panelAmpm: "custom-panel-ampm-colour",
-    panelWeek: "custom-panel-week-colour",
-    panelComma: "custom-panel-comma-colour",
-    panelDot: "custom-panel-dot-colour",
-    panelDash: "custom-panel-dash-colour",
-    panelSlash: "custom-panel-slash-colour",
-    panelColon: "custom-panel-colon-colour",
-    panelOtherSeparator: "custom-panel-other-separator-colour",
     popupBackground: "custom-popup-background-colour",
     header: "custom-header-colour",
     headerYear: "custom-header-year-colour",
@@ -84,7 +71,6 @@ var CUSTOM_COLOUR_KEYS = {
     grid: "custom-grid-colour",
     footer: "custom-footer-colour"
 };
-
 /* Hour, minute, second and AM/PM default to the time and week colours, so the
  * table above only lists the colours it really needs. */
 function withTimeRoles(colours) {

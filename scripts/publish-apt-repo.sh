@@ -129,6 +129,7 @@ Published $PACKAGE $VERSION
 
   Repository : $PAGES_URL
   Keyring    : $PAGES_URL/keys/$KEYRING.gpg
+  Fingerprint: $(cat "$SITE/keys/$KEYRING.fingerprint" 2>/dev/null || echo "not published")
   Package    : $PAGES_URL/pool/main/c/$PACKAGE/$(basename "$DEB")
 
 Install with:

@@ -52,6 +52,8 @@ site/
   index.html                                     landing page
   keys/colour-calendar-archive-keyring.gpg       public signing key (binary)
   keys/colour-calendar-archive-keyring.asc       public signing key (armored)
+  keys/colour-calendar-archive-keyring.fingerprint
+                                                 fingerprint of the signing key
   pool/main/c/cinnamon-applet-colour-calendar/*.deb
   dists/stable/Release
   dists/stable/Release.gpg
@@ -63,7 +65,8 @@ site/
 `apt_repo.py` reads each `.deb` with `dpkg-deb --field`, so the package metadata in `Packages` is
 exactly the metadata inside the package, and it writes the `Release` file with MD5, SHA1, SHA256
 and SHA512 checksums. `Release` is then signed twice: `InRelease` (clearsigned) and `Release.gpg`
-(detached), and the signature is verified with `gpgv` before the script returns.
+(detached), the fingerprint of the signing key is published next to the key, and the signature is
+verified with `gpgv` before the script returns.
 
 Old versions stay in the pool; the three newest versions of every package are kept, so pinning an
 older version still works for a while without the site growing forever.

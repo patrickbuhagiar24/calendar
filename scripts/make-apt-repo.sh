@@ -158,8 +158,10 @@ if [ -n "$KEY_ID" ]; then
 
     gpg --batch --export "$KEY_ID" > "$SITE/keys/$KEYRING.gpg"
     gpg --batch --armor --export "$KEY_ID" > "$SITE/keys/$KEYRING.asc"
+    gpg --batch --with-colons --list-keys "$KEY_ID" |
+        awk -F: '/^fpr:/{print $10; exit}' > "$SITE/keys/$KEYRING.fingerprint"
 
-    echo "Signed $SITE/dists/$SUITE/InRelease"
+    echo "Signed $SITE/dists/$SUITE/InRelease with $(cat "$SITE/keys/$KEYRING.fingerprint")"
 
     if command -v gpgv >/dev/null 2>&1; then
         gpgv --keyring "$SITE/keys/$KEYRING.gpg" "$SITE/dists/$SUITE/InRelease"

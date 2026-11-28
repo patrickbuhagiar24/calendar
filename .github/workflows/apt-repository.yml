@@ -1,8 +1,8 @@
 name: APT repository
 
 # Builds the package, adds it to the signed APT repository and publishes the
-# repository on GitHub Pages.  The repository itself is kept in the gh-pages
-# branch, so old versions stay downloadable.
+# repository on GitHub Pages.  Every run rebuilds the repository from scratch
+# and mirrors the result to the gh-pages branch.
 
 on:
   push:
@@ -46,17 +46,6 @@ jobs:
           node tests/logic.test.js
           node tests/applet.smoke.test.js
           python3 tests/validate-applet.py
-
-      - name: Restore the previously published repository
-        run: |
-          mkdir -p site
-          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
-            git fetch --depth=1 origin gh-pages:refs/remotes/origin/gh-pages
-            git archive refs/remotes/origin/gh-pages | tar -x -C site
-            echo "Restored the previous repository from gh-pages"
-          else
-            echo "No gh-pages branch yet, starting a new repository"
-          fi
 
       - name: Build, sign and publish the repository
         env:

@@ -32,7 +32,6 @@ KEY_ID=""
 PASSPHRASE=""
 SOURCES_NAME=""
 BASE_URL=""
-KEEP_VERSIONS="3"
 DEBS=()
 
 usage() {
@@ -51,7 +50,6 @@ usage() {
     echo "  --passphrase TEXT      passphrase of the signing key"
     echo "  --sources-name NAME    write NAME.sources for deb822 sources (for example colcal)"
     echo "  --base-url URL         repository URL written into the .sources file"
-    echo "  --keep-versions N      old versions kept in the pool (default: $KEEP_VERSIONS)"
 }
 
 while [ "$#" -gt 0 ]; do
@@ -68,7 +66,6 @@ while [ "$#" -gt 0 ]; do
     --passphrase) PASSPHRASE="$2"; shift 2 ;;
     --sources-name) SOURCES_NAME="$2"; shift 2 ;;
     --base-url) BASE_URL="$2"; shift 2 ;;
-    --keep-versions) KEEP_VERSIONS="$2"; shift 2 ;;
     --help|-h) usage; exit 0 ;;
     *) echo "error: unknown option $1" >&2; usage >&2; exit 1 ;;
     esac
@@ -85,11 +82,6 @@ fi
 
 mkdir -p "$SITE/pool"
 touch "$SITE/.nojekyll"
-
-# The keyring and the .sources file live at the root of the site, the way the
-# paste and youtube archives publish them. Older revisions of this project kept
-# them in keys/; drop that directory so a stale copy cannot be downloaded.
-rm -rf "$SITE/keys"
 
 # ---------------------------------------------------------------- add packages
 
@@ -112,52 +104,7 @@ for deb in "${DEBS[@]}"; do
     echo "Added $(basename "$deb") to pool/main/$letter/$package"
 done
 
-# Keep only the newest $KEEP_VERSIONS versions of every package in the pool so
-# the published site does not grow without limit.
-for directory in "$SITE"/pool/main/*/*; do
-    [ -d "$directory" ] || continue
-    package="$(basename "$directory")"
-    mapfile -t versions < <(find "$directory" -maxdepth 1 -name "${package}_*.deb" -printf '%f\n' |
-        sed -e "s/^${package}_//" -e 's/_all\.deb$//' -e 's/_[a-z0-9]*\.deb$//' |
-        sort -V -r | head -n "$KEEP_VERSIONS")
-    for old in "$directory"/"${package}"_*.deb; do
-        [ -e "$old" ] || continue
-        name="$(basename "$old")"
-        version="$(printf '%s\n' "$name" | sed -e "s/^${package}_//" -e 's/_all\.deb$//' -e 's/_[a-z0-9]*\.deb$//')"
-        keep="no"
-        for candidate in "${versions[@]}"; do
-            if [ "$candidate" = "$version" ]; then
-                keep="yes"
-            fi
-        done
-        if [ "$keep" = "no" ]; then
-            rm -f "$old"
-            echo "Pruned old package $name"
-        fi
-    done
-done
-
 # ------------------------------------------------------------------- metadata
-
-# Drop index directories for architectures this repository no longer publishes,
-# so a restored gh-pages tree cannot keep serving stale Packages files from the
-# binary-amd64 / binary-arm64 layout used by earlier revisions.
-if [ -d "$SITE/dists" ]; then
-    for index in "$SITE"/dists/*/main/binary-*; do
-        [ -d "$index" ] || continue
-        arch="${index##*binary-}"
-        keep="no"
-        for wanted in $ARCHES; do
-            if [ "$arch" = "$wanted" ]; then
-                keep="yes"
-            fi
-        done
-        if [ "$keep" = "no" ]; then
-            rm -rf "$index"
-            echo "Removed stale index dists/$(basename "$(dirname "$(dirname "$index")")")/main/binary-$arch"
-        fi
-    done
-fi
 
 python3 "$ROOT/scripts/apt_repo.py" \
     --site "$SITE" \

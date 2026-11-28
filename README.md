@@ -131,40 +131,6 @@ Right-click the panel, choose **Applets**, select **Colcal** and press **Add to 
 If the applet does not appear in the list, restart Cinnamon once (`Ctrl+Alt+Esc`, or log out and
 back in) so that it rescans `/usr/share/cinnamon/applets`.
 
-### Upgrading from Colour Calendar 1.x
-
-Colcal is the same applet under a new name, so the identifier changed and apt has to be told
-explicitly:
-
-| 1.x | 2.x |
-| --- | --- |
-| package `cinnamon-applet-colour-calendar` | package `cinnamon-applet-colcal` (conflicts with, replaces and provides the old one) |
-| applet uuid `colour-calendar@patrickbuhagiar24` | applet uuid `colcal@patrickbuhagiar24` |
-| `/etc/apt/keyrings/colour-calendar.gpg` | `/etc/apt/keyrings/colcal.gpg` |
-| `/etc/apt/sources.list.d/colour-calendar.sources` | `/etc/apt/sources.list.d/colcal.sources` |
-
-1. Run the block from step 2 again, then delete the old source and keyring:
-
-   ```bash
-   sudo rm -f /etc/apt/sources.list.d/colour-calendar.sources /etc/apt/keyrings/colour-calendar.gpg
-   sudo apt update
-   ```
-
-2. Install the renamed package; it removes the old one by itself:
-
-   ```bash
-   sudo apt install cinnamon-applet-colcal
-   ```
-
-3. On its first start Colcal copies the old settings file, so colours, formats and holidays are
-   kept. The entry in the panel still points at the old applet: remove it from the panel, add
-   **Colcal** from the Applets dialog, and delete the old settings directory when you are happy
-   with the result:
-
-   ```bash
-   rm -rf ~/.config/cinnamon/spices/colour-calendar@patrickbuhagiar24
-   ```
-
 ## Updating and removing
 
 ```bash

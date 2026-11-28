@@ -22,7 +22,6 @@ const Calendar = Me.imports.calendar;
 const Palettes = Me.imports.palettes;
 
 const UUID = "colcal@patrickbuhagiar24";
-const LEGACY_UUID = "colour-calendar@patrickbuhagiar24";
 
 const TOKEN_ROLES = {
     "weekday": "panelWeekday",
@@ -74,27 +73,6 @@ function camelToken(token) {
     return result.charAt(0).toUpperCase() + result.slice(1);
 }
 
-/* Colcal used to be called Colour Calendar.  Copy the old per-user settings
- * file once, so an upgrade keeps the chosen colours, formats and holidays. */
-function migrateLegacySettings() {
-    try {
-        let spices = GLib.build_filenamev([GLib.get_user_config_dir(), "cinnamon", "spices"]);
-        let target = GLib.build_filenamev([spices, UUID, UUID + ".json"]);
-        if (GLib.file_test(target, GLib.FileTest.EXISTS)) return;
-
-        let source = GLib.build_filenamev([spices, LEGACY_UUID, LEGACY_UUID + ".json"]);
-        if (!GLib.file_test(source, GLib.FileTest.EXISTS)) return;
-
-        let [ok, contents] = GLib.file_get_contents(source);
-        if (!ok || !contents) return;
-
-        GLib.mkdir_with_parents(GLib.build_filenamev([spices, UUID]), 0o755);
-        GLib.file_set_contents(target, contents);
-    } catch (error) {
-        /* A missing migration is better than a broken applet. */
-    }
-}
-
 const WEEKEND_DAYS = {
     "sat-sun": [6, 0],
     "fri-sat": [5, 6],
@@ -121,8 +99,6 @@ class ColcalApplet extends Applet.Applet {
         this._usesTime = false;
 
         this.setAllowedLayout(Applet.AllowedLayout.BOTH);
-
-        migrateLegacySettings();
 
         this._settings = new Settings.AppletSettings(this, UUID, instanceId);
         this._bindSettings();

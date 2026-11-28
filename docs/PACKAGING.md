@@ -54,7 +54,7 @@ site/
   archive-keyring.gpg                       public signing key (binary)
   archive-keyring.asc                       public signing key (armored)
   archive-keyring.fingerprint.txt           full 40-character fingerprint
-  colcal.sources                   deb822 source installed by users
+  colcal.sources                           deb822 source installed by users
   pool/main/c/cinnamon-applet-colcal/*.deb
   dists/stable/Release
   dists/stable/Release.gpg
@@ -64,8 +64,8 @@ site/
 
 The package is `Architecture: all`, so the index lives in `binary-all` and the source file asks
 for `Architectures: all`; apt skips the index only for architectures that are not listed, and
-`all` covers every machine. There is no `keys/` directory any more: the keyring sits next to
-`colcal.sources` at the root, exactly like `https://<owner>.github.io/paste/`.
+`all` covers every machine. The keyring sits next to `colcal.sources` at the root of the site,
+exactly like `https://<owner>.github.io/paste/`.
 
 `apt_repo.py` reads each `.deb` with `dpkg-deb --field`, so the package metadata in `Packages` is
 exactly the metadata inside the package, and it writes the `Release` file with MD5, SHA1, SHA256
@@ -73,13 +73,9 @@ and SHA512 checksums. `Release` is then signed twice: `InRelease` (clearsigned) 
 (detached), the fingerprint of the signing key is published next to the key, and the signature is
 verified with `gpgv` before the script returns.
 
-Old versions stay in the pool; the three newest versions of every package are kept, so pinning an
-older version still works for a while without the site growing forever.
-
-The applet was published as `cinnamon-applet-colour-calendar` until 2.0.0. `publish-apt-repo.sh`
-deletes that package from the restored pool and the old root level `colour-calendar.sources` file
-before it regenerates the metadata, and `packaging/control` declares `Conflicts`, `Replaces` and
-`Provides` on the old name, so apt replaces the old package instead of offering both.
+Every publish rebuilds the whole site from scratch: the package is built, copied into an empty
+pool and `dists/` is regenerated, so the repository holds exactly one version of the package and
+never accumulates files from earlier runs.
 
 ## Installation instructions
 
@@ -143,7 +139,7 @@ signing with `--pinentry-mode loopback`.
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
 | `ci.yml` | every push, pull request, manual | runs the tests and the validator, builds the package, lints it, generates an unsigned repository and checks that `apt` reads the deb822 source and downloads the package |
-| `apt-repository.yml` | push to `main`, manual | runs the tests, restores the previous repository from `gh-pages`, builds and signs the repository, verifies it with `apt` through the published `.sources` file and keyring, updates `gh-pages`, and deploys the site with GitHub Pages |
+| `apt-repository.yml` | push to `main`, manual | runs the tests, builds and signs a fresh repository, verifies it with `apt` through the published `.sources` file and keyring, mirrors the result to `gh-pages`, and deploys the site with GitHub Pages |
 
 The published site is `https://<owner>.github.io/<repo>/`, and the source file users install reads:
 
@@ -171,7 +167,8 @@ runs the same check with the signature disabled (`Trusted: yes`) on every pull r
 2. Commit and push to `main`. The APT repository workflow republishes `stable` automatically.
 
 GitHub Actions is the only delivery channel: there are no tags and no GitHub releases, the signed
-APT repository (plus its `gh-pages` pool) is what users install from.
+APT repository is what users install from. The `gh-pages` branch only mirrors the site that the
+last run published.
 
 `apt-repository.yml` declares the token permissions it needs (`contents: write`, `pages: write`,
 `id-token: write`). The token is read-only by default, so without that block updating `gh-pages`

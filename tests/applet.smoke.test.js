@@ -53,7 +53,7 @@ const ACTOR_PROPERTIES = new Set([
 const WIDGET_PROPERTIES = {
     BoxLayout: new Set(["vertical"]),
     Label: new Set(["clutter_text"]),
-    Button: new Set(["button_mask"]),
+    Button: new Set([]),
     Bin: new Set([]),
     Icon: new Set(["icon_name", "gicon", "icon_size", "icon_type"])
 };
@@ -250,15 +250,7 @@ const St = {
 const Clutter = {
     ActorAlign: { START: 0, CENTER: 1, END: 2, FILL: 3 },
     EVENT_PROPAGATE: false,
-    EVENT_STOP: true,
-    EventType: {
-        BUTTON_PRESS: 1,
-        BUTTON_RELEASE: 2,
-        MOTION: 3,
-        TOUCH_UPDATE: 6,
-        TOUCH_END: 8
-    },
-    PickMode: { REACTIVE: 1 }
+    EVENT_STOP: true
 };
 
 const Pango = {
@@ -558,17 +550,11 @@ function requireModule(path) {
 }
 
 const globalLog = [];
-const stageState = { pickActor: null };
 const context = vm.createContext({
     imports,
     console,
     require: requireModule,
     global: {
-        stage: {
-            get_actor_at_pos(mode, x, y) {
-                return stageState.pickActor;
-            }
-        },
         log(message) { globalLog.push(String(message)); },
         logError(message) { globalLog.push("error: " + String(message)); },
         logWarning(message) { globalLog.push("warning: " + String(message)); }
@@ -1036,70 +1022,16 @@ applet._renderPopup();
 equal(pieceLabels(currentBuilder()).length, 0, "an empty format has no pieces");
 check(labelTexts(currentBuilder()).indexOf("empty format") !== -1, "an empty format says so");
 
-/* Press, hold and move a piece to change the order. */
-function findBox(root, className) {
-    let found = null;
-
-    (function walk(actor) {
-        const children = actor.get_children ? actor.get_children() : [];
-        for (const child of children) {
-            if (found) return;
-            if (child.styleClasses && child.styleClasses.has(className)) {
-                found = child;
-                return;
-            }
-            walk(child);
-        }
-    })(root);
-
-    return found;
-}
-
-function dragPiece(sourceChip, targetChip) {
-    const pieces = findBox(currentBuilder(), "cc-format-pieces");
-    const press = { get_coords: () => [10, 10], get_source: () => sourceChip };
-    const motion = { get_coords: () => [90, 12], get_source: () => targetChip };
-    const release = { get_coords: () => [90, 12], get_source: () => targetChip };
-
-    pieces.emit("button-press-event", press);
-    pieces.emit("motion-event", motion);
-    pieces.emit("button-release-event", release);
-}
-
-function pressAndRelease(chip) {
-    const pieces = findBox(currentBuilder(), "cc-format-pieces");
-    const point = [10, 10];
-
-    pieces.emit("button-press-event", { get_coords: () => point, get_source: () => chip });
-    pieces.emit("button-release-event", { get_coords: () => point, get_source: () => chip });
-}
-
+/* A click on a piece of the format picks it; < and > move it. */
 applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}-{month-num}");
 applet._renderPopup();
-dragPiece(findChip(currentBuilder(), "{month-num}"), findChip(currentBuilder(), "{day}"));
-equal(applet.panelFormat, "{month-num}-{day}", "dragging a token to the front moves it there");
-equal(applet._builderSelection.tokenIndex, 0, "the dragged token stays picked where it landed");
-check(findChip(currentBuilder(), "{month-num}").styleClasses.has("cc-chip-picked"),
-    "the dropped token is the picked one");
-equal(pieceLabels(currentBuilder()).join("|"), "{month-num}|-|{day}",
-    "the separators stay where they are when a token moves");
-
-dragPiece(findChip(currentBuilder(), "{month-num}"), findChip(currentBuilder(), "{day}"));
-equal(applet.panelFormat, "{day}-{month-num}", "a drop on the second token moves it back");
-
-applet._builderSelection = null;
-applet._settings.setValue("panel-format", "{day}-{month-num}");
-applet._renderPopup();
-pressAndRelease(findChip(currentBuilder(), "{month-num}"));
-equal(applet.panelFormat, "{day}-{month-num}", "a press without moving does not reorder anything");
-check(applet._builderSelection.value === "month-num", "a press without moving still picks the piece");
-
-applet._builderSelection = null;
-applet._settings.setValue("panel-format", "{day}, {month-short}");
-applet._renderPopup();
-findChip(currentBuilder(), "-").click();
-equal(applet.panelFormat, "{day}, {month-short}-", "a separator chip appends the separator");
+findChip(currentBuilder(), "{month-num}").click();
+equal(applet.panelFormat, "{day}-{month-num}", "picking a piece does not change the format");
+findChip(currentBuilder(), "<").click();
+equal(applet.panelFormat, "{month-num}-{day}", "the < chip moves the picked token one place left");
+findChip(currentBuilder(), ">").click();
+equal(applet.panelFormat, "{day}-{month-num}", "the > chip moves it back");
 
 /* Moving and deleting a piece of the format with the mouse. */
 applet._builderSelection = null;

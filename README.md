@@ -224,15 +224,11 @@ There are three ways to set the format:
 
 The top of the builder shows the pieces that are in *Panel date format* right now, one chip per
 piece and in order, so a space has its own chip next to the comma. Clicking one of those chips
-opens everything about that one piece, including **<** and **>** to move it one slot left or right
-and **Delete** to take it out. A token can also be **dragged**: press and hold it, move it over the token it
-should land on (that token gets a white outline) and let go. The chips of the format are built with
-an empty button mask, so they never grab the pointer themselves: the presses, motion and releases
-are read by the box around them, which is also why a plain click still picks a piece. Dragging and the `<` and `>` buttons
-move **tokens** and leave the separators where they are, so `{day}, {month}` becomes
-`{month}, {day}` and not `{month}{day}, `: twelve colour swatches plus **T** for the theme colour, **A-** and **A+** for
-its font size, a **Weight** button that steps through theme, light, normal and bold, **Add again**
-to use the token twice, and **Clear** to close the row. Separators open the same colour swatches,
+opens everything about that one piece: twelve colour swatches plus **T** for the theme colour, **A-** and **A+** for
+its font size, a **Weight** button that steps through theme, light, normal and bold, **<** and **>**
+to move the token one place left or right, **Delete** to take it out, **Add again** to use the token
+twice, and **Clear** to close the row. Moving and deleting work on **tokens** and leave the
+separators where they are, so `{day}, {month}` becomes `{month}, {day}` and not `{month}{day}, `. Separators open the same colour swatches,
 because each kind of separator has its own colour. `{newline}` is a real line break: the panel
 becomes two rows, so a short weekday can sit above a large day number. The first colour you pick turns on *Colour every
 part myself* and copies the colours you already have, so only the piece you clicked changes.

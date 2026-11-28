@@ -124,8 +124,6 @@ const BUILDER_COLOURS = [
 const FONT_WEIGHT_ORDER = ["theme", "light", "normal", "bold"];
 
 /* How far the pointer has to travel before a press becomes a drag. */
-const DRAG_DISTANCE = 6;
-
 const FONT_WEIGHTS = {
     "theme": "",
     "normal": "400",
@@ -175,9 +173,6 @@ class ColcalApplet extends Applet.Applet {
         this._showBuilder = false;
         this._builderValue = null;
         this._builderSelection = null;
-        this._drag = null;
-        this._dropChip = null;
-        this._pieceChips = [];
 
         this.setAllowedLayout(Applet.AllowedLayout.BOTH);
 
@@ -801,7 +796,7 @@ class ColcalApplet extends Applet.Applet {
         }), { y_align: St.Align.MIDDLE, y_fill: false });
 
         title.add(new St.Label({
-            text: "click a piece to colour it, hold and move it to change the order",
+            text: "click a piece to colour it, < and > move it",
             style_class: "cc-builder-hint",
             style: this._colourStyle("otherMonthCell"),
             x_expand: true,
@@ -891,8 +886,6 @@ class ColcalApplet extends Applet.Applet {
             x_expand: true
         });
 
-        this._pieceChips = [];
-
         let pieces = this._formatPieces();
 
         if (!pieces.length) {
@@ -911,12 +904,8 @@ class ColcalApplet extends Applet.Applet {
 
             for (let i = start; i < Math.min(start + perRow, pieces.length); i++) {
                 let piece = pieces[i];
-                let chip = this._makePieceChip(piece.label, this._isPicked(piece.selection));
-
-                chip.connect("clicked", () => this._toggleSelection(piece.selection));
-
-                this._pieceChips.push({ chip: chip, selection: piece.selection });
-                row.add(chip, { x_expand: true });
+                row.add(this._makeChip(piece.label, () => this._toggleSelection(piece.selection),
+                    this._isPicked(piece.selection)), { x_expand: true });
             }
 
             for (let i = pieces.length - start; i < perRow; i++) {
@@ -926,185 +915,7 @@ class ColcalApplet extends Applet.Applet {
             box.add(row, { x_expand: true });
         }
 
-        /* A St.Button grabs the pointer when it is pressed, and the capturing
-         * phase does not happen while the pointer is grabbed, so the chips are
-         * built with an empty button mask and the presses, motion and releases
-         * are read here, in the bubble phase.  Every event is passed on. */
-        box.connect("button-press-event", (actor, event) => {
-            this._dragPress(event);
-            return Clutter.EVENT_PROPAGATE;
-        });
-        box.connect("motion-event", (actor, event) => {
-            this._dragMotion(event);
-            return Clutter.EVENT_PROPAGATE;
-        });
-        box.connect("button-release-event", (actor, event) => {
-            this._dragRelease(event);
-            return Clutter.EVENT_PROPAGATE;
-        });
-
         return box;
-    }
-
-    _makePieceChip(text, picked) {
-        let button = new St.Button({
-            style_class: picked ? "cc-chip cc-chip-picked" : "cc-chip",
-            button_mask: 0,
-            reactive: true,
-            track_hover: true,
-            child: new St.Label({
-                text: text,
-                style_class: "cc-chip-label",
-                style: this._colourStyle("panelText")
-            })
-        });
-
-        return button;
-    }
-
-    _eventCoords(event) {
-        try {
-            if (event && typeof event.get_coords === "function") {
-                let coords = event.get_coords();
-                if (coords && coords.length >= 2) return [coords[0], coords[1]];
-            }
-        } catch (error) {
-            return null;
-        }
-
-        return null;
-    }
-
-    _chipEntryFor(actor) {
-        let current = actor;
-        let guard = 0;
-
-        while (current && guard < 20) {
-            for (let i = 0; i < this._pieceChips.length; i++) {
-                if (this._pieceChips[i].chip === current) return this._pieceChips[i];
-            }
-
-            current = typeof current.get_parent === "function" ? current.get_parent() : null;
-            guard++;
-        }
-
-        return null;
-    }
-
-    _chipUnderPointer(event, coords) {
-        let entry = null;
-
-        try {
-            entry = this._chipEntryFor(event && typeof event.get_source === "function" ? event.get_source() : null);
-        } catch (error) {
-            entry = null;
-        }
-
-        if (entry) return entry;
-
-        try {
-            if (typeof global !== "undefined" && global.stage &&
-                typeof global.stage.get_actor_at_pos === "function") {
-                let actor = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, coords[0], coords[1]);
-                return this._chipEntryFor(actor);
-            }
-        } catch (error) {
-            return null;
-        }
-
-        return null;
-    }
-
-    _dragPress(event) {
-        this._drag = null;
-
-        let entry = null;
-
-        try {
-            entry = this._chipEntryFor(event && typeof event.get_source === "function" ? event.get_source() : null);
-        } catch (error) {
-            entry = null;
-        }
-
-        if (!entry) return;
-
-        this._drag = {
-            selection: entry.selection,
-            start: this._eventCoords(event) || [0, 0],
-            target: entry.selection.type === "token" ? entry.selection.tokenIndex : null,
-            active: false
-        };
-    }
-
-    _dragMotion(event) {
-        let drag = this._drag;
-        if (!drag) return;
-
-        let coords = this._eventCoords(event);
-        if (!coords) return;
-
-        if (!drag.active) {
-            let moved = Math.abs(coords[0] - drag.start[0]);
-            let sideways = Math.abs(coords[1] - drag.start[1]);
-            if (moved < DRAG_DISTANCE && sideways < DRAG_DISTANCE) return;
-            if (drag.selection.type !== "token") return;
-            drag.active = true;
-        }
-
-        let entry = this._chipUnderPointer(event, coords);
-        if (!entry || entry.selection.type !== "token") return;
-
-        drag.target = entry.selection.tokenIndex;
-        this._markDropChip(entry.chip);
-    }
-
-    _dragRelease() {
-        let drag = this._drag;
-        this._drag = null;
-        this._clearDropChip();
-
-        if (!drag) return;
-
-        if (!drag.active) {
-            this._toggleSelection(drag.selection);
-            return;
-        }
-
-        if (drag.target === null || drag.target === drag.selection.tokenIndex) return;
-
-        let format = Calendar.moveTokenTo(this.panelFormat, drag.selection.tokenIndex, drag.target);
-        if (format === this.panelFormat) return;
-
-        this._builderSelection = {
-            type: "token",
-            value: drag.selection.value,
-            role: drag.selection.role,
-            tokenIndex: drag.target
-        };
-
-        this._setPanelFormat(format);
-        this._renderPopup();
-    }
-
-    _markDropChip(chip) {
-        if (this._dropChip === chip) return;
-
-        this._clearDropChip();
-        this._dropChip = chip;
-
-        if (chip && typeof chip.add_style_class_name === "function") {
-            chip.add_style_class_name("cc-chip-drop");
-        }
-    }
-
-    _clearDropChip() {
-        if (!this._dropChip) return;
-
-        if (typeof this._dropChip.remove_style_class_name === "function") {
-            this._dropChip.remove_style_class_name("cc-chip-drop");
-        }
-
-        this._dropChip = null;
     }
 
     /* One entry per piece of the current format, in order. */

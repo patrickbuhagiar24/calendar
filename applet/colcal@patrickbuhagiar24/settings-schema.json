@@ -12,7 +12,7 @@
     "panel-format-parts": {
         "type": "list",
         "description": "Panel date format, built from pieces",
-        "tooltip": "Add a row for every piece of the panel date, pick a token or a separator, and move the rows into the order you want. Every change writes the panel date format below.",
+        "tooltip": "Add a row for every piece of the panel date, pick a token or a separator, and use the arrow buttons to move a row and the minus button to delete it. Every change writes the panel date format below.",
         "columns": [
             {
                 "id": "piece",
@@ -75,7 +75,8 @@
             {
                 "piece": "{month-short}"
             }
-        ]
+        ],
+        "show-buttons": true
     },
     "time-format": {
         "type": "entry",

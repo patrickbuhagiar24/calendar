@@ -1,3 +1,13 @@
+cinnamon-applet-colcal (1.0.11) stable; urgency=medium
+
+  * A piece picked in the format builder can be moved one slot left or right
+    with the < and > chips, and Delete takes it out of the format.  The picked
+    piece is followed by position, so a token used twice is two chips.
+  * {newline} really breaks the panel into a second row now: the label used to
+    hold a newline character inside one label, which draws nothing.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 29 Nov 2026 03:30:00 +0000
+
 cinnamon-applet-colcal (1.0.10) stable; urgency=medium
 
   * The format builder now shows the pieces that are in the panel date format,

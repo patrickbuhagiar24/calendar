@@ -297,12 +297,49 @@ class ColcalApplet extends Applet.Applet {
         if (this.showIcon) this._addIcon();
 
         let segments = Calendar.parseSegments(this.panelFormat);
+        let rows = [[]];
+
+        for (let i = 0; i < segments.length; i++) {
+            let segment = segments[i];
+
+            if (segment.type === "token" && segment.name === "newline") {
+                rows.push([]);
+                continue;
+            }
+
+            rows[rows.length - 1].push(segment);
+        }
+
+        let stacked = rows.length > 1;
+        this._panelBox.vertical = stacked || this._isVertical();
+
+        for (let r = 0; r < rows.length; r++) {
+            let container = this._panelBox;
+
+            if (stacked) {
+                container = new St.BoxLayout({ style_class: "cc-panel-row" });
+                this._panelBox.add(container, { y_align: St.Align.MIDDLE, y_fill: false });
+
+                if (!rows[r].length) {
+                    container.add(new St.Label({ text: " ", style_class: "cc-text" }),
+                        { y_align: St.Align.MIDDLE, y_fill: false });
+                }
+            }
+
+            this._addPanelRow(rows[r], container);
+        }
+
+        this._applyTokenStyles();
+        this._applyPanelStyle();
+    }
+
+    _addPanelRow(segments, container) {
         for (let i = 0; i < segments.length; i++) {
             let segment = segments[i];
 
             if (segment.type === "token") {
                 if (Calendar.TOKEN_NAMES.indexOf(segment.name) === -1) {
-                    this._addPanelLabel("{" + segment.name + "}", "cc-text", "panelText", null);
+                    this._addPanelLabel("{" + segment.name + "}", "cc-text", "panelText", null, container);
                     continue;
                 }
 
@@ -310,24 +347,21 @@ class ColcalApplet extends Applet.Applet {
                 if (SECOND_TOKENS.indexOf(segment.name) !== -1) this._usesSeconds = true;
 
                 this._addPanelLabel("", "cc-token",
-                    TOKEN_ROLES[segment.name] || "panelText", segment.name);
+                    TOKEN_ROLES[segment.name] || "panelText", segment.name, container);
                 continue;
             }
 
             if (segment.type === "separator") {
                 this._addPanelLabel(segment.text, "cc-separator",
-                    SEPARATOR_ROLES[segment.kind] || "panelOtherSeparator", null);
+                    SEPARATOR_ROLES[segment.kind] || "panelOtherSeparator", null, container);
                 continue;
             }
 
-            this._addPanelLabel(segment.text, "cc-text", "panelText", null);
+            this._addPanelLabel(segment.text, "cc-text", "panelText", null, container);
         }
-
-        this._applyTokenStyles();
-        this._applyPanelStyle();
     }
 
-    _addPanelLabel(text, styleClass, role, token) {
+    _addPanelLabel(text, styleClass, role, token, container) {
         if (!text && !token) return;
 
         let label = new St.Label({
@@ -338,7 +372,7 @@ class ColcalApplet extends Applet.Applet {
         label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
 
         this._tokenLabels.push({ label: label, role: role, token: token });
-        this._panelBox.add(label, { y_align: St.Align.MIDDLE, y_fill: false });
+        (container || this._panelBox).add(label, { y_align: St.Align.MIDDLE, y_fill: false });
     }
 
     _addIcon() {
@@ -897,7 +931,8 @@ class ColcalApplet extends Applet.Applet {
                     selection: {
                         type: "token",
                         value: segment.name,
-                        role: TOKEN_ROLES[segment.name] || "panelText"
+                        role: TOKEN_ROLES[segment.name] || "panelText",
+                        index: pieces.length
                     }
                 });
                 continue;
@@ -910,7 +945,8 @@ class ColcalApplet extends Applet.Applet {
                 selection: {
                     type: "separator",
                     value: segment.text,
-                    role: SEPARATOR_ROLES[segment.kind] || "panelOtherSeparator"
+                    role: SEPARATOR_ROLES[segment.kind] || "panelOtherSeparator",
+                    index: pieces.length
                 }
             });
         }
@@ -926,7 +962,27 @@ class ColcalApplet extends Applet.Applet {
 
     _isPicked(selection) {
         let current = this._builderSelection;
-        return !!current && current.type === selection.type && current.value === selection.value;
+        if (!current) return false;
+        if (current.type !== selection.type || current.value !== selection.value) return false;
+        if (current.index === undefined || selection.index === undefined) return true;
+        return current.index === selection.index;
+    }
+
+    _pieceIndex(text, fromEnd) {
+        let pieces = Calendar.splitPieces(this.panelFormat);
+
+        if (fromEnd) {
+            for (let i = pieces.length - 1; i >= 0; i--) {
+                if (pieces[i] === text) return i;
+            }
+            return -1;
+        }
+
+        for (let i = 0; i < pieces.length; i++) {
+            if (pieces[i] === text) return i;
+        }
+
+        return -1;
     }
 
     _toggleSelection(selection) {
@@ -944,7 +1000,8 @@ class ColcalApplet extends Applet.Applet {
         this._toggleSelection({
             type: "token",
             value: token,
-            role: TOKEN_ROLES[token] || "panelText"
+            role: TOKEN_ROLES[token] || "panelText",
+            index: this._pieceIndex("{" + token + "}", false)
         });
     }
 
@@ -953,7 +1010,8 @@ class ColcalApplet extends Applet.Applet {
         this._builderSelection = {
             type: "separator",
             value: piece,
-            role: SEPARATOR_ROLES[kind] || "panelOtherSeparator"
+            role: SEPARATOR_ROLES[kind] || "panelOtherSeparator",
+            index: this._pieceIndex(piece, true)
         };
         this._renderPopup();
     }
@@ -1016,6 +1074,16 @@ class ColcalApplet extends Applet.Applet {
 
             box.add(fonts, { x_expand: true });
 
+            let order = new St.BoxLayout({
+                vertical: false,
+                style_class: "cc-chip-row",
+                x_expand: true
+            });
+            order.add(this._makeChip("<", () => this._moveSelected(-1)), { x_expand: true });
+            order.add(this._makeChip(">", () => this._moveSelected(1)), { x_expand: true });
+            order.add(this._makeChip("Delete", () => this._deleteSelected()), { x_expand: true });
+            box.add(order, { x_expand: true });
+
             let extra = new St.BoxLayout({
                 vertical: false,
                 style_class: "cc-chip-row",
@@ -1031,6 +1099,16 @@ class ColcalApplet extends Applet.Applet {
 
             box.add(extra, { x_expand: true });
         } else {
+            let order = new St.BoxLayout({
+                vertical: false,
+                style_class: "cc-chip-row",
+                x_expand: true
+            });
+            order.add(this._makeChip("<", () => this._moveSelected(-1)), { x_expand: true });
+            order.add(this._makeChip(">", () => this._moveSelected(1)), { x_expand: true });
+            order.add(this._makeChip("Delete", () => this._deleteSelected()), { x_expand: true });
+            box.add(order, { x_expand: true });
+
             box.add(this._makeChip("Clear", () => {
                 this._builderSelection = null;
                 this._renderPopup();
@@ -1038,6 +1116,34 @@ class ColcalApplet extends Applet.Applet {
         }
 
         return box;
+    }
+
+    _moveSelected(delta) {
+        let selection = this._builderSelection;
+        if (!selection || selection.index === undefined) return;
+
+        let format = Calendar.movePiece(this.panelFormat, selection.index, delta);
+        if (format === this.panelFormat) return;
+
+        selection.index += delta;
+        this._setPanelFormat(format);
+        this._renderPopup();
+    }
+
+    _deleteSelected() {
+        let selection = this._builderSelection;
+        if (!selection || selection.index === undefined) return;
+
+        let format = Calendar.removePieceAt(this.panelFormat, selection.index);
+        if (format === this.panelFormat) {
+            this._builderSelection = null;
+            this._renderPopup();
+            return;
+        }
+
+        this._builderSelection = null;
+        this._setPanelFormat(format);
+        this._renderPopup();
     }
 
     _pieceLabel(selection) {

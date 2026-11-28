@@ -342,6 +342,19 @@ equal(Calendar.removeLastPiece("{weekday}, "), "{weekday},", "backspace removes 
 equal(Calendar.removeLastPiece("{day-2}"), "", "tokens with digits are removed as a whole");
 equal(Calendar.removeLastPiece("Sat"), "Sa", "plain text loses its last character");
 
+/* Pieces can be counted, moved and removed one at a time. */
+equal(JSON.stringify(Calendar.splitPieces("{day}, {month-short}")),
+    JSON.stringify(["{day}", ",", " ", "{month-short}"]), "splitPieces keeps every piece on its own");
+equal(Calendar.splitPieces("").length, 0, "an empty format has no pieces");
+equal(Calendar.movePiece("{day}-{month}", 0, 1), "-{day}{month}", "a piece moves right");
+equal(Calendar.movePiece("{day}-{month}", 0, -1), "{day}-{month}", "the first piece stays put");
+equal(Calendar.movePiece("{day}-{month}", 2, 1), "{day}-{month}", "the last piece stays put");
+equal(Calendar.movePiece("{day}-{month}", 9, 1), "{day}-{month}", "an index outside the format is ignored");
+equal(Calendar.removePieceAt("{day}-{month}", 1), "{day}{month}", "a piece can be removed");
+equal(Calendar.removePieceAt("{day}", 5), "{day}", "removing outside the format changes nothing");
+equal(Calendar.splitPieces(Calendar.removePieceAt("{day}-{month}", 1)).length, 2,
+    "removing leaves the other pieces alone");
+
 /* hasToken keeps the format builder from adding a token twice. */
 check(Calendar.hasToken("{day}:{minute}", "day"), "hasToken finds a token in the format");
 check(!Calendar.hasToken("{day}", "minute"), "hasToken ignores a token that is not there");

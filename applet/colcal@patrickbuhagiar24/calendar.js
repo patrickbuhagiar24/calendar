@@ -315,6 +315,46 @@ function appendPiece(format, piece) {
     return String(format === undefined || format === null ? "" : format) + String(piece);
 }
 
+/* The format as one entry per piece, exactly as it is written. */
+function splitPieces(format) {
+    let segments = parseSegments(format);
+    let pieces = [];
+
+    for (let i = 0; i < segments.length; i++) {
+        let segment = segments[i];
+
+        if (segment.type === "token") pieces.push("{" + segment.name + "}");
+        else if (segment.text) pieces.push(segment.text);
+    }
+
+    return pieces;
+}
+
+/* Swap one piece with the piece next to it. */
+function movePiece(format, index, delta) {
+    let pieces = splitPieces(format);
+    let target = index + delta;
+
+    if (index < 0 || index >= pieces.length) return format;
+    if (target < 0 || target >= pieces.length) return format;
+
+    let piece = pieces[index];
+    pieces[index] = pieces[target];
+    pieces[target] = piece;
+
+    return pieces.join("");
+}
+
+/* Drop one piece of the format. */
+function removePieceAt(format, index) {
+    let pieces = splitPieces(format);
+
+    if (index < 0 || index >= pieces.length) return format;
+
+    pieces.splice(index, 1);
+    return pieces.join("");
+}
+
 /* Is this token already part of the format? */
 function hasToken(format, name) {
     let segments = parseSegments(format);

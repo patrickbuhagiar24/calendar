@@ -43,24 +43,29 @@ runner.
 
 ## Repository layout
 
-`scripts/make-apt-repo.sh` (with help from `scripts/apt_repo.py`) produces a classic APT
-repository:
+`scripts/make-apt-repo.sh` (with help from `scripts/apt_repo.py`) produces the same kind of
+repository the `paste` and `youtube` archives use: one keyring and one deb822 source file at the
+root of the site, and a single architecture-independent package index.
 
 ```text
 site/
   .nojekyll
-  index.html                                     landing page
-  keys/colour-calendar-archive-keyring.gpg       public signing key (binary)
-  keys/colour-calendar-archive-keyring.asc       public signing key (armored)
-  keys/colour-calendar-archive-keyring.fingerprint
-                                                 fingerprint of the signing key
+  index.html                                landing page
+  archive-keyring.gpg                       public signing key (binary)
+  archive-keyring.asc                       public signing key (armored)
+  archive-keyring.fingerprint.txt           full 40-character fingerprint
+  colour-calendar.sources                   deb822 source installed by users
   pool/main/c/cinnamon-applet-colour-calendar/*.deb
   dists/stable/Release
   dists/stable/Release.gpg
   dists/stable/InRelease
-  dists/stable/main/binary-amd64/Packages(.gz)
-  dists/stable/main/binary-arm64/Packages(.gz)
+  dists/stable/main/binary-all/Packages(.gz)
 ```
+
+The package is `Architecture: all`, so the index lives in `binary-all` and the source file asks
+for `Architectures: all`; apt skips the index only for architectures that are not listed, and
+`all` covers every machine. There is no `keys/` directory any more: the keyring sits next to
+`colour-calendar.sources` at the root, exactly like `https://<owner>.github.io/paste/`.
 
 `apt_repo.py` reads each `.deb` with `dpkg-deb --field`, so the package metadata in `Packages` is
 exactly the metadata inside the package, and it writes the `Release` file with MD5, SHA1, SHA256
@@ -70,6 +75,31 @@ verified with `gpgv` before the script returns.
 
 Old versions stay in the pool; the three newest versions of every package are kept, so pinning an
 older version still works for a while without the site growing forever.
+
+## Installation instructions
+
+`README.md` is the single source of truth for the commands users run. They live between
+`<!--install:start-->` and `<!--install:end-->`, and `scripts/publish-apt-repo.sh` copies that
+block verbatim (HTML-escaped) into the landing page, so the website cannot advertise commands that
+differ from the README. The block:
+
+1. creates a temporary directory and downloads `archive-keyring.gpg` with `curl` limited to HTTPS;
+2. derives the 40-character fingerprint with `gpg --with-colons` and rejects a keyring that does not
+   contain exactly one primary key;
+3. prints the downloaded fingerprint, asks the user for the fingerprint they verified
+   independently, and stops before touching the system if the two differ;
+4. downloads `colour-calendar.sources` and installs it and the keyring with `install(1)` as
+   `/etc/apt/keyrings/colour-calendar.gpg` and
+   `/etc/apt/sources.list.d/colour-calendar.sources`;
+5. runs `apt update` and `apt install cinnamon-applet-colour-calendar`.
+
+`packaging/colour-calendar.sources` is the checked-in copy of the source file. The publishing
+script publishes it verbatim apart from the `URIs:` line, and `ci.yml` diffs the checked-in file
+against the generated one, so the template and the published file cannot drift apart.
+
+The fingerprint is also written to `archive-keyring.fingerprint.txt` and printed by
+`scripts/publish-apt-repo.sh`; the script warns when `README.md` no longer mentions the fingerprint
+of the key that actually signed the archive, which catches a key rotation that forgot the docs.
 
 ## Signing secrets
 
@@ -107,21 +137,28 @@ signing with `--pinentry-mode loopback`.
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| `ci.yml` | every push, pull request, manual | runs the tests and the validator, builds the package, lints it, generates an unsigned repository and checks that `apt` can read and download from it |
-| `apt-repository.yml` | push to `main`, manual | runs the tests, restores the previous repository from `gh-pages`, builds and signs the repository, verifies it with `apt` against the published keyring, updates `gh-pages`, and deploys the site with GitHub Pages |
+| `ci.yml` | every push, pull request, manual | runs the tests and the validator, builds the package, lints it, generates an unsigned repository and checks that `apt` reads the deb822 source and downloads the package |
+| `apt-repository.yml` | push to `main`, manual | runs the tests, restores the previous repository from `gh-pages`, builds and signs the repository, verifies it with `apt` through the published `.sources` file and keyring, updates `gh-pages`, and deploys the site with GitHub Pages |
 
-The published site is `https://<owner>.github.io/<repo>/`, and the repository line users add is:
+The published site is `https://<owner>.github.io/<repo>/`, and the source file users install reads:
 
 ```text
-deb [signed-by=/etc/apt/keyrings/colour-calendar-archive-keyring.gpg] https://<owner>.github.io/<repo> stable main
+Types: deb
+URIs: https://<owner>.github.io/<repo>
+Suites: stable
+Components: main
+Architectures: all
+Signed-By: /etc/apt/keyrings/colour-calendar.gpg
 ```
 
 ### Why the workflow can verify itself
 
-After signing, the workflow writes the repository to `site/`, then adds a local `file://` source
-that uses `signed-by=site/keys/colour-calendar-archive-keyring.gpg`. Only a correctly signed
-`InRelease` makes `apt update` pass, and `apt download` proves that apt can fetch the package from
-the pool. The job fails before publishing if any of that breaks.
+After signing, the workflow writes the repository to `site/`, installs `site/archive-keyring.gpg`
+as `/etc/apt/keyrings/colour-calendar.gpg`, and writes the published `site/colour-calendar.sources`
+into `/etc/apt/sources.list.d/` with only the `URIs:` line rewritten to a local `file://` path.
+Only a correctly signed `InRelease` makes `apt update` pass, and `apt download` proves that apt can
+fetch the package from the pool. The job fails before publishing if any of that breaks, and `ci.yml`
+runs the same check with the signature disabled (`Trusted: yes`) on every pull request.
 
 ## Releasing a new version
 

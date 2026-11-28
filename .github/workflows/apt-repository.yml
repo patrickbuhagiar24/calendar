@@ -14,6 +14,14 @@ concurrency:
   group: apt-repository
   cancel-in-progress: false
 
+# The token is read-only unless a workflow asks for more, so the publishing
+# job requests exactly what it needs: writing the gh-pages branch and
+# deploying the site.
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
 jobs:
   publish:
     name: Publish the signed repository

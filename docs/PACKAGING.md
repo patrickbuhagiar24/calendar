@@ -131,9 +131,13 @@ the pool. The job fails before publishing if any of that breaks.
 GitHub Actions is the only delivery channel: there are no tags and no GitHub releases, the signed
 APT repository (plus its `gh-pages` pool) is what users install from.
 
-The workflows do not declare a `permissions:` block. They rely on the repository setting
-*Settings -> Actions -> General -> Workflow permissions* being **Read and write permissions** (no
-restriction), which is what the publishing workflow needs to update `gh-pages` and deploy Pages.
+`apt-repository.yml` declares the token permissions it needs (`contents: write`, `pages: write`,
+`id-token: write`). The token is read-only by default, so without that block updating `gh-pages`
+fails with exit code 128 and the Pages deployment is skipped. `ci.yml` reads only and needs no
+block.
+
+If *Settings -> Actions -> General -> Workflow permissions* is set to **Read and write
+permissions**, the block can be removed again; with the default read-only setting it has to stay.
 
 Users get the update with:
 

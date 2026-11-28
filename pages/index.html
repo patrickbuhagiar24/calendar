@@ -269,7 +269,9 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
         <p>Build the panel date format as a list of pieces in the settings window, or press
             <em>Format</em> in the calendar window and click the tokens you want. The builder shows the
             pieces of the current format as chips: click one and its colour swatches, font size,
-            font weight, move left, move right and delete open right there. A token moves past the tokens and the
+            font weight, left, right and delete open right there. Chips carry their name only
+            (<code>day</code>, not <code>{day}</code>), and the symbols are collected behind a
+            <em>symbol</em> chip. A token moves past the tokens and the
             separators keep their place; a separator moves past the piece next to it. <code>{newline}</code>
             breaks the panel into a second row. Tokens ending in <code>-2</code> are the padded
             ones: <code>{month-num}</code> is 3, <code>{month-num-2}</code> is 03.</p>

@@ -397,6 +397,9 @@ equal(listSetting.columns[0].type, "string", "the list column stores strings");
 check(Object.keys(listSetting.columns[0].options).length >= 32,
     "the list offers every token and the usual separators");
 equal(listSetting.columns[0].options.comma, ",", "the list can add a plain comma");
+equal(listSetting.columns[0].options.day, "{day}", "the list labels a token by its name");
+equal(listSetting.columns[0].options["question mark"], "?", "the list can add a question mark");
+check(!("{day}" in listSetting.columns[0].options), "the list does not label a token with braces");
 equal(listSetting.columns[0].options["full stop"], ".", "the list can add a plain full stop");
 equal(listSetting.columns[0].options["comma and space"], ", ",
     "the list can still add a comma with a space");

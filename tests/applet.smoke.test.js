@@ -868,6 +868,24 @@ function currentHeaderButtons() {
     return calendar.get_children()[0].get_children().filter((child) => child instanceof FakeButton);
 }
 
+function findBox(root, className) {
+    let found = null;
+
+    (function walk(actor) {
+        const children = actor.get_children ? actor.get_children() : [];
+        for (const child of children) {
+            if (found) return;
+            if (child.styleClasses && child.styleClasses.has(className)) {
+                found = child;
+                return;
+            }
+            walk(child);
+        }
+    })(root);
+
+    return found;
+}
+
 function currentBuilderAt(index) {
     return applet._menuContent.get_children()[index];
 }
@@ -902,14 +920,14 @@ applet._settings.setValue("panel-format", "{day}");
 equal(applet.panelFormat, "{day}", "the builder starts from the current format");
 
 findChip(builder, ":").click();
-findChip(builder, "{minute}").click();
+findChip(currentBuilder(), "minute").click();
 equal(applet.panelFormat, "{day}:{minute}", "chips append tokens and separators to the panel format");
 equal(applet._settings.values["panel-format"], "{day}:{minute}", "the builder writes the panel format setting");
 equal(JSON.stringify(applet._settings.values["panel-format-parts"]),
     JSON.stringify([{ piece: "{day}" }, { piece: ":" }, { piece: "{minute}" }]),
     "the builder keeps the settings list in step");
 equal(labelTexts(applet.actor).join(""), "28:30", "the panel follows the builder immediately");
-check(findChip(currentBuilderAt(1), "{minute}") !== null, "the format shows its own pieces");
+check(findChip(currentBuilder(), "minute") !== null, "the format shows its own pieces");
 
 /* Picking a piece that is already in the format shows its colour and font. */
 applet._settings.setValue("panel-format", "{day}");
@@ -958,7 +976,7 @@ function findSwatch(root, colour) {
     return found;
 }
 
-findChip(currentBuilder(), "{day}").click();
+findChip(currentBuilder(), "day").click();
 equal(applet.panelFormat, "{day}", "picking a token already in the format does not add it twice");
 check(currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
     "the picked token shows its appearance controls");
@@ -982,7 +1000,7 @@ equal(applet._settings.values["token-day-font-weight"], "light", "the weight chi
 findChip(currentBuilder(), "Add again").click();
 equal(applet.panelFormat, "{day}{day}", "Add again puts a second copy of the token in the format");
 
-findChip(currentBuilder(), "{day}").click();
+findChip(currentBuilder(), "day").click();
 check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
     "picking the same token again closes its appearance controls");
 
@@ -996,18 +1014,25 @@ findSwatch(currentBuilder(), "#e0574a").click();
 equal(applet._settings.values["custom-panel-colon-colour"], "#e0574a",
     "a separator swatch writes the separator colour");
 
-/* The comma and the full stop chips add the character and nothing else. */
+/* The symbol chip opens the symbols, which add the character and nothing else. */
 applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}");
 applet._renderPopup();
-findChip(currentBuilder(), ",").click();
-equal(applet.panelFormat, "{day},", "the comma chip adds a comma");
-equal(pieceLabels(currentBuilder()).join("|"), "{day}|,", "the comma chip adds no space piece");
-findChip(currentBuilder(), ".").click();
-equal(applet.panelFormat, "{day},.", "the full stop chip adds a full stop");
-equal(pieceLabels(currentBuilder()).join("|"), "{day}|,|.", "the full stop chip adds no space piece either");
+equal(findBox(currentBuilder(), "cc-symbols"), null, "the symbols are closed to start with");
+findChip(currentBuilder(), "symbol").click();
+check(findBox(currentBuilder(), "cc-symbols") !== null, "the symbol chip opens the symbols");
+
+findChip(findBox(currentBuilder(), "cc-symbols"), ",").click();
+equal(applet.panelFormat, "{day},", "the comma symbol adds a comma");
+equal(pieceLabels(currentBuilder()).join("|"), "day|,", "the comma symbol adds no space piece");
+findChip(findBox(currentBuilder(), "cc-symbols"), ".").click();
+equal(applet.panelFormat, "{day},.", "the full stop symbol adds a full stop");
+equal(pieceLabels(currentBuilder()).join("|"), "day|,|.", "the full stop symbol adds no space piece either");
 findChip(currentBuilder(), "space").click();
 equal(applet.panelFormat, "{day},. ", "the space chip adds a space of its own");
+
+findChip(currentBuilder(), "symbol").click();
+equal(findBox(currentBuilder(), "cc-symbols"), null, "the symbol chip closes the symbols again");
 
 findChip(currentBuilder(), "Clear").click();
 check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
@@ -1016,7 +1041,7 @@ check(!currentBuilder().get_children().some((child) => child.styleClasses.has("c
 /* The pieces of the panel date format are the ones that can be clicked. */
 applet._settings.setValue("panel-format", "{day}, {month-short}");
 applet._renderPopup();
-equal(pieceLabels(currentBuilder()).join("|"), "{day}|,|space|{month-short}",
+equal(pieceLabels(currentBuilder()).join("|"), "day|,|space|month-short",
     "the format shows its own pieces in order, one chip per piece");
 
 findChip(currentBuilder(), ",").click();
@@ -1029,7 +1054,7 @@ equal(applet._settings.values["custom-panel-comma-colour"], "#4caf7d",
 
 applet._settings.setValue("panel-format", "{day} {month-short}");
 applet._renderPopup();
-equal(pieceLabels(currentBuilder()).join("|"), "{day}|space|{month-short}", "a space piece is labelled space");
+equal(pieceLabels(currentBuilder()).join("|"), "day|space|month-short", "a space piece is labelled space");
 
 applet._settings.setValue("panel-format", "");
 applet._renderPopup();
@@ -1040,34 +1065,34 @@ check(labelTexts(currentBuilder()).indexOf("empty format") !== -1, "an empty for
 applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}-{month-num}");
 applet._renderPopup();
-findChip(currentBuilder(), "{month-num}").click();
+findChip(currentBuilder(), "month-num").click();
 equal(applet.panelFormat, "{day}-{month-num}", "picking a piece does not change the format");
-findChip(currentBuilder(), "<").click();
+findChip(currentBuilder(), "left").click();
 equal(applet.panelFormat, "{month-num}-{day}", "the < chip moves the picked token one place left");
-findChip(currentBuilder(), ">").click();
+findChip(currentBuilder(), "right").click();
 equal(applet.panelFormat, "{day}-{month-num}", "the > chip moves it back");
 
 /* Moving and deleting a piece of the format with the mouse. */
 applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}-{month-num}");
 applet._renderPopup();
-findChip(currentBuilder(), "{month-num}").click();
-findChip(currentBuilder(), "<").click();
+findChip(currentBuilder(), "month-num").click();
+findChip(currentBuilder(), "left").click();
 equal(applet.panelFormat, "{month-num}-{day}", "the < chip moves the picked token one place left");
-findChip(currentBuilder(), ">").click();
+findChip(currentBuilder(), "right").click();
 equal(applet.panelFormat, "{day}-{month-num}", "the > chip moves it back");
 
 applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}-{month-num}");
 applet._renderPopup();
-findChip(currentBuilder(), "{day}").click();
-findChip(currentBuilder(), ">").click();
+findChip(currentBuilder(), "day").click();
+findChip(currentBuilder(), "right").click();
 equal(applet.panelFormat, "{month-num}-{day}", "a token moves past a separator");
-equal(pieceLabels(currentBuilder()).join("|"), "{month-num}|-|{day}",
+equal(pieceLabels(currentBuilder()).join("|"), "month-num|-|day",
     "the separator keeps its place when a token moves");
-check(findChip(currentBuilder(), "{day}").styleClasses.has("cc-chip-picked"),
+check(findChip(currentBuilder(), "day").styleClasses.has("cc-chip-picked"),
     "the moved token stays picked");
-findChip(currentBuilder(), "<").click();
+findChip(currentBuilder(), "left").click();
 equal(applet.panelFormat, "{day}-{month-num}", "the token moves back over the separator");
 
 findChip(currentBuilder(), "Delete").click();
@@ -1079,17 +1104,17 @@ applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}-{month-num}");
 applet._renderPopup();
 findChip(currentBuilder(), "-").click();
-check(findChip(currentBuilder(), "<") !== null, "a separator can be moved left");
-check(findChip(currentBuilder(), ">") !== null, "a separator can be moved right");
+check(findChip(currentBuilder(), "left") !== null, "a separator can be moved left");
+check(findChip(currentBuilder(), "right") !== null, "a separator can be moved right");
 check(findChip(currentBuilder(), "Delete") !== null, "a separator can still be deleted");
 
 applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}, {month-num}");
 applet._renderPopup();
 findChip(currentBuilder(), ",").click();
-findChip(currentBuilder(), ">").click();
+findChip(currentBuilder(), "right").click();
 equal(applet.panelFormat, "{day} ,{month-num}", "moving the comma right swaps it with the space");
-findChip(currentBuilder(), "<").click();
+findChip(currentBuilder(), "left").click();
 equal(applet.panelFormat, "{day}, {month-num}", "the space moves back over the comma");
 
 applet._builderSelection = null;
@@ -1104,9 +1129,9 @@ check(!currentBuilder().get_children().some((child) => child.styleClasses.has("c
 applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}{day}");
 applet._renderPopup();
-equal(pieceLabels(currentBuilder()).filter((label) => label === "{day}").length, 2,
+equal(pieceLabels(currentBuilder()).filter((label) => label === "day").length, 2,
     "a token used twice has two chips");
-findChip(currentBuilder(), "{day}").click();
+findChip(currentBuilder(), "day").click();
 findChip(currentBuilder(), "Delete").click();
 equal(applet.panelFormat, "{day}", "deleting one of two equal tokens leaves the other");
 

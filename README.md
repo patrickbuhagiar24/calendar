@@ -228,10 +228,11 @@ There are three ways to set the format:
    hides the builder. The builder keeps the list in the settings window in step.
 
 The top of the builder shows the pieces that are in *Panel date format* right now, one chip per
-piece and in order, so a space has its own chip next to the comma. Clicking one of those chips
+piece and in order, so a space has its own chip next to the comma. Every chip is labelled with its
+name only: `day`, `month-num-2`, `space`, and the symbols are collected behind a **symbol** chip
+(`, . ? ! ; \ [ ] _ + * | @ # % & = ~ " ' ( ) < >`). Clicking one of those chips
 opens everything about that one piece: twelve colour swatches plus **T** for the theme colour, **A-** and **A+** for
-its font size, a **Weight** button that steps through theme, light, normal and bold, **<** and **>**
-to move the piece one place left or right, **Delete** to take it out, **Add again** to use the token
+its font size, a **Weight** button that steps through theme, light, normal and bold, **left** and **right** to move the piece one place left or right, **Delete** to take it out, **Add again** to use the token
 twice, and **Clear** to close the row. A token changes place with the token next to it and the
 separators stay where they are, so `{day}, {month}` becomes `{month}, {day}`; a separator changes
 place with the piece next to it, so the comma in `{day}, {month}` moves right to `{day} ,{month}`

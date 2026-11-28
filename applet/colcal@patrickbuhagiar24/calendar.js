@@ -315,6 +315,17 @@ function appendPiece(format, piece) {
     return String(format === undefined || format === null ? "" : format) + String(piece);
 }
 
+/* Is this token already part of the format? */
+function hasToken(format, name) {
+    let segments = parseSegments(format);
+
+    for (let i = 0; i < segments.length; i++) {
+        if (segments[i].type === "token" && segments[i].name === name) return true;
+    }
+
+    return false;
+}
+
 /* Split a format string into list rows for the settings list widget. */
 function formatToParts(format) {
     let segments = parseSegments(format);

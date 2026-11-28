@@ -200,6 +200,11 @@ class FakeButton extends FakeActor {
         this.can_focus = true;
     }
 
+    set_child(child) {
+        this.child = child;
+        if (child && typeof child.set_parent === "function") child.set_parent(this);
+    }
+
     click() {
         this.emit("clicked");
     }
@@ -874,6 +879,74 @@ equal(JSON.stringify(applet._settings.values["panel-format-parts"]),
     "the builder keeps the settings list in step");
 equal(labelTexts(applet.actor).join(""), "28:30", "the panel follows the builder immediately");
 check(applet._builderValue.text.indexOf("{minute}") !== -1, "the builder shows the format it builds");
+
+/* Picking a piece that is already in the format shows its colour and font. */
+applet._settings.setValue("panel-format", "{day}");
+
+function currentBuilder() {
+    return applet._menuContent.get_children()[1];
+}
+
+function findSwatch(root, colour) {
+    let found = null;
+    (function walk(actor) {
+        const children = actor.get_children ? actor.get_children() : [];
+        for (const child of children) {
+            if (found) return;
+            if (child instanceof FakeButton && child.styleClasses.has("cc-swatch") &&
+                String(child.style || "").indexOf(colour) !== -1) {
+                found = child;
+                return;
+            }
+            walk(child);
+        }
+    })(root);
+    return found;
+}
+
+findChip(currentBuilder(), "{day}").click();
+equal(applet.panelFormat, "{day}", "picking a token already in the format does not add it twice");
+check(currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
+    "the picked token shows its appearance controls");
+
+findSwatch(currentBuilder(), "#4a90d9").click();
+equal(applet._settings.values["custom-panel-day-colour"], "#4a90d9",
+    "a swatch writes the colour of that token role");
+equal(applet._settings.values["custom-colours"], true, "picking a colour turns the custom palette on");
+check(String(applet._tokenLabels[0].label.style || "").indexOf("#4a90d9") !== -1,
+    "the panel shows the colour straight away");
+
+findChip(currentBuilder(), "A+").click();
+equal(applet._settings.values["token-day-font-size"], 16, "A+ grows the font of that token");
+findChip(currentBuilder(), "A-").click();
+findChip(currentBuilder(), "A-").click();
+equal(applet._settings.values["token-day-font-size"], 14, "A- shrinks the font of that token");
+
+findChip(currentBuilder(), "Weight: theme").click();
+equal(applet._settings.values["token-day-font-weight"], "light", "the weight chip steps to the next weight");
+
+findChip(currentBuilder(), "Add again").click();
+equal(applet.panelFormat, "{day}{day}", "Add again puts a second copy of the token in the format");
+
+findChip(currentBuilder(), "{day}").click();
+check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
+    "picking the same token again closes its appearance controls");
+
+applet._settings.setValue("panel-format", "{day}");
+findChip(currentBuilder(), ":").click();
+equal(applet.panelFormat, "{day}:", "a separator chip appends the separator");
+check(currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
+    "the separator shows its colour swatches");
+findSwatch(currentBuilder(), "#e0574a").click();
+equal(applet._settings.values["custom-panel-colon-colour"], "#e0574a",
+    "a separator swatch writes the separator colour");
+
+findChip(currentBuilder(), "Clear").click();
+check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
+    "Clear closes the appearance controls");
+
+applet._settings.setValue("panel-format", "{day}:{minute}");
+builder = currentBuilder();
 
 findChip(builder, "Backspace").click();
 equal(applet.panelFormat, "{day}:", "backspace removes the last piece");

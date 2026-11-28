@@ -1,3 +1,13 @@
+cinnamon-applet-colcal (1.0.9) stable; urgency=medium
+
+  * Picking a token that is already in the format now shows a row with that
+    piece only: colour swatches, A-/A+ for the font size, a Weight button,
+    Add again and Clear.  Separators open their colour swatches too.
+  * The first colour picked turns on "Colour every part myself" and copies the
+    colours already in use, so a single piece changes and the rest stays.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 29 Nov 2026 01:30:00 +0000
+
 cinnamon-applet-colcal (1.0.8) stable; urgency=medium
 
   * The panel date format can be built from a list of pieces in the settings

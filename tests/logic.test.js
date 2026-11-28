@@ -342,6 +342,12 @@ equal(Calendar.removeLastPiece("{weekday}, "), "{weekday},", "backspace removes 
 equal(Calendar.removeLastPiece("{day-2}"), "", "tokens with digits are removed as a whole");
 equal(Calendar.removeLastPiece("Sat"), "Sa", "plain text loses its last character");
 
+/* hasToken keeps the format builder from adding a token twice. */
+check(Calendar.hasToken("{day}:{minute}", "day"), "hasToken finds a token in the format");
+check(!Calendar.hasToken("{day}", "minute"), "hasToken ignores a token that is not there");
+check(!Calendar.hasToken("day", "day"), "hasToken does not count plain text");
+check(!Calendar.hasToken("", "day"), "hasToken handles an empty format");
+
 /* formatToParts feeds the settings list widget. */
 equal(JSON.stringify(Calendar.formatToParts("{day}:{minute}")),
     JSON.stringify([{ piece: "{day}" }, { piece: ":" }, { piece: "{minute}" }]),

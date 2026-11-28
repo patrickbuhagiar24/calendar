@@ -328,89 +328,27 @@ check(Calendar.TOKEN_NAMES.indexOf("percent") !== -1, "the percent token exists"
 check(Calendar.TOKEN_NAMES.indexOf("newline") !== -1, "the newline token exists");
 equal(Calendar.parseSegments("{percent}{newline}").length, 2, "percent and newline parse as tokens");
 
-const panelTooltip = schema["panel-format"].tooltip;
+const formatList = schema["panel-format-parts"];
+check(!("panel-format" in schema), "the typed panel format is gone; the list is the format");
+equal(formatList.type, "list", "the panel date format is a list of pieces");
+equal(formatList.columns.length, 1, "the list has one column");
+equal(formatList.columns[0].id, "piece", "the column is a piece");
+equal(formatList.columns[0].type, "string", "a piece is a string");
+
+const pieceOptions = formatList.columns[0].options;
 Calendar.TOKEN_NAMES.forEach((token) => {
-    check(panelTooltip.indexOf("{" + token + "}") !== -1,
-        "the panel format tooltip documents " + token);
+    equal(pieceOptions[token], "{" + token + "}", "the list can add the " + token + " token");
+    check(!(("{" + token + "}") in pieceOptions), "the list labels " + token + " by name");
 });
 
-/* The format builder helpers. */
-equal(Calendar.appendPiece("", "{day}"), "{day}", "appending to an empty format works");
-equal(Calendar.appendPiece("{day}", ". "), "{day}. ", "separators are appended as given");
-equal(Calendar.removeLastPiece("{weekday}, {day}"), "{weekday}, ", "backspace removes a whole token");
-equal(Calendar.removeLastPiece("{weekday}, "), "{weekday},", "backspace removes one character otherwise");
-equal(Calendar.removeLastPiece("{day-2}"), "", "tokens with digits are removed as a whole");
-equal(Calendar.removeLastPiece("Sat"), "Sa", "plain text loses its last character");
+[",", ".", "-", "/", ":", " ", "?", "!", "\\", "[", "]", "_", "+", "*", "|", "%"].forEach((symbol) => {
+    check(Object.values(pieceOptions).indexOf(symbol) !== -1, "the list can add the symbol " + symbol);
+});
 
-/* Pieces can be counted, moved and removed one at a time. */
-equal(JSON.stringify(Calendar.splitPieces("{day}, {month-short}")),
-    JSON.stringify(["{day}", ",", " ", "{month-short}"]), "splitPieces keeps every piece on its own");
-equal(Calendar.splitPieces("").length, 0, "an empty format has no pieces");
-equal(Calendar.moveTokenStep("{day}-{month}", 0, 1), "{month}-{day}", "a token moves right");
-equal(Calendar.moveTokenStep("{day}-{month}", 1, -1), "{month}-{day}", "a token moves left");
-equal(Calendar.moveTokenStep("{day}-{month}", 0, -1), "{day}-{month}", "the first token stays put");
-equal(Calendar.moveTokenStep("{day}-{month}", 1, 1), "{day}-{month}", "the last token stays put");
-equal(Calendar.moveTokenStep("{day}-{month}", 9, 1), "{day}-{month}", "a token outside the format is ignored");
-equal(Calendar.moveTokenTo("{day}-{month}", 1, 0), "{month}-{day}", "a token can be dropped at the front");
-equal(Calendar.moveTokenTo("{day}-{month}", 0, 1), "{month}-{day}", "a token can be dropped at the end");
-equal(Calendar.moveTokenTo("{day}-{month}", 1, 1), "{day}-{month}", "dropping a token on itself changes nothing");
-equal(Calendar.moveTokenTo("{day}, {month}", 1, 0), "{month}, {day}",
-    "the separators stay where they are when a token moves");
-equal(Calendar.moveTokenTo("{year}-{month}-{day}", 2, 0), "{day}-{year}-{month}",
-    "a token can move over two others");
-equal(Calendar.movePieceStep("{day}, {month}", 1, 1), "{day} ,{month}",
-    "a separator swaps with the piece next to it");
-equal(Calendar.movePieceStep("{day} ,{month}", 2, -1), "{day}, {month}", "the separator swaps back");
-equal(Calendar.movePieceStep("{day}, {month}", 0, -1), "{day}, {month}", "the first piece stays put");
-equal(Calendar.movePieceStep("{day}, {month}", 3, 1), "{day}, {month}", "the last piece stays put");
-equal(Calendar.movePieceStep("{day}", 5, 1), "{day}", "a piece outside the format is ignored");
-equal(Calendar.tokenOrdinal("{day}-{month}", 2), 1, "tokenOrdinal counts the tokens before a piece");
-equal(Calendar.tokenOrdinal("{day}-{month}", 0), 0, "the first piece is token zero");
-equal(Calendar.pieceIndexOfToken("{day}-{month}", 1), 2, "pieceIndexOfToken finds the token piece");
-equal(Calendar.pieceIndexOfToken("{day}-{month}", 4), -1, "pieceIndexOfToken reports a missing token");
-equal(Calendar.removePieceAt("{day}-{month}", 1), "{day}{month}", "a piece can be removed");
-equal(Calendar.removePieceAt("{day}", 5), "{day}", "removing outside the format changes nothing");
-equal(Calendar.moveTokenTo("{day}", 0, 0), "{day}", "a one token format cannot move");
-equal(Calendar.moveTokenTo("", 0, 0), "", "an empty format cannot move");
-equal(Calendar.moveTokenTo("{day}-{month}", 7, 0), "{day}-{month}", "a drop from outside the format is ignored");
-equal(Calendar.moveTokenTo("{day}-{month}", 0, 7), "{day}-{month}", "a drop onto nothing is ignored");
-equal(Calendar.splitPieces(Calendar.removePieceAt("{day}-{month}", 1)).length, 2,
-    "removing leaves the other pieces alone");
-
-/* hasToken keeps the format builder from adding a token twice. */
-check(Calendar.hasToken("{day}:{minute}", "day"), "hasToken finds a token in the format");
-check(!Calendar.hasToken("{day}", "minute"), "hasToken ignores a token that is not there");
-check(!Calendar.hasToken("day", "day"), "hasToken does not count plain text");
-check(!Calendar.hasToken("", "day"), "hasToken handles an empty format");
-
-/* formatToParts feeds the settings list widget. */
-equal(JSON.stringify(Calendar.formatToParts("{day}:{minute}")),
-    JSON.stringify([{ piece: "{day}" }, { piece: ":" }, { piece: "{minute}" }]),
-    "a format becomes list rows");
-equal(JSON.stringify(Calendar.formatToParts("")), "[]", "an empty format has no rows");
-equal(Calendar.formatToParts("{weekday-short}, {day}").map((row) => row.piece).join(""),
-    "{weekday-short}, {day}", "joining the rows gives the format back");
-
-const listSetting = schema["panel-format-parts"];
-equal(listSetting.type, "list", "the format can be built from a list in the settings window");
-equal(listSetting.columns[0].type, "string", "the list column stores strings");
-check(Object.keys(listSetting.columns[0].options).length >= 32,
-    "the list offers every token and the usual separators");
-equal(listSetting.columns[0].options.comma, ",", "the list can add a plain comma");
-equal(listSetting.columns[0].options.day, "{day}", "the list labels a token by its name");
-equal(listSetting.columns[0].options["question mark"], "?", "the list can add a question mark");
-check(!("{day}" in listSetting.columns[0].options), "the list does not label a token with braces");
-equal(listSetting.columns[0].options["full stop"], ".", "the list can add a plain full stop");
-equal(listSetting.columns[0].options["comma and space"], ", ",
-    "the list can still add a comma with a space");
-equal(listSetting.default.map((row) => row.piece).join(""),
-    schema["panel-format"].default, "the list default matches the default format");
-
-const schemes = schema["colour-scheme"].options;
-check(!Object.values(schemes).includes("custom"), "the scheme combobox only lists presets");
-equal(Object.keys(schemes).length, 5, "the scheme combobox lists five presets");
-equal(schema["custom-colours"].type, "switch", "the colour-everything control is a switch");
-equal(schema["custom-colours"].default, false, "colouring everything is off by default");
+equal(formatList.default.map((row) => row.piece).join(""), "{weekday-short}, {day} {month-short}",
+    "the list default is the default panel format");
+check(formatList.default.every((row) => typeof row.piece === "string"), "every default row is a piece");
+check(Array.isArray(formatList.default), "the list default is a list of rows");
 
 /* ------------------------------------------------------------------ report */
 

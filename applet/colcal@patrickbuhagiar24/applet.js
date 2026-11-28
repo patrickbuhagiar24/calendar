@@ -27,8 +27,10 @@ const UUID = "colcal@patrickbuhagiar24";
 const TOKEN_ROLES = {
     "weekday": "panelWeekday",
     "weekday-short": "panelWeekday",
+    "weekday-num": "panelWeekday",
     "day": "panelDay",
     "day-2": "panelDay",
+    "day-of-year": "panelDay",
     "month": "panelMonth",
     "month-short": "panelMonth",
     "month-num": "panelMonth",
@@ -36,7 +38,50 @@ const TOKEN_ROLES = {
     "year": "panelYear",
     "year-2": "panelYear",
     "week": "panelWeek",
-    "time": "panelTime"
+    "week-sun": "panelWeek",
+    "week-mon": "panelWeek",
+    "hour-24": "panelHour",
+    "hour-12": "panelHour",
+    "hour-12-unpadded": "panelHour",
+    "minute": "panelMinute",
+    "second": "panelSecond",
+    "nanoseconds": "panelSecond",
+    "ampm": "panelAmpm",
+    "ampm-lower": "panelAmpm",
+    "time": "panelTime",
+    "locale-time": "panelTime",
+    "locale-date": "panelText",
+    "locale-datetime": "panelText",
+    "timezone": "panelText"
+};
+
+/* Tokens that need the clock and tokens that change every second. */
+const TIME_TOKENS = [
+    "hour-24", "hour-12", "hour-12-unpadded", "minute", "second", "nanoseconds",
+    "ampm", "ampm-lower", "time", "locale-time", "locale-datetime"
+];
+
+const SECOND_TOKENS = ["second", "nanoseconds", "locale-time", "locale-datetime"];
+
+/* Every other token is a plain strftime conversion, the same codes the Cinnamon
+ * spices strftime reference lists. */
+const TOKEN_STRFTIME = {
+    "day-of-year": "%j",
+    "week-sun": "%U",
+    "week-mon": "%W",
+    "weekday-num": "%w",
+    "hour-24": "%H",
+    "hour-12": "%I",
+    "hour-12-unpadded": "%l",
+    "minute": "%M",
+    "second": "%S",
+    "nanoseconds": "%N",
+    "ampm": "%p",
+    "ampm-lower": "%P",
+    "locale-time": "%X",
+    "locale-date": "%x",
+    "locale-datetime": "%c",
+    "timezone": "%Z"
 };
 
 const SEPARATOR_ROLES = {
@@ -100,6 +145,7 @@ class ColcalApplet extends Applet.Applet {
         this._panelBox = null;
         this._menuContent = null;
         this._usesTime = false;
+        this._usesSeconds = false;
 
         this.setAllowedLayout(Applet.AllowedLayout.BOTH);
 
@@ -126,30 +172,14 @@ class ColcalApplet extends Applet.Applet {
         settings.bind("panel-font-weight", "panelFontWeight", () => this._applyPanelStyle());
 
         /* Font size and weight for every token of the panel format. */
-        settings.bind("token-weekday-font-size", "tokenFontWeekdaySize", () => this._applyTokenStyles());
-        settings.bind("token-weekday-font-weight", "tokenFontWeekdayWeight", () => this._applyTokenStyles());
-        settings.bind("token-weekday-short-font-size", "tokenFontWeekdayShortSize", () => this._applyTokenStyles());
-        settings.bind("token-weekday-short-font-weight", "tokenFontWeekdayShortWeight", () => this._applyTokenStyles());
-        settings.bind("token-day-font-size", "tokenFontDaySize", () => this._applyTokenStyles());
-        settings.bind("token-day-font-weight", "tokenFontDayWeight", () => this._applyTokenStyles());
-        settings.bind("token-day-2-font-size", "tokenFontDay2Size", () => this._applyTokenStyles());
-        settings.bind("token-day-2-font-weight", "tokenFontDay2Weight", () => this._applyTokenStyles());
-        settings.bind("token-month-font-size", "tokenFontMonthSize", () => this._applyTokenStyles());
-        settings.bind("token-month-font-weight", "tokenFontMonthWeight", () => this._applyTokenStyles());
-        settings.bind("token-month-short-font-size", "tokenFontMonthShortSize", () => this._applyTokenStyles());
-        settings.bind("token-month-short-font-weight", "tokenFontMonthShortWeight", () => this._applyTokenStyles());
-        settings.bind("token-month-num-font-size", "tokenFontMonthNumSize", () => this._applyTokenStyles());
-        settings.bind("token-month-num-font-weight", "tokenFontMonthNumWeight", () => this._applyTokenStyles());
-        settings.bind("token-month-num-2-font-size", "tokenFontMonthNum2Size", () => this._applyTokenStyles());
-        settings.bind("token-month-num-2-font-weight", "tokenFontMonthNum2Weight", () => this._applyTokenStyles());
-        settings.bind("token-year-font-size", "tokenFontYearSize", () => this._applyTokenStyles());
-        settings.bind("token-year-font-weight", "tokenFontYearWeight", () => this._applyTokenStyles());
-        settings.bind("token-year-2-font-size", "tokenFontYear2Size", () => this._applyTokenStyles());
-        settings.bind("token-year-2-font-weight", "tokenFontYear2Weight", () => this._applyTokenStyles());
-        settings.bind("token-week-font-size", "tokenFontWeekSize", () => this._applyTokenStyles());
-        settings.bind("token-week-font-weight", "tokenFontWeekWeight", () => this._applyTokenStyles());
-        settings.bind("token-time-font-size", "tokenFontTimeSize", () => this._applyTokenStyles());
-        settings.bind("token-time-font-weight", "tokenFontTimeWeight", () => this._applyTokenStyles());
+        for (let i = 0; i < Calendar.TOKEN_NAMES.length; i++) {
+            let token = Calendar.TOKEN_NAMES[i];
+            let name = camelToken(token);
+            settings.bind("token-" + token + "-font-size", "tokenFont" + name + "Size",
+                () => this._applyTokenStyles());
+            settings.bind("token-" + token + "-font-weight", "tokenFont" + name + "Weight",
+                () => this._applyTokenStyles());
+        }
 
         settings.bind("colour-scheme", "colourScheme", () => this._refreshPalette());
         settings.bind("custom-colours", "customColours", () => this._refreshPalette());
@@ -236,6 +266,7 @@ class ColcalApplet extends Applet.Applet {
         this._panelBox.destroy_all_children();
         this._tokenLabels = [];
         this._usesTime = false;
+        this._usesSeconds = false;
 
         if (this.showIcon) this._addIcon();
 
@@ -249,7 +280,8 @@ class ColcalApplet extends Applet.Applet {
                     continue;
                 }
 
-                if (segment.name === "time") this._usesTime = true;
+                if (TIME_TOKENS.indexOf(segment.name) !== -1) this._usesTime = true;
+                if (SECOND_TOKENS.indexOf(segment.name) !== -1) this._usesSeconds = true;
 
                 this._addPanelLabel("", "cc-token",
                     TOKEN_ROLES[segment.name] || "panelText", segment.name);
@@ -414,8 +446,18 @@ class ColcalApplet extends Applet.Applet {
             }
             return text;
         }
-        default:
-            return "{" + token + "}";
+        default: {
+            let format = TOKEN_STRFTIME[token];
+            if (!format) return "{" + token + "}";
+
+            let text = "";
+            try {
+                text = dateTime.format(format) || "";
+            } catch (error) {
+                text = "";
+            }
+            return String(text).trim();
+        }
         }
     }
 
@@ -446,8 +488,8 @@ class ColcalApplet extends Applet.Applet {
 
         let milliseconds = 30000;
         if (this._usesTime) {
-            let format = (this.timeFormat || "").indexOf("%S") !== -1;
-            milliseconds = format ? 1000 : 10000;
+            let seconds = this._usesSeconds || (this.timeFormat || "").indexOf("%S") !== -1;
+            milliseconds = seconds ? 1000 : 10000;
         }
 
         this._clockSourceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, milliseconds, () => {
@@ -619,8 +661,18 @@ class ColcalApplet extends Applet.Applet {
             return String(year);
         case "year-2":
             return String(year).slice(-2);
-        default:
-            return "{" + token + "}";
+        default: {
+            let format = TOKEN_STRFTIME[token];
+            if (!format) return "{" + token + "}";
+
+            let text = "";
+            try {
+                text = dateTime.format(format) || "";
+            } catch (error) {
+                text = "";
+            }
+            return String(text).trim();
+        }
         }
     }
 

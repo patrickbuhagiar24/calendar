@@ -254,9 +254,10 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
 <div class="features">
     <div class="feature">
         <h3>Every format piece has its own colour</h3>
-        <p>The panel format is built from tokens and separators. Colour the weekday, day, month,
-            year, week number and time separately, give the comma, full stop, dash, slash and colon
-            their own colours, and set a font size and weight for every token.</p>
+        <p>The panel format is built from 28 tokens and separators. Colour the weekday, day, month,
+            year, week number, hour, minute, second, AM/PM and time zone separately, give the comma,
+            full stop, dash, slash and colon their own colours, and set a font size and weight for
+            every token.</p>
     </div>
     <div class="feature">
         <h3>Every day type has its own colour</h3>
@@ -279,18 +280,39 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
 <h2 class="section">Format tokens</h2>
 <div class="card">
     <table>
-        <tr><th>Token</th><th>Shows</th><th>Colour setting</th></tr>
-        <tr><td><code>{weekday}</code></td><td>Saturday</td><td>Weekday</td></tr>
-        <tr><td><code>{weekday-short}</code></td><td>Sat</td><td>Weekday</td></tr>
-        <tr><td><code>{day}</code> <code>{day-2}</code></td><td>8 / 08</td><td>Day number</td></tr>
-        <tr><td><code>{month}</code> <code>{month-short}</code></td><td>November / Nov</td><td>Month</td></tr>
-        <tr><td><code>{month-num}</code> <code>{month-num-2}</code></td><td>11 / 11</td><td>Month</td></tr>
-        <tr><td><code>{year}</code> <code>{year-2}</code></td><td>2026 / 26</td><td>Year</td></tr>
-        <tr><td><code>{week}</code></td><td>48</td><td>Week number</td></tr>
-        <tr><td><code>{time}</code></td><td>09:30</td><td>Time</td></tr>
+        <tr><th>Token</th><th>strftime</th><th>Shows</th><th>Colour setting</th></tr>
+        <tr><td><code>{weekday}</code></td><td><code>%A</code></td><td>Saturday</td><td>Weekday</td></tr>
+        <tr><td><code>{weekday-short}</code></td><td><code>%a</code></td><td>Sat</td><td>Weekday</td></tr>
+        <tr><td><code>{weekday-num}</code></td><td><code>%w</code></td><td>6</td><td>Weekday</td></tr>
+        <tr><td><code>{day}</code></td><td><code>%e</code></td><td>8</td><td>Day number</td></tr>
+        <tr><td><code>{day-2}</code></td><td><code>%d</code></td><td>08</td><td>Day number</td></tr>
+        <tr><td><code>{day-of-year}</code></td><td><code>%j</code></td><td>332</td><td>Day number</td></tr>
+        <tr><td><code>{month}</code></td><td><code>%B</code></td><td>November</td><td>Month</td></tr>
+        <tr><td><code>{month-short}</code></td><td><code>%b</code></td><td>Nov</td><td>Month</td></tr>
+        <tr><td><code>{month-num}</code></td><td><code>%-m</code></td><td>11</td><td>Month</td></tr>
+        <tr><td><code>{month-num-2}</code></td><td><code>%m</code></td><td>11</td><td>Month</td></tr>
+        <tr><td><code>{year}</code></td><td><code>%Y</code></td><td>2026</td><td>Year</td></tr>
+        <tr><td><code>{year-2}</code></td><td><code>%y</code></td><td>26</td><td>Year</td></tr>
+        <tr><td><code>{week}</code></td><td><code>%V</code></td><td>48</td><td>Week number</td></tr>
+        <tr><td><code>{week-sun}</code></td><td><code>%U</code></td><td>47</td><td>Week number</td></tr>
+        <tr><td><code>{week-mon}</code></td><td><code>%W</code></td><td>47</td><td>Week number</td></tr>
+        <tr><td><code>{hour-24}</code></td><td><code>%H</code></td><td>09</td><td>Hour</td></tr>
+        <tr><td><code>{hour-12}</code></td><td><code>%I</code></td><td>09</td><td>Hour</td></tr>
+        <tr><td><code>{hour-12-unpadded}</code></td><td><code>%l</code></td><td>9</td><td>Hour</td></tr>
+        <tr><td><code>{minute}</code></td><td><code>%M</code></td><td>30</td><td>Minute</td></tr>
+        <tr><td><code>{second}</code></td><td><code>%S</code></td><td>00</td><td>Second</td></tr>
+        <tr><td><code>{nanoseconds}</code></td><td><code>%N</code></td><td>000000000</td><td>Second</td></tr>
+        <tr><td><code>{ampm}</code></td><td><code>%p</code></td><td>AM</td><td>AM and PM</td></tr>
+        <tr><td><code>{ampm-lower}</code></td><td><code>%P</code></td><td>am</td><td>AM and PM</td></tr>
+        <tr><td><code>{time}</code></td><td><code>Time format</code></td><td>09:30</td><td>Time</td></tr>
+        <tr><td><code>{locale-time}</code></td><td><code>%X</code></td><td>09:30:00</td><td>Time</td></tr>
+        <tr><td><code>{locale-date}</code></td><td><code>%x</code></td><td>11/28/26</td><td>Plain text</td></tr>
+        <tr><td><code>{locale-datetime}</code></td><td><code>%c</code></td><td>Nov 28 2026</td><td>Plain text</td></tr>
+        <tr><td><code>{timezone}</code></td><td><code>%Z</code></td><td>UTC</td><td>Plain text</td></tr>
     </table>
-    <p style="margin-top:12px">Every token also has its own <strong>font size</strong> and
-        <strong>font weight</strong>, on top of the panel wide font.</p>
+    <p style="margin-top:12px">Every one of the 28 tokens also has its own <strong>font size</strong>
+        and <strong>font weight</strong>, on top of the panel wide font. The codes are the ones in the
+        <a href="https://cinnamon-spices.linuxmint.com/strftime.php">Cinnamon strftime reference</a>.</p>
 </div>
 
 <h2 class="section">Separators</h2>

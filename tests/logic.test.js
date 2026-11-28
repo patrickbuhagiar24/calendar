@@ -312,6 +312,24 @@ Palettes.ROLES.forEach((role) => {
         "custom default for " + role + " matches the Mint dark palette");
 });
 
+/* Every token parses, and every token has a font size and weight setting. */
+equal(new Set(Calendar.TOKEN_NAMES).size, Calendar.TOKEN_NAMES.length, "token names are unique");
+Calendar.TOKEN_NAMES.forEach((token) => {
+    const segments = Calendar.parseSegments("{" + token + "}");
+    check(segments.length === 1 && segments[0].type === "token" && segments[0].name === token,
+        "{" + token + "} parses as one token");
+    check(Object.prototype.hasOwnProperty.call(schema, "token-" + token + "-font-size"),
+        "schema has a font size for " + token);
+    check(Object.prototype.hasOwnProperty.call(schema, "token-" + token + "-font-weight"),
+        "schema has a font weight for " + token);
+});
+
+const panelTooltip = schema["panel-format"].tooltip;
+Calendar.TOKEN_NAMES.forEach((token) => {
+    check(panelTooltip.indexOf("{" + token + "}") !== -1,
+        "the panel format tooltip documents " + token);
+});
+
 const schemes = schema["colour-scheme"].options;
 check(!Object.values(schemes).includes("custom"), "the scheme combobox only lists presets");
 equal(Object.keys(schemes).length, 5, "the scheme combobox lists five presets");

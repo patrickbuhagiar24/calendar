@@ -11,11 +11,14 @@ const MSECS_IN_DAY = 24 * 60 * 60 * 1000;
 
 /* Every token understood in the panel format and in the popup header format. */
 var TOKEN_NAMES = [
-    "weekday", "weekday-short",
-    "day", "day-2",
+    "weekday", "weekday-short", "weekday-num",
+    "day", "day-2", "day-of-year",
     "month", "month-short", "month-num", "month-num-2",
     "year", "year-2",
-    "week", "time"
+    "week", "week-sun", "week-mon",
+    "hour-24", "hour-12", "hour-12-unpadded", "minute", "second", "nanoseconds",
+    "ampm", "ampm-lower",
+    "time", "locale-time", "locale-date", "locale-datetime", "timezone"
 ];
 
 /* Separator kinds that can be coloured independently in the panel format.

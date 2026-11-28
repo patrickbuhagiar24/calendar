@@ -330,6 +330,14 @@ Calendar.TOKEN_NAMES.forEach((token) => {
         "the panel format tooltip documents " + token);
 });
 
+/* The format builder helpers. */
+equal(Calendar.appendPiece("", "{day}"), "{day}", "appending to an empty format works");
+equal(Calendar.appendPiece("{day}", ". "), "{day}. ", "separators are appended as given");
+equal(Calendar.removeLastPiece("{weekday}, {day}"), "{weekday}, ", "backspace removes a whole token");
+equal(Calendar.removeLastPiece("{weekday}, "), "{weekday},", "backspace removes one character otherwise");
+equal(Calendar.removeLastPiece("{day-2}"), "", "tokens with digits are removed as a whole");
+equal(Calendar.removeLastPiece("Sat"), "Sa", "plain text loses its last character");
+
 const schemes = schema["colour-scheme"].options;
 check(!Object.values(schemes).includes("custom"), "the scheme combobox only lists presets");
 equal(Object.keys(schemes).length, 5, "the scheme combobox lists five presets");

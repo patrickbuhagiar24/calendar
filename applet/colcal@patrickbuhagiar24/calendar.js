@@ -18,7 +18,8 @@ var TOKEN_NAMES = [
     "week", "week-sun", "week-mon",
     "hour-24", "hour-12", "hour-12-unpadded", "minute", "second", "nanoseconds",
     "ampm", "ampm-lower",
-    "time", "locale-time", "locale-date", "locale-datetime", "timezone"
+    "time", "locale-time", "locale-date", "locale-datetime", "timezone",
+    "percent"
 ];
 
 /* Separator kinds that can be coloured independently in the panel format.
@@ -305,6 +306,23 @@ function parseSegments(format) {
     }
 
     return segments;
+}
+
+/* The panel format builder appends pieces to the format and removes the last
+ * one again; a token is removed as a whole, anything else one character at a
+ * time. */
+function appendPiece(format, piece) {
+    return String(format === undefined || format === null ? "" : format) + String(piece);
+}
+
+function removeLastPiece(format) {
+    let text = String(format === undefined || format === null ? "" : format);
+    if (!text.length) return text;
+
+    let match = text.match(/\{[A-Za-z0-9-]+\}$/);
+    if (match) return text.slice(0, text.length - match[0].length);
+
+    return text.slice(0, text.length - 1);
 }
 
 /* Validate a colour string coming from a settings value.

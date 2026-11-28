@@ -691,10 +691,22 @@ applet._settings.setValue("custom-day-cell-colour", "#e8eaed");
 applet._settings.setValue("custom-colours", false);
 applet._settings.setValue("colour-scheme", "mint-dark");
 
-/* Popup rendering. */
+/* Popup rendering: an events box on the left, the calendar on the right. */
 applet.on_applet_clicked({});
 check(applet.menu.isOpen === true, "clicking the applet opens the calendar");
-check(applet._menuContent.get_children().length >= 3, "popup renders header, weekdays and grid");
+
+const popupBody = applet._menuContent.get_children()[0];
+check(applet._menuContent.get_children().length === 1, "the popup is one body row");
+check(popupBody.styleClasses.has("cc-body"), "the body holds the events box and the calendar");
+
+const eventsBox = popupBody.get_children().find((child) => child.styleClasses.has("cc-events"));
+const calendarColumn = popupBody.get_children().find((child) => child.styleClasses.has("cc-calendar"));
+check(eventsBox !== undefined, "an events box is added to the calendar window");
+check(calendarColumn !== undefined, "the calendar takes the remaining width");
+equal(popupBody.get_children()[0], eventsBox, "the events box sits on the left");
+equal(eventsBox.get_children()[0].text, "Events", "the events box has a title");
+equal(eventsBox.get_children()[1].text, "No events", "the events box says so when the month is empty");
+check(calendarColumn.get_children().length >= 3, "the calendar column renders header, weekdays and grid");
 
 let menuTexts = labelTexts(applet._menuContent);
 check(menuTexts.indexOf("November") !== -1, "popup header shows the month");
@@ -707,15 +719,26 @@ check(applet.menu.box.style.indexOf("#2b2e31") !== -1, "popup background uses th
 check(applet.menu.box.styleClasses.has("cc-popup"), "popup content box gets the applet style class");
 
 /* Navigation buttons. */
-let navButtons = applet._menuContent.get_children()[0].get_children().filter((child) => child instanceof FakeButton);
-check(navButtons.length === 2, "header has previous and next buttons");
+function headerButtons() {
+    const header = calendarColumn.get_children()[0];
+    return header.get_children().filter((child) => child instanceof FakeButton);
+}
 
-navButtons[1].click();
+let navButtons = headerButtons();
+equal(navButtons.length, 3, "header has previous, next and format buttons");
+
+const nextButton = navButtons.find((button) => button.child && button.child.icon_name === "go-next-symbolic");
+const previousButton = navButtons.find((button) => button.child && button.child.icon_name === "go-previous-symbolic");
+const formatButton = navButtons.find((button) => button.child instanceof FakeLabel);
+
+check(nextButton && previousButton && formatButton, "the header buttons are identifiable");
+
+nextButton.click();
 equal(applet._viewMonth.getMonth(), 11, "next button moves to December");
 menuTexts = labelTexts(applet._menuContent);
 check(menuTexts.indexOf("December") !== -1, "popup header updates after navigation");
 
-navButtons[0].click();
+previousButton.click();
 equal(applet._viewMonth.getMonth(), 10, "previous button moves back to November");
 
 /* Today highlight and other month days. */
@@ -745,11 +768,74 @@ menuTexts = labelTexts(applet._menuContent);
 check(menuTexts.indexOf("Wk") !== -1, "week number heading is shown");
 check(menuTexts.indexOf("48") !== -1, "week number 48 is shown");
 
+/* The panel format builder: tokens, separators, backspace and reset. */
+function currentHeaderButtons() {
+    const body = applet._menuContent.get_children()[0];
+    const calendar = body.get_children().find((child) => child.styleClasses.has("cc-calendar"));
+    return calendar.get_children()[0].get_children().filter((child) => child instanceof FakeButton);
+}
+
+function findChip(root, text) {
+    let found = null;
+    (function walk(actor) {
+        const children = actor.get_children ? actor.get_children() : [];
+        for (const child of children) {
+            if (found) return;
+            if (child instanceof FakeButton && child.child instanceof FakeLabel && child.child.text === text) {
+                found = child;
+                return;
+            }
+            walk(child);
+        }
+    })(root);
+    return found;
+}
+
+const formatToggle = currentHeaderButtons().find((button) => button.child instanceof FakeLabel);
+check(formatToggle !== undefined, "the header has a Format button");
+formatToggle.click();
+check(applet._showBuilder === true, "the Format button opens the builder");
+equal(applet._menuContent.get_children().length, 2, "the builder sits under the calendar");
+
+let builder = applet._menuContent.get_children()[1];
+check(builder.styleClasses.has("cc-builder"), "the builder has its own box");
+equal(builder.get_children()[0].get_children()[0].text, "Panel date format", "the builder has a title");
+
+applet._settings.setValue("panel-format", "{day}");
+equal(applet.panelFormat, "{day}", "the builder starts from the current format");
+
+findChip(builder, ":").click();
+findChip(builder, "{minute}").click();
+equal(applet.panelFormat, "{day}:{minute}", "chips append tokens and separators to the panel format");
+equal(applet._settings.values["panel-format"], "{day}:{minute}", "the builder writes the panel format setting");
+equal(labelTexts(applet.actor).join(""), "28:30", "the panel follows the builder immediately");
+check(applet._builderValue.text.indexOf("{minute}") !== -1, "the builder shows the format it builds");
+
+findChip(builder, "Backspace").click();
+equal(applet.panelFormat, "{day}:", "backspace removes the last piece");
+
+findChip(builder, "Reset").click();
+equal(applet.panelFormat, "{weekday-short}, {day} {month-short}", "reset restores the default format");
+
+findChip(builder, "Close").click();
+check(applet._showBuilder === false, "the builder can be closed");
+equal(applet._menuContent.get_children().length, 1, "the builder is removed from the popup");
+
+/* Text inside the format is kept as it is. */
+equal(Calendar.appendPiece("Sat, ", "{day}"), "Sat, {day}", "pieces are appended verbatim");
+equal(Calendar.removeLastPiece(""), "", "removing from an empty format does nothing");
+equal(Calendar.removeLastPiece("{weekday-short}"), "", "a whole token is removed at once");
+
 /* Holidays. */
 applet._settings.setValue("holiday-dates", "12-25:Christmas Day, 2026-11-11:Test Holiday");
-check(applet._menuContent.get_children().length >= 4, "holiday footer is added");
 check(labelTexts(applet._menuContent).join(" ").indexOf("Test Holiday") !== -1,
     "holiday footer lists the holiday name");
+
+const eventsAfter = applet._menuContent.get_children()[0].get_children()[0];
+const eventRows = eventsAfter.get_children().filter((child) => child.styleClasses.has("cc-event"));
+equal(eventRows.length, 1, "the events box lists the one event of November");
+equal(eventRows[0].get_children()[0].text, "11 Nov", "the event row shows its date");
+equal(eventRows[0].get_children()[1].text, "Test Holiday", "the event row shows its name");
 
 const holidayCells = collectDayCells().filter((cell) => {
     const label = cell.get_child();

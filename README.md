@@ -222,6 +222,13 @@ There are three ways to set the format:
    separators; **Backspace** removes the last piece, **Reset** restores the default and **Close**
    hides the builder. The builder keeps the list in the settings window in step.
 
+Click a token that is already part of the format and a row opens under the chips with everything
+about that one piece: twelve colour swatches plus **T** for the theme colour, **A-** and **A+** for
+its font size, a **Weight** button that steps through theme, light, normal and bold, **Add again**
+to use the token twice, and **Clear** to close the row. Separators open the same colour swatches,
+because each kind of separator has its own colour. The first colour you pick turns on *Colour every
+part myself* and copies the colours you already have, so only the piece you clicked changes.
+
 The time itself is formatted with the *Time format* setting (any GLib `strftime` pattern, for
 example `%H:%M`, `%I:%M %p` or `%H:%M:%S`).
 

@@ -114,6 +114,15 @@ const BUILDER_SEPARATORS = [
 
 const DEFAULT_PANEL_FORMAT = "{weekday-short}, {day} {month-short}";
 
+/* Swatches offered for the piece picked in the format builder. */
+const BUILDER_COLOURS = [
+    "#ffffff", "#c7ccd4", "#7a8087", "#1c1f24",
+    "#e0574a", "#e08c3a", "#d9b93a", "#4caf7d",
+    "#3ea6c4", "#4a90d9", "#9a6ad9", "#d96aa8"
+];
+
+const FONT_WEIGHT_ORDER = ["theme", "light", "normal", "bold"];
+
 const FONT_WEIGHTS = {
     "theme": "",
     "normal": "400",
@@ -768,9 +777,11 @@ class ColcalApplet extends Applet.Applet {
 
             for (let i = start; i < Math.min(start + perRow, tokens.length); i++) {
                 let token = tokens[i];
-                row.add(this._makeChip("{" + token + "}", () => {
-                    this._setPanelFormat(Calendar.appendPiece(this.panelFormat, "{" + token + "}"));
-                }), { x_expand: true });
+                let picked = this._builderSelection &&
+                    this._builderSelection.type === "token" &&
+                    this._builderSelection.value === token;
+
+                row.add(this._makeChip("{" + token + "}", () => this._pickToken(token), picked), { x_expand: true });
             }
 
             box.add(row, { x_expand: true });
@@ -779,11 +790,17 @@ class ColcalApplet extends Applet.Applet {
         let separatorRow = new St.BoxLayout({ vertical: false, style_class: "cc-chip-row", x_expand: true });
         for (let i = 0; i < BUILDER_SEPARATORS.length; i++) {
             let piece = BUILDER_SEPARATORS[i][1];
-            separatorRow.add(this._makeChip(BUILDER_SEPARATORS[i][0], () => {
-                this._setPanelFormat(Calendar.appendPiece(this.panelFormat, piece));
-            }), { x_expand: true });
+            let kind = Calendar.separatorKind(piece);
+            let picked = this._builderSelection &&
+                this._builderSelection.type === "separator" &&
+                this._builderSelection.value === piece;
+
+            separatorRow.add(this._makeChip(BUILDER_SEPARATORS[i][0], () => this._pickSeparator(piece, kind), picked),
+                { x_expand: true });
         }
         box.add(separatorRow, { x_expand: true });
+
+        if (this._builderSelection) box.add(this._buildAppearance(), { x_expand: true });
 
         let actions = new St.BoxLayout({ vertical: false, style_class: "cc-chip-row", x_expand: true });
         actions.add(this._makeChip("Backspace", () => {
@@ -794,6 +811,7 @@ class ColcalApplet extends Applet.Applet {
         }), { x_expand: true });
         actions.add(this._makeChip("Close", () => {
             this._showBuilder = false;
+            this._builderSelection = null;
             this._renderPopup();
         }), { x_expand: true });
         box.add(actions, { x_expand: true });
@@ -801,9 +819,9 @@ class ColcalApplet extends Applet.Applet {
         return box;
     }
 
-    _makeChip(text, callback) {
+    _makeChip(text, callback, picked) {
         let button = new St.Button({
-            style_class: "cc-chip",
+            style_class: picked ? "cc-chip cc-chip-picked" : "cc-chip",
             can_focus: true,
             track_hover: true,
             child: new St.Label({
@@ -815,6 +833,220 @@ class ColcalApplet extends Applet.Applet {
 
         button.connect("clicked", callback);
         return button;
+    }
+
+    /* A token is added when it is new, and shows its own colour and font when
+     * it is already part of the format. */
+    _pickToken(token) {
+        let selection = this._builderSelection;
+
+        if (selection && selection.type === "token" && selection.value === token) {
+            this._builderSelection = null;
+            this._renderPopup();
+            return;
+        }
+
+        if (!Calendar.hasToken(this.panelFormat, token)) {
+            this._setPanelFormat(Calendar.appendPiece(this.panelFormat, "{" + token + "}"));
+        }
+
+        this._builderSelection = {
+            type: "token",
+            value: token,
+            role: TOKEN_ROLES[token] || "panelText"
+        };
+        this._renderPopup();
+    }
+
+    _pickSeparator(piece, kind) {
+        let selection = this._builderSelection;
+
+        if (selection && selection.type === "separator" && selection.value === piece) {
+            this._builderSelection = null;
+            this._renderPopup();
+            return;
+        }
+
+        this._setPanelFormat(Calendar.appendPiece(this.panelFormat, piece));
+        this._builderSelection = {
+            type: "separator",
+            value: piece,
+            role: SEPARATOR_ROLES[kind] || "panelOtherSeparator"
+        };
+        this._renderPopup();
+    }
+
+    _buildAppearance() {
+        let selection = this._builderSelection;
+        let role = selection.role;
+        let selectionColour = this._palette[role] || "";
+        let box = new St.BoxLayout({
+            vertical: true,
+            style_class: "cc-appearance",
+            x_expand: true
+        });
+
+        box.add(new St.Label({
+            text: "Colour of " + this._pieceLabel(selection),
+            style_class: "cc-appearance-title",
+            style: this._colourStyle("footer"),
+            x_align: Clutter.ActorAlign.START
+        }), { x_expand: true });
+
+        let swatches = new St.BoxLayout({
+            vertical: false,
+            style_class: "cc-swatch-row",
+            x_expand: true
+        });
+
+        swatches.add(this._makeSwatch("", "T", () => this._setRoleColour(role, ""), selectionColour === ""),
+            { x_expand: true });
+
+        for (let i = 0; i < BUILDER_COLOURS.length; i++) {
+            let colour = BUILDER_COLOURS[i];
+            swatches.add(this._makeSwatch(colour, "", () => this._setRoleColour(role, colour),
+                selectionColour.toLowerCase() === colour), { x_expand: true });
+        }
+
+        box.add(swatches, { x_expand: true });
+
+        if (selection.type === "token") {
+            let prefix = "tokenFont" + camelToken(selection.value);
+            let size = Number(this[prefix + "Size"]) || 0;
+            let weight = this[prefix + "Weight"] || "theme";
+
+            let fonts = new St.BoxLayout({
+                vertical: false,
+                style_class: "cc-chip-row",
+                x_expand: true
+            });
+
+            fonts.add(this._makeChip("A-", () => this._stepFontSize(selection.value, -1)), { x_expand: true });
+            fonts.add(new St.Label({
+                text: size > 0 ? size + "px" : "panel size",
+                style_class: "cc-chip-label",
+                style: this._colourStyle("panelText"),
+                x_align: Clutter.ActorAlign.CENTER
+            }), { x_expand: true });
+            fonts.add(this._makeChip("A+", () => this._stepFontSize(selection.value, 1)), { x_expand: true });
+            fonts.add(this._makeChip("Weight: " + weight, () => this._cycleFontWeight(selection.value)),
+                { x_expand: true });
+
+            box.add(fonts, { x_expand: true });
+
+            let extra = new St.BoxLayout({
+                vertical: false,
+                style_class: "cc-chip-row",
+                x_expand: true
+            });
+            extra.add(this._makeChip("Add again", () => {
+                this._setPanelFormat(Calendar.appendPiece(this.panelFormat, "{" + selection.value + "}"));
+            }), { x_expand: true });
+            extra.add(this._makeChip("Clear", () => {
+                this._builderSelection = null;
+                this._renderPopup();
+            }), { x_expand: true });
+
+            box.add(extra, { x_expand: true });
+        } else {
+            box.add(this._makeChip("Clear", () => {
+                this._builderSelection = null;
+                this._renderPopup();
+            }), { x_expand: true });
+        }
+
+        return box;
+    }
+
+    _pieceLabel(selection) {
+        if (selection.type === "token") return "{" + selection.value + "}";
+        return "'" + selection.value + "'";
+    }
+
+    _makeSwatch(colour, text, callback, selected) {
+        let style = colour ? "background-color: " + colour + ";" : "";
+        let child = text ? new St.Label({ text: text, style_class: "cc-chip-label" }) : null;
+
+        let button = new St.Button({
+            style_class: selected ? "cc-swatch cc-swatch-selected" : "cc-swatch",
+            can_focus: true,
+            track_hover: true,
+            style: style
+        });
+
+        if (child) {
+            button.set_child(child);
+        }
+
+        button.connect("clicked", callback);
+        return button;
+    }
+
+    /* Write the colour of one role and keep the rest of the palette as it is. */
+    _setRoleColour(role, colour) {
+        let key = Palettes.CUSTOM_COLOUR_KEYS[role];
+        if (!key) return;
+
+        try {
+            if (this._settings && typeof this._settings.setValue === "function") {
+                if (!this.customColours) {
+                    let current = {};
+
+                    for (let i = 0; i < Palettes.ROLES.length; i++) {
+                        let other = Palettes.ROLES[i];
+                        let otherKey = Palettes.CUSTOM_COLOUR_KEYS[other];
+                        if (!otherKey) continue;
+                        current[otherKey] = this._palette[other] || "";
+                    }
+
+                    for (let otherKey in current) {
+                        this._settings.setValue(otherKey, current[otherKey]);
+                    }
+
+                    this._settings.setValue("custom-colours", true);
+                }
+
+                this._settings.setValue(key, colour);
+            }
+        } catch (error) {
+            global.logError("Colcal: could not save the colour: " + error);
+        }
+
+        this._refreshPalette();
+    }
+
+    _stepFontSize(token, delta) {
+        let prefix = "tokenFont" + camelToken(token);
+        let current = Number(this[prefix + "Size"]) || 0;
+        let base = current > 0 ? current : (Number(this.panelFontSize) || 15);
+        let next = Math.max(6, Math.min(72, base + delta));
+
+        try {
+            if (this._settings && typeof this._settings.setValue === "function") {
+                this._settings.setValue("token-" + token + "-font-size", next);
+            }
+        } catch (error) {
+            global.logError("Colcal: could not save the font size: " + error);
+        }
+
+        this._refreshPalette();
+    }
+
+    _cycleFontWeight(token) {
+        let prefix = "tokenFont" + camelToken(token);
+        let current = this[prefix + "Weight"] || "theme";
+        let index = FONT_WEIGHT_ORDER.indexOf(current);
+        let next = FONT_WEIGHT_ORDER[(index + 1) % FONT_WEIGHT_ORDER.length];
+
+        try {
+            if (this._settings && typeof this._settings.setValue === "function") {
+                this._settings.setValue("token-" + token + "-font-weight", next);
+            }
+        } catch (error) {
+            global.logError("Colcal: could not save the font weight: " + error);
+        }
+
+        this._refreshPalette();
     }
 
     _setPanelFormat(format) {

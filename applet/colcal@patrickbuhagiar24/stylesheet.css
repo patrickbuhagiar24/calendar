@@ -153,3 +153,27 @@
 .cc-nav-text {
     font-size: 0.85em;
 }
+
+.cc-chip-picked {
+    border: 1px solid #ffffff;
+}
+
+.cc-appearance {
+    spacing: 4px;
+    padding-top: 4px;
+}
+
+.cc-swatch-row {
+    spacing: 3px;
+}
+
+.cc-swatch {
+    min-width: 16px;
+    min-height: 16px;
+    border-radius: 3px;
+    border: 1px solid #7a8087;
+}
+
+.cc-swatch-selected {
+    border: 2px solid #ffffff;
+}

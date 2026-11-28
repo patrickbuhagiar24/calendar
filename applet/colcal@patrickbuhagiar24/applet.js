@@ -178,7 +178,6 @@ class ColcalApplet extends Applet.Applet {
         this._drag = null;
         this._dropChip = null;
         this._pieceChips = [];
-        this._suppressClick = false;
 
         this.setAllowedLayout(Applet.AllowedLayout.BOTH);
 
@@ -912,14 +911,9 @@ class ColcalApplet extends Applet.Applet {
 
             for (let i = start; i < Math.min(start + perRow, pieces.length); i++) {
                 let piece = pieces[i];
-                let chip = this._makeChip(piece.label, () => {
-                    if (this._suppressClick) {
-                        this._suppressClick = false;
-                        return;
-                    }
+                let chip = this._makePieceChip(piece.label, this._isPicked(piece.selection));
 
-                    this._toggleSelection(piece.selection);
-                }, this._isPicked(piece.selection));
+                chip.connect("clicked", () => this._toggleSelection(piece.selection));
 
                 this._pieceChips.push({ chip: chip, selection: piece.selection });
                 row.add(chip, { x_expand: true });
@@ -932,31 +926,40 @@ class ColcalApplet extends Applet.Applet {
             box.add(row, { x_expand: true });
         }
 
-        /* A St.Button grabs the pointer when it is pressed, so the presses are
-         * watched from the box that holds the chips. */
-        box.connect("captured-event", (actor, event) => this._onPieceEvent(event));
+        /* A St.Button grabs the pointer when it is pressed, and the capturing
+         * phase does not happen while the pointer is grabbed, so the chips are
+         * built with an empty button mask and the presses, motion and releases
+         * are read here, in the bubble phase.  Every event is passed on. */
+        box.connect("button-press-event", (actor, event) => {
+            this._dragPress(event);
+            return Clutter.EVENT_PROPAGATE;
+        });
+        box.connect("motion-event", (actor, event) => {
+            this._dragMotion(event);
+            return Clutter.EVENT_PROPAGATE;
+        });
+        box.connect("button-release-event", (actor, event) => {
+            this._dragRelease(event);
+            return Clutter.EVENT_PROPAGATE;
+        });
 
         return box;
     }
 
-    _onPieceEvent(event) {
-        let type = null;
+    _makePieceChip(text, picked) {
+        let button = new St.Button({
+            style_class: picked ? "cc-chip cc-chip-picked" : "cc-chip",
+            button_mask: 0,
+            reactive: true,
+            track_hover: true,
+            child: new St.Label({
+                text: text,
+                style_class: "cc-chip-label",
+                style: this._colourStyle("panelText")
+            })
+        });
 
-        try {
-            type = event && typeof event.type === "function" ? event.type() : null;
-        } catch (error) {
-            type = null;
-        }
-
-        if (type === Clutter.EventType.BUTTON_PRESS) {
-            this._dragPress(event);
-        } else if (type === Clutter.EventType.MOTION || type === Clutter.EventType.TOUCH_UPDATE) {
-            this._dragMotion(event);
-        } else if (type === Clutter.EventType.BUTTON_RELEASE || type === Clutter.EventType.TOUCH_END) {
-            this._dragRelease();
-        }
-
-        return Clutter.EVENT_PROPAGATE;
+        return button;
     }
 
     _eventCoords(event) {
@@ -988,7 +991,17 @@ class ColcalApplet extends Applet.Applet {
         return null;
     }
 
-    _chipUnderPointer(coords) {
+    _chipUnderPointer(event, coords) {
+        let entry = null;
+
+        try {
+            entry = this._chipEntryFor(event && typeof event.get_source === "function" ? event.get_source() : null);
+        } catch (error) {
+            entry = null;
+        }
+
+        if (entry) return entry;
+
         try {
             if (typeof global !== "undefined" && global.stage &&
                 typeof global.stage.get_actor_at_pos === "function") {
@@ -1003,7 +1016,6 @@ class ColcalApplet extends Applet.Applet {
     }
 
     _dragPress(event) {
-        this._suppressClick = false;
         this._drag = null;
 
         let entry = null;
@@ -1014,12 +1026,12 @@ class ColcalApplet extends Applet.Applet {
             entry = null;
         }
 
-        if (!entry || entry.selection.type !== "token") return;
+        if (!entry) return;
 
         this._drag = {
             selection: entry.selection,
             start: this._eventCoords(event) || [0, 0],
-            target: entry.selection.tokenIndex,
+            target: entry.selection.type === "token" ? entry.selection.tokenIndex : null,
             active: false
         };
     }
@@ -1035,10 +1047,11 @@ class ColcalApplet extends Applet.Applet {
             let moved = Math.abs(coords[0] - drag.start[0]);
             let sideways = Math.abs(coords[1] - drag.start[1]);
             if (moved < DRAG_DISTANCE && sideways < DRAG_DISTANCE) return;
+            if (drag.selection.type !== "token") return;
             drag.active = true;
         }
 
-        let entry = this._chipUnderPointer(coords);
+        let entry = this._chipUnderPointer(event, coords);
         if (!entry || entry.selection.type !== "token") return;
 
         drag.target = entry.selection.tokenIndex;
@@ -1050,11 +1063,14 @@ class ColcalApplet extends Applet.Applet {
         this._drag = null;
         this._clearDropChip();
 
-        if (!drag || !drag.active) return;
+        if (!drag) return;
 
-        this._suppressClick = true;
+        if (!drag.active) {
+            this._toggleSelection(drag.selection);
+            return;
+        }
 
-        if (drag.target === drag.selection.tokenIndex) return;
+        if (drag.target === null || drag.target === drag.selection.tokenIndex) return;
 
         let format = Calendar.moveTokenTo(this.panelFormat, drag.selection.tokenIndex, drag.target);
         if (format === this.panelFormat) return;

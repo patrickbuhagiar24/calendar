@@ -215,6 +215,18 @@ function pad2(value) {
     return value < 10 ? "0" + value : String(value);
 }
 
+function dayOfYear(date) {
+    const start = new Date(date.getFullYear(), 0, 1);
+    return Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate()) - start) / 86400000) + 1;
+}
+
+/* %U counts Sundays, %W counts Mondays; both start at 00. */
+function weekNumber(date, firstDay) {
+    const yday = dayOfYear(date) - 1;
+    const wday = (date.getDay() - firstDay + 7) % 7;
+    return Math.floor((yday + 7 - wday) / 7);
+}
+
 function formatDate(date, format) {
     return String(format).replace(/%(-)?([A-Za-z%])/g, (match, dash, character) => {
         switch (character) {
@@ -232,6 +244,17 @@ function formatDate(date, format) {
         case "M": return pad2(date.getMinutes());
         case "S": return pad2(date.getSeconds());
         case "p": return date.getHours() < 12 ? "AM" : "PM";
+        case "P": return date.getHours() < 12 ? "am" : "pm";
+        case "l": return String(((date.getHours() + 11) % 12) + 1);
+        case "j": return String(dayOfYear(date)).padStart(3, "0");
+        case "U": return pad2(weekNumber(date, 0));
+        case "W": return pad2(weekNumber(date, 1));
+        case "w": return String(date.getDay());
+        case "N": return String(date.getMilliseconds() * 1000000).padStart(9, "0");
+        case "x": return `${pad2(date.getMonth() + 1)}/${pad2(date.getDate())}/${pad2(date.getFullYear() % 100)}`;
+        case "X": return `${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+        case "c": return `${formatDate(date, "%a %e %b %Y")} ${formatDate(date, "%X")}`;
+        case "Z": return "UTC";
         case "%": return "%";
         default: return match;
         }
@@ -604,6 +627,46 @@ check(dayEntry.label.style.indexOf("font-weight") === -1, "the theme weight adds
 
 applet._settings.setValue("panel-format", "{weekday-short}, {day} {month-short}");
 equal(labelTexts(applet.actor).join(""), "Sat, 28 Nov", "format can be restored after the font tests");
+
+/* The extra strftime style tokens. */
+applet._settings.setValue("panel-format",
+    "{day-of-year}|{weekday-num}|{week-sun}|{week-mon}|{hour-24}|{hour-12}|{hour-12-unpadded}" +
+    "|{minute}|{second}|{nanoseconds}|{ampm}|{ampm-lower}|{locale-date}|{locale-time}|{timezone}");
+equal(labelTexts(applet.actor).join(""),
+    "332|6|47|47|09|09|9|30|00|000000000|AM|am|11/28/26|09:30:00|UTC",
+    "every new token renders its strftime value");
+
+applet._settings.setValue("panel-format", "{second}");
+const clockBefore = clock.timers.length;
+applet._settings.setValue("panel-format", "{minute}:{second}");
+const secondTimer = clock.timers[clock.timers.length - 1];
+check(clock.timers.length > 0, "a clock timer is registered for the new tokens");
+equal(secondTimer.milliseconds, 1000, "a seconds token refreshes every second");
+applet._settings.setValue("time-format", "%H:%M");
+applet._settings.setValue("panel-format", "{hour-24}:{minute}");
+equal(clock.timers[clock.timers.length - 1].milliseconds, 10000,
+    "an hour and minute format refreshes every ten seconds");
+applet._settings.setValue("time-format", "%H:%M:%S");
+check(clockBefore >= 0, "clock timers are replaced, not stacked");
+
+/* Hour, minute, second and AM/PM have their own colour roles. */
+applet._settings.setValue("custom-colours", true);
+applet._settings.setValue("panel-format", "{hour-24}{minute}{second}{ampm}{weekday-num}{day-of-year}");
+applet._settings.setValue("custom-panel-hour-colour", "#ff0000");
+applet._settings.setValue("custom-panel-minute-colour", "#00ff00");
+applet._settings.setValue("custom-panel-second-colour", "#0000ff");
+applet._settings.setValue("custom-panel-ampm-colour", "#ffff00");
+let roleOf = (token) => applet._tokenLabels.find((entry) => entry.token === token).role;
+equal(roleOf("hour-24"), "panelHour", "the hour token uses the hour role");
+equal(roleOf("minute"), "panelMinute", "the minute token uses the minute role");
+equal(roleOf("second"), "panelSecond", "the second token uses the second role");
+equal(roleOf("ampm"), "panelAmpm", "the AM/PM token uses the AM/PM role");
+equal(roleOf("weekday-num"), "panelWeekday", "the weekday number uses the weekday colour");
+equal(roleOf("day-of-year"), "panelDay", "the day of the year uses the day colour");
+check(applet._tokenLabels.find((entry) => entry.token === "hour-24").label.style.indexOf("#ff0000") !== -1,
+    "the hour can be coloured on its own");
+applet._settings.setValue("custom-colours", false);
+applet._settings.setValue("panel-format", "{weekday-short}, {day} {month-short}");
 
 /* Colour schemes. */
 Palettes.SCHEMES.forEach((scheme) => {

@@ -126,8 +126,18 @@ def main():
             check(dep_key in schema, "dependency of %s refers to a real setting (%s)" % (key, dependency))
 
     # -------------------------------------------------- JS / schema coupling
-    bound = set(re.findall(r'settings\.bind\(\s*"([^"]+)"', applet_js))
+    # Literal keys only: the token font settings are bound from a loop that
+    # builds the key from the token name.
+    bound = set(re.findall(r'settings\.bind\(\s*"([^"]+)"\s*,', applet_js))
     check(bound, "applet.js binds settings")
+
+    tokens_source = read(os.path.join(APPLET_DIR, "calendar.js"))
+    token_names = re.findall(r'"([a-z0-9-]+)"', re.search(
+        r"var TOKEN_NAMES = \[(.*?)\];", tokens_source, re.S).group(1))
+    for token in token_names:
+        bound.add("token-%s-font-size" % token)
+        bound.add("token-%s-font-weight" % token)
+
 
     for key in bound:
         check(key in schema, "applet.js binds a setting that exists in the schema: %s" % key)
@@ -154,10 +164,20 @@ def main():
         check("\"%s\": \"%s\"" % (kind, role) in applet_js,
               "applet.js maps the %s separator to its role" % kind)
 
-    # Every token needs its own font size and font weight setting.
-    for token in re.findall(r'"([a-z0-9-]+)"', re.search(r"var TOKEN_NAMES = \[(.*?)\];", calendar_js, re.S).group(1)):
-        check("token-%s-font-size" % token in schema, "schema defines token-%s-font-size" % token)
-        check("token-%s-font-weight" % token in schema, "schema defines token-%s-font-weight" % token)
+    # Every token needs its own font size and font weight setting; applet.js
+    # binds them from a loop, so they are not literal keys in the source.
+    tokens = re.findall(r'"([a-z0-9-]+)"', re.search(r"var TOKEN_NAMES = \[(.*?)\];", calendar_js, re.S).group(1))
+    check(len(tokens) >= 28, "calendar.js knows every token (%d)" % len(tokens))
+    for token in tokens:
+        for suffix in ("font-size", "font-weight"):
+            key = "token-%s-%s" % (token, suffix)
+            check(key in schema, "schema defines " + key)
+            bound.add(key)
+
+    # Every token the tokenizer knows must have a colour role in applet.js.
+    for token in token_names:
+        check('"%s":' % token in applet_js.split("const HEADER_TOKEN_ROLES")[0],
+              "applet.js maps the %s token to a colour role" % token)
 
     # Roles referenced by the applet must exist in the palette table.
     for role in sorted(set(re.findall(r'_(?:colourStyle|backgroundStyle)\("([A-Za-z]+)"\)', applet_js))):

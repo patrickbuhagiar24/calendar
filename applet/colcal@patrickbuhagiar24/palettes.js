@@ -21,6 +21,10 @@ var ROLES = [
     "panelMonth",
     "panelYear",
     "panelTime",
+    "panelHour",
+    "panelMinute",
+    "panelSecond",
+    "panelAmpm",
     "panelWeek",
     "panelComma",
     "panelDot",
@@ -56,6 +60,10 @@ var CUSTOM_COLOUR_KEYS = {
     panelMonth: "custom-panel-month-colour",
     panelYear: "custom-panel-year-colour",
     panelTime: "custom-panel-time-colour",
+    panelHour: "custom-panel-hour-colour",
+    panelMinute: "custom-panel-minute-colour",
+    panelSecond: "custom-panel-second-colour",
+    panelAmpm: "custom-panel-ampm-colour",
     panelWeek: "custom-panel-week-colour",
     panelComma: "custom-panel-comma-colour",
     panelDot: "custom-panel-dot-colour",
@@ -250,6 +258,24 @@ function resolve(scheme, customValues) {
         resolved[role] = preset[role] === undefined ? null : preset[role];
     }
     return resolved;
+}
+
+/* Hour, minute, second and AM/PM default to the time and week colours of the
+ * preset, so a preset only lists the colours it really needs. */
+function withTimeRoles(preset) {
+    let keys = Object.keys(preset);
+    if (!keys.length) return preset;
+
+    let copy = Object.assign({}, preset);
+    if (copy.panelHour === undefined) copy.panelHour = copy.panelTime;
+    if (copy.panelMinute === undefined) copy.panelMinute = copy.panelTime;
+    if (copy.panelSecond === undefined) copy.panelSecond = copy.panelWeek;
+    if (copy.panelAmpm === undefined) copy.panelAmpm = copy.panelWeek;
+    return copy;
+}
+
+for (let scheme in PRESETS) {
+    PRESETS[scheme] = withTimeRoles(PRESETS[scheme]);
 }
 
 function presetFor(scheme) {

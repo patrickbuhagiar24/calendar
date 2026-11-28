@@ -1,3 +1,17 @@
+cinnamon-applet-colcal (1.0.4) stable; urgency=medium
+
+  * The panel format understands the rest of the Cinnamon strftime reference:
+    weekday number, day of the year, Sunday based and Monday based week
+    numbers, hour (24 and 12 hour, padded and not), minute, second, fraction of
+    a second, AM/PM, local date, local time, local date and time, and the time
+    zone.  28 tokens in total, each with its own font size and font weight.
+  * Hour, minute, second and AM/PM get their own colour settings, so a panel
+    can show a red hour, a green minute and a grey second.
+  * The clock now refreshes every second when a seconds token is used.
+  * README and the landing page list every token with its strftime code.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 20:00:00 +0000
+
 cinnamon-applet-colcal (1.0.3) stable; urgency=medium
 
   * Colour every part myself is now its own switch instead of the last entry of

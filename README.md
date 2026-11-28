@@ -12,13 +12,14 @@ repository, so the applet is installed and updated with `apt` only.
 
 ## Features
 
-- **Every format token can be coloured separately.** The panel label is built from tokens such as
-  `{weekday}`, `{day}`, `{month}`, `{year}`, `{week}` and `{time}`. Each token picks up its own
-  colour, so `Sat` can be grey, `28` white, `Nov` blue and `09:30` green.
+- **Every format token can be coloured separately.** The panel label is built from 28 tokens that
+  follow the [strftime reference](https://cinnamon-spices.linuxmint.com/strftime.php): weekday
+  names, day of the year, week numbers, hours, minutes, seconds, AM/PM, time zone and more. Each
+  token picks up its own colour, so `Sat` can be grey, `28` white, `Nov` blue and `09:30` green.
 - **Every separator can be coloured separately.** Punctuation inside the panel format is split
   into its own pieces, so the comma after `Sat`, the full stop after `28`, a dash, a slash and a
   colon can all have different colours.
-- **Font size and weight per token.** Each of the twelve tokens can have its own font size and
+- **Font size and weight per token.** Every one of the 28 tokens can have its own font size and
   weight on top of the panel wide font, so `{weekday-short}` can stay small while `{day}` is big
   and bold.
 - **Every day type can be coloured separately.** Weekend days (and their background), days of the
@@ -163,16 +164,36 @@ its own setting, and the *Custom colours* groups appear in the settings window.
 The panel format is a template. Words and spaces are drawn in the *Plain text* colour, every
 `{token}` in the colour of that token, and every separator in the colour of its own group.
 
-| Token | Example | Colour setting |
-| --- | --- | --- |
-| `{weekday}` | Saturday | Weekday |
-| `{weekday-short}` | Sat | Weekday |
-| `{day}` / `{day-2}` | 8 / 08 | Day number |
-| `{month}` / `{month-short}` | November / Nov | Month |
-| `{month-num}` / `{month-num-2}` | 11 / 11 | Month |
-| `{year}` / `{year-2}` | 2026 / 26 | Year |
-| `{week}` | 48 | Week number |
-| `{time}` | 09:30 | Time |
+| Token | strftime | Example | Colour setting |
+| --- | --- | --- | --- |
+| `{weekday}` | `%A` | Saturday | Weekday |
+| `{weekday-short}` | `%a` | Sat | Weekday |
+| `{weekday-num}` | `%w` | 6 | Weekday |
+| `{day}` | `%e` | 8 | Day number |
+| `{day-2}` | `%d` | 08 | Day number |
+| `{day-of-year}` | `%j` | 332 | Day number |
+| `{month}` | `%B` | November | Month |
+| `{month-short}` | `%b` | Nov | Month |
+| `{month-num}` | `%-m` | 11 | Month |
+| `{month-num-2}` | `%m` | 11 | Month |
+| `{year}` | `%Y` | 2026 | Year |
+| `{year-2}` | `%y` | 26 | Year |
+| `{week}` | `%V` | 48 | Week number |
+| `{week-sun}` | `%U` | 47 | Week number |
+| `{week-mon}` | `%W` | 47 | Week number |
+| `{hour-24}` | `%H` | 09 | Hour |
+| `{hour-12}` | `%I` | 09 | Hour |
+| `{hour-12-unpadded}` | `%l` | 9 | Hour |
+| `{minute}` | `%M` | 30 | Minute |
+| `{second}` | `%S` | 00 | Second |
+| `{nanoseconds}` | `%N` | 000000000 | Second |
+| `{ampm}` | `%p` | AM | AM and PM |
+| `{ampm-lower}` | `%P` | am | AM and PM |
+| `{time}` | Time format | 09:30 | Time |
+| `{locale-time}` | `%X` | 09:30:00 | Time |
+| `{locale-date}` | `%x` | 11/28/26 | Plain text |
+| `{locale-datetime}` | `%c` | Sat, 28 Nov 2026 09:30:00 | Plain text |
+| `{timezone}` | `%Z` | UTC | Plain text |
 
 Examples:
 
@@ -180,6 +201,8 @@ Examples:
 {weekday-short}, {day} {month-short}          Sat, 28 Nov
 {weekday} {day} {month} {year}                Saturday 28 November 2026
 {year}-{month-num-2}-{day-2} {time}           2026-11-28 09:30
+{hour-24}:{minute}:{second} {ampm-lower}      09:30:00 am
+{weekday-short} {day-of-year}/{day-of-year}    Sat 332/332
 ```
 
 The time itself is formatted with the *Time format* setting (any GLib `strftime` pattern, for

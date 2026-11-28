@@ -1,3 +1,15 @@
+cinnamon-applet-colcal (1.0.2) stable; urgency=medium
+
+  * Bind settings with the Cinnamon 6.6 signature bind(key, property,
+    callback): the applet passed itself as a second argument, which shifted the
+    callback into the property slot and made Cinnamon fail with "second
+    argument to Lang.bind() must be a function, not string" and "Could not
+    create applet object".
+  * Smoke test fake now follows the 6.6 signature and rejects a non-function
+    callback, and the validator rejects the old argument order.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 16:00:00 +0000
+
 cinnamon-applet-colcal (1.0.1) stable; urgency=medium
 
   * Do not assign to Applet.Applet._panelHeight, which is a getter only; the

@@ -395,9 +395,19 @@ class FakeAppletSettings {
         this.finalized = false;
     }
 
-    bind(key, object, property, callback) {
+    /* Cinnamon 6.6: bind(key, applet_prop, callback, user_data) and the object
+     * comes from the constructor.  A string where the property name or the
+     * callback belongs makes Cinnamon throw "second argument to Lang.bind()
+     * must be a function, not string", so the fake refuses it as well. */
+    bind(key, property, callback, userData) {
         if (!Object.prototype.hasOwnProperty.call(SCHEMA, key)) {
             throw new Error("Unknown setting bound: " + key);
+        }
+        if (typeof property !== "string") {
+            throw new TypeError("bind() expects a property name, got " + typeof property);
+        }
+        if (callback !== undefined && typeof callback !== "function") {
+            throw new TypeError("second argument to Lang.bind() must be a function, not " + typeof callback);
         }
         const info = SCHEMA[key];
         let value;
@@ -407,14 +417,14 @@ class FakeAppletSettings {
             value = info.default;
         }
 
-        Object.defineProperty(object, property, {
+        Object.defineProperty(this.bindObject, property, {
             configurable: true,
             enumerable: true,
             get: () => value,
             set: (newValue) => { value = newValue; }
         });
 
-        this.bindings[key] = { object, property, callback };
+        this.bindings[key] = { object: this.bindObject, property, callback, userData };
         return true;
     }
 

@@ -1,3 +1,13 @@
+cinnamon-applet-colcal (1.0.15) stable; urgency=medium
+
+  * The drag is gone.  St.Button grabs the pointer on press, the capturing
+    phase does not happen while the pointer is grabbed and an empty button mask
+    was not enough either, so the pieces are plain buttons again and a token is
+    moved with < and >, one place at a time.  Delete, the colour swatches, the
+    font size and the weight are unchanged.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 29 Nov 2026 07:30:00 +0000
+
 cinnamon-applet-colcal (1.0.14) stable; urgency=medium
 
   * Dragging a token works.  A St.Button grabs the pointer on press and the

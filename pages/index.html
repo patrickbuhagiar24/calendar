@@ -176,20 +176,23 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
 <div class="grid">
     <div class="card">
         <h2>Install with apt</h2>
-        <p>Run these commands once. From then on the applet is updated with
-            <code>sudo apt upgrade</code> like any other package.</p>
-        <pre id="install-script"><code>sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL %%PAGES_URL%%/keys/%%KEYRING%%.gpg | sudo tee /etc/apt/keyrings/%%KEYRING%%.gpg >/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/%%KEYRING%%.gpg] %%PAGES_URL%% stable main" | sudo tee /etc/apt/sources.list.d/colour-calendar.list
-sudo apt update
-sudo apt install %%PACKAGE%%</code></pre>
+        <p>The applet is published only through this signed repository, so the commands below add
+            the repository once and install <code>%%PACKAGE%%</code> from it. From then on the applet
+            is updated with <code>sudo apt upgrade</code> like any other package.</p>
+        <p><strong>Before you run them</strong>, obtain the signing key fingerprint through a
+            channel that is independent of this page. The current fingerprint is
+            <code>%%FINGERPRINT%%</code> (also in
+            <a href="%%PAGES_URL%%/archive-keyring.fingerprint.txt">archive-keyring.fingerprint.txt</a>).</p>
+        <!--install:start-->
+        <pre id="install-script"><code>scripts/publish-apt-repo.sh fills in the installation commands here.</code></pre>
+        <!--install:end-->
         <button class="copy" data-target="install-script">Copy commands</button>
         <p style="margin-top:16px">
-            The repository is signed with the key in
-            <code>%%PAGES_URL%%/keys/%%KEYRING%%.gpg</code>, and apt verifies it on every update.
-            To check the key yourself, compare
-            <code>gpg --show-keys /etc/apt/keyrings/%%KEYRING%%.gpg</code> with
-            <a href="%%PAGES_URL%%/keys/%%KEYRING%%.fingerprint">the published fingerprint</a>.
+            The block installs <code>/etc/apt/keyrings/colour-calendar.gpg</code> and the deb822
+            source <code>/etc/apt/sources.list.d/%%SOURCES_NAME%%.sources</code>
+            (<code>Suites: stable</code>, <code>Components: main</code>,
+            <code>Architectures: all</code>). If the fingerprint you type does not match the
+            downloaded key, nothing is installed. Delete both files to remove the repository.
         </p>
     </div>
 

@@ -21,7 +21,7 @@ OWNER="${REPOSITORY%%/*}"
 REPO="${REPOSITORY##*/}"
 PAGES_URL="https://${OWNER}.github.io/${REPO}"
 PACKAGE="cinnamon-applet-colour-calendar"
-KEYRING="colour-calendar-archive-keyring"
+SOURCES_NAME="colour-calendar"
 
 if [ -z "${GPG_PRIVATE_KEY:-}" ]; then
     echo "error: GPG_PRIVATE_KEY is empty. Add the signing key as a repository secret." >&2
@@ -84,24 +84,37 @@ bash "$ROOT/scripts/make-apt-repo.sh" \
     --deb "$DEB" \
     --key-id "$KEY_ID" \
     --passphrase "$GPG_PASSPHRASE" \
-    --keyring "$KEYRING" \
+    --sources-name "$SOURCES_NAME" \
+    --base-url "$PAGES_URL" \
     --origin "Colour Calendar" \
     --label "Colour Calendar" \
     --description "Signed APT repository for the Colour Calendar Cinnamon applet"
+
+FINGERPRINT="$(cat "$SITE/archive-keyring.fingerprint.txt" 2>/dev/null || echo "")"
+
+# The README tells users which fingerprint to compare against, so keep it in
+# step with the key that actually signs the archive.
+if [ -n "$FINGERPRINT" ] && ! grep -q "$FINGERPRINT" "$ROOT/README.md"; then
+    echo "warning: README.md does not mention the signing key fingerprint $FINGERPRINT" >&2
+fi
 
 # ------------------------------------------------------------ landing page
 
 if [ -f "$ROOT/pages/index.html" ]; then
     OWNER="$OWNER" REPO="$REPO" PAGES_URL="$PAGES_URL" VERSION="$VERSION" \
-    PACKAGE="$PACKAGE" KEYRING="$KEYRING" SITE="$SITE" \
+    PACKAGE="$PACKAGE" SOURCES_NAME="$SOURCES_NAME" FINGERPRINT="$FINGERPRINT" \
+    ROOT="$ROOT" SITE="$SITE" \
     TEMPLATE="$ROOT/pages/index.html" \
-    python3 - <<'PY'
+    python3 - <<'PYCODE'
 import datetime
+import html
 import os
 import pathlib
+import re
 
 site = pathlib.Path(os.environ["SITE"])
 template = pathlib.Path(os.environ["TEMPLATE"]).read_text(encoding="utf-8")
+readme = pathlib.Path(os.environ["ROOT"], "README.md").read_text(encoding="utf-8")
 
 values = {
     "%%OWNER%%": os.environ["OWNER"],
@@ -109,16 +122,37 @@ values = {
     "%%PAGES_URL%%": os.environ["PAGES_URL"],
     "%%VERSION%%": os.environ["VERSION"],
     "%%PACKAGE%%": os.environ["PACKAGE"],
-    "%%KEYRING%%": os.environ["KEYRING"],
+    "%%SOURCES_NAME%%": os.environ["SOURCES_NAME"],
+    "%%FINGERPRINT%%": os.environ["FINGERPRINT"] or "not published yet",
     "%%DATE%%": datetime.datetime.now(datetime.timezone.utc).strftime("%d %B %Y"),
 }
+
+# The installation block in README.md is the canonical text, so the landing
+# page always shows exactly the commands the README documents.
+block = re.search(
+    r"<!--install:start-->\n```bash\n(.*?)\n```\n<!--install:end-->", readme, re.S
+)
+if block is None:
+    raise SystemExit("README.md has no <!--install:start--> installation block")
+
+rendered = html.escape(block.group(1))
+template, count = re.subn(
+    r"<!--install:start-->.*?<!--install:end-->",
+    lambda _match: '<!--install:start-->\n<pre id="install-script"><code>'
+    + rendered
+    + "</code></pre>\n<!--install:end-->",
+    template,
+    flags=re.S,
+)
+if count != 1:
+    raise SystemExit("pages/index.html has no <!--install:start--> placeholder")
 
 for key, value in values.items():
     template = template.replace(key, value)
 
 (site / "index.html").write_text(template, encoding="utf-8")
 print("Landing page written to " + str(site / "index.html"))
-PY
+PYCODE
 fi
 
 # ------------------------------------------------------------------- summary
@@ -128,16 +162,17 @@ cat <<EOF
 Published $PACKAGE $VERSION
 
   Repository : $PAGES_URL
-  Keyring    : $PAGES_URL/keys/$KEYRING.gpg
-  Fingerprint: $(cat "$SITE/keys/$KEYRING.fingerprint" 2>/dev/null || echo "not published")
+  Keyring    : $PAGES_URL/archive-keyring.gpg
+  Sources    : $PAGES_URL/$SOURCES_NAME.sources
+  Fingerprint: ${FINGERPRINT:-not published}
   Package    : $PAGES_URL/pool/main/c/$PACKAGE/$(basename "$DEB")
 
-Install with:
+Users install with the block in README.md (mirrored on $PAGES_URL). In short,
+after downloading archive-keyring.gpg and $SOURCES_NAME.sources:
 
   sudo install -d -m 0755 /etc/apt/keyrings
-  curl -fsSL $PAGES_URL/keys/$KEYRING.gpg | sudo tee /etc/apt/keyrings/$KEYRING.gpg >/dev/null
-  echo "deb [signed-by=/etc/apt/keyrings/$KEYRING.gpg] $PAGES_URL stable main" | \\
-      sudo tee /etc/apt/sources.list.d/colour-calendar.list
+  sudo install -m 0644 archive-keyring.gpg /etc/apt/keyrings/$SOURCES_NAME.gpg
+  sudo install -m 0644 $SOURCES_NAME.sources /etc/apt/sources.list.d/$SOURCES_NAME.sources
   sudo apt update
   sudo apt install $PACKAGE
 

@@ -3,7 +3,13 @@
 # Add one or more .deb files to the APT repository in --site and regenerate
 # (and, when a key is given, sign) the repository metadata.
 #
-#   scripts/make-apt-repo.sh --site public --deb build/cinnamon-applet-colour-calendar_1.0.0_all.deb
+#   scripts/make-apt-repo.sh --site public --deb build/cinnamon-applet-colour-calendar_1.0.0_all.deb \
+#       --base-url https://patrickbuhagiar24.github.io/calendar --sources-name colour-calendar
+#
+# The archive is architecture independent, so the package index lives in
+# dists/<suite>/main/binary-all/Packages and the generated deb822 source file
+# asks for "Architectures: all". This is the same layout the paste and youtube
+# archives use: one .sources file and one keyring at the root of the site.
 #
 # Signing:
 #   --key-id KEYID --passphrase PASSPHRASE
@@ -20,11 +26,12 @@ SUITE="stable"
 CODENAME=""
 ORIGIN="Colour Calendar"
 LABEL="Colour Calendar"
-ARCHES="amd64 arm64"
+ARCHES="all"
 DESCRIPTION="Colour Calendar APT repository"
 KEY_ID=""
 PASSPHRASE=""
-KEYRING="colour-calendar-archive-keyring"
+SOURCES_NAME=""
+BASE_URL=""
 KEEP_VERSIONS="3"
 DEBS=()
 
@@ -42,7 +49,8 @@ usage() {
     echo "  --description TEXT     Release Description field"
     echo "  --key-id KEYID         GPG key used to sign the repository"
     echo "  --passphrase TEXT      passphrase of the signing key"
-    echo "  --keyring NAME         name of the exported keyring (default: $KEYRING)"
+    echo "  --sources-name NAME    write NAME.sources for deb822 sources (for example colour-calendar)"
+    echo "  --base-url URL         repository URL written into the .sources file"
     echo "  --keep-versions N      old versions kept in the pool (default: $KEEP_VERSIONS)"
 }
 
@@ -58,7 +66,8 @@ while [ "$#" -gt 0 ]; do
     --description) DESCRIPTION="$2"; shift 2 ;;
     --key-id) KEY_ID="$2"; shift 2 ;;
     --passphrase) PASSPHRASE="$2"; shift 2 ;;
-    --keyring) KEYRING="$2"; shift 2 ;;
+    --sources-name) SOURCES_NAME="$2"; shift 2 ;;
+    --base-url) BASE_URL="$2"; shift 2 ;;
     --keep-versions) KEEP_VERSIONS="$2"; shift 2 ;;
     --help|-h) usage; exit 0 ;;
     *) echo "error: unknown option $1" >&2; usage >&2; exit 1 ;;
@@ -76,6 +85,11 @@ fi
 
 mkdir -p "$SITE/pool"
 touch "$SITE/.nojekyll"
+
+# The keyring and the .sources file live at the root of the site, the way the
+# paste and youtube archives publish them. Older revisions of this project kept
+# them in keys/; drop that directory so a stale copy cannot be downloaded.
+rm -rf "$SITE/keys"
 
 # ---------------------------------------------------------------- add packages
 
@@ -125,6 +139,26 @@ done
 
 # ------------------------------------------------------------------- metadata
 
+# Drop index directories for architectures this repository no longer publishes,
+# so a restored gh-pages tree cannot keep serving stale Packages files from the
+# binary-amd64 / binary-arm64 layout used by earlier revisions.
+if [ -d "$SITE/dists" ]; then
+    for index in "$SITE"/dists/*/main/binary-*; do
+        [ -d "$index" ] || continue
+        arch="${index##*binary-}"
+        keep="no"
+        for wanted in $ARCHES; do
+            if [ "$arch" = "$wanted" ]; then
+                keep="yes"
+            fi
+        done
+        if [ "$keep" = "no" ]; then
+            rm -rf "$index"
+            echo "Removed stale index dists/$(basename "$(dirname "$(dirname "$index")")")/main/binary-$arch"
+        fi
+    done
+fi
+
 python3 "$ROOT/scripts/apt_repo.py" \
     --site "$SITE" \
     --suite "$SUITE" \
@@ -147,8 +181,6 @@ if [ -n "$KEY_ID" ]; then
         GNUPG_ARGS+=(--passphrase "$PASSPHRASE")
     fi
 
-    mkdir -p "$SITE/keys"
-
     gpg "${GNUPG_ARGS[@]}" --local-user "$KEY_ID" --digest-algo SHA256 \
         --armor --detach-sign --output "$SITE/dists/$SUITE/Release.gpg" \
         "$SITE/dists/$SUITE/Release"
@@ -156,19 +188,44 @@ if [ -n "$KEY_ID" ]; then
         --clearsign --output "$SITE/dists/$SUITE/InRelease" \
         "$SITE/dists/$SUITE/Release"
 
-    gpg --batch --export "$KEY_ID" > "$SITE/keys/$KEYRING.gpg"
-    gpg --batch --armor --export "$KEY_ID" > "$SITE/keys/$KEYRING.asc"
+    gpg --batch --export "$KEY_ID" > "$SITE/archive-keyring.gpg"
+    gpg --batch --armor --export "$KEY_ID" > "$SITE/archive-keyring.asc"
     gpg --batch --with-colons --list-keys "$KEY_ID" |
-        awk -F: '/^fpr:/{print $10; exit}' > "$SITE/keys/$KEYRING.fingerprint"
+        awk -F: '/^fpr:/{print $10; exit}' > "$SITE/archive-keyring.fingerprint.txt"
+    chmod 0644 "$SITE/archive-keyring.gpg" "$SITE/archive-keyring.asc" \
+        "$SITE/archive-keyring.fingerprint.txt"
 
-    echo "Signed $SITE/dists/$SUITE/InRelease with $(cat "$SITE/keys/$KEYRING.fingerprint")"
+    echo "Signed $SITE/dists/$SUITE/InRelease with $(cat "$SITE/archive-keyring.fingerprint.txt")"
 
     if command -v gpgv >/dev/null 2>&1; then
-        gpgv --keyring "$SITE/keys/$KEYRING.gpg" "$SITE/dists/$SUITE/InRelease"
+        gpgv --keyring "$SITE/archive-keyring.gpg" "$SITE/dists/$SUITE/InRelease"
         echo "Signature verified with gpgv"
     fi
 else
+    rm -f "$SITE/dists/$SUITE/InRelease" "$SITE/dists/$SUITE/Release.gpg"
     echo "warning: repository generated without a signature" >&2
+fi
+
+# --------------------------------------------------------------- deb822 source
+
+if [ -n "$SOURCES_NAME" ] && [ -n "$BASE_URL" ]; then
+    template="$ROOT/packaging/$SOURCES_NAME.sources"
+    if [ -f "$template" ]; then
+        # The checked-in template is the reference users read in the repository,
+        # so publish it verbatim apart from the URI that identifies the site.
+        sed 's|^URIs:.*|URIs: '"$BASE_URL"'|' "$template" > "$SITE/$SOURCES_NAME.sources"
+    else
+        cat > "$SITE/$SOURCES_NAME.sources" <<EOF
+Types: deb
+URIs: $BASE_URL
+Suites: $SUITE
+Components: main
+Architectures: all
+Signed-By: /etc/apt/keyrings/$SOURCES_NAME.gpg
+EOF
+    fi
+    chmod 0644 "$SITE/$SOURCES_NAME.sources"
+    echo "Wrote $SITE/$SOURCES_NAME.sources for $BASE_URL"
 fi
 
 echo "Repository ready in $SITE"

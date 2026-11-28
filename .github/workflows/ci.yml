@@ -53,11 +53,23 @@ jobs:
       - name: Generate an unsigned APT repository
         run: |
           deb=$(ls build/cinnamon-applet-colour-calendar_*_all.deb)
-          bash scripts/make-apt-repo.sh --site build/site --deb "$deb"
+          bash scripts/make-apt-repo.sh --site build/site --deb "$deb" \
+            --sources-name colour-calendar \
+            --base-url "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
 
-      - name: Check that apt can read the repository
+      - name: Check the published .sources template
         run: |
-          echo "deb [trusted=yes] file://$PWD/build/site stable main" | sudo tee /etc/apt/sources.list.d/colour-calendar-test.list
+          diff -u packaging/colour-calendar.sources build/site/colour-calendar.sources
+
+      - name: Check that apt can read the deb822 source
+        run: |
+          # The CI repository is unsigned, so drop the signed-by key and trust
+          # the local directory. The rest of the file is what users download.
+          grep -v '^Signed-By:' build/site/colour-calendar.sources |
+            sed "s|^URIs:.*|URIs: file://$PWD/build/site|" > /tmp/colour-calendar.sources
+          echo "Trusted: yes" >> /tmp/colour-calendar.sources
+          cat /tmp/colour-calendar.sources
+          sudo install -m 0644 /tmp/colour-calendar.sources /etc/apt/sources.list.d/colour-calendar.sources
           sudo apt-get -o APT::Sandbox::User=root update
           apt-cache policy cinnamon-applet-colour-calendar | tee /tmp/policy.txt
           grep -q "Candidate: " /tmp/policy.txt

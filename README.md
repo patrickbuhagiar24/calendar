@@ -35,36 +35,88 @@ repository, so the applet is installed and updated with `apt` only.
   6.x). The package declares `Depends: cinnamon (>= 6.0)`.
 - `apt` - the package is installed from the signed repository described below.
 
-## Install with apt
+## Install on Linux Mint with apt
 
-### 1. Add the signed repository (once)
+The applet is distributed only as a Debian package served from an APT repository that GitHub
+Actions publishes to the project website on every push to `main`. The repository is
+architecture independent (`Architecture: all`), so the same package runs on every supported
+Mint release, and every `InRelease` file is signed with a key that only exists as the
+`GPG_PRIVATE_KEY` secret in this repository.
 
-```bash
-sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://patrickbuhagiar24.github.io/calendar/keys/colour-calendar-archive-keyring.gpg \
-  | sudo tee /etc/apt/keyrings/colour-calendar-archive-keyring.gpg >/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/colour-calendar-archive-keyring.gpg] https://patrickbuhagiar24.github.io/calendar stable main" \
-  | sudo tee /etc/apt/sources.list.d/colour-calendar.list
-sudo apt update
+You need `bash`, `curl` and `gpg` (package `gnupg`, installed by default on Mint). Do not copy
+individual files from the web page into `/usr/share/cinnamon/applets`: the package is the only
+supported installation.
+
+### 1. Write down the signing key fingerprint
+
+The full 40-character fingerprint of the current signing key is
+
+```text
+EC23C0FDC266D3A8C725A3B8E609FE7E834A9588
 ```
 
-The keyring is the public half of the key that signs the repository, and `signed-by` makes apt
-verify every download against it. The signing key itself never leaves GitHub Actions secrets.
-
-To check the key before trusting it, compare the fingerprint printed by
-
-```bash
-gpg --show-keys /etc/apt/keyrings/colour-calendar-archive-keyring.gpg
-```
-
-with the one published at
-`https://patrickbuhagiar24.github.io/calendar/keys/colour-calendar-archive-keyring.fingerprint`.
-
-### 2. Install the applet
+Confirm it through a channel that is independent of the repository website - the maintainer, a
+signed message, or a copy of this `README.md` obtained from the git history - before you type it
+in step 2. The script downloads the keyring and then refuses to install anything unless the
+fingerprint you type matches the key it actually downloaded, so a compromised download cannot
+silently replace the key. The same value is printed by
 
 ```bash
-sudo apt install cinnamon-applet-colour-calendar
+gpg --show-keys /etc/apt/keyrings/colour-calendar.gpg
 ```
+
+after installation, and it is also published as
+`https://patrickbuhagiar24.github.io/calendar/archive-keyring.fingerprint.txt` (use that copy
+only to cross-check, never as your only source).
+
+### 2. Install the repository and the applet
+
+Run this block as your normal user; `sudo` asks for your password when needed. Nothing is
+written outside a temporary directory unless the fingerprint check passes.
+
+<!--install:start-->
+```bash
+(
+  set -euo pipefail
+  tmpdir=$(mktemp -d)
+  trap 'rm -rf "$tmpdir"' EXIT
+
+  curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+    --output "$tmpdir/archive-keyring.gpg" \
+    https://patrickbuhagiar24.github.io/calendar/archive-keyring.gpg
+
+  fingerprint=$(gpg --batch --with-colons --show-keys "$tmpdir/archive-keyring.gpg" |
+    awk -F: '$1 == "fpr" { print $10; exit }')
+  [[ $fingerprint =~ ^[A-F0-9]{40}$ ]] ||
+    { echo 'The downloaded keyring has no usable signing key.' >&2; exit 1; }
+
+  printf 'Downloaded signing key: %s\n' "$fingerprint"
+  read -r -p 'Enter the independently verified fingerprint: ' expected
+  expected=${expected//[[:space:]]/}
+  [[ ${expected^^} == "$fingerprint" ]] ||
+    { echo 'Fingerprints differ; nothing was installed.' >&2; exit 1; }
+
+  curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+    --output "$tmpdir/colour-calendar.sources" \
+    https://patrickbuhagiar24.github.io/calendar/colour-calendar.sources
+
+  sudo install -d -m 0755 /etc/apt/keyrings
+  sudo install -m 0644 "$tmpdir/archive-keyring.gpg" /etc/apt/keyrings/colour-calendar.gpg
+  sudo install -m 0644 "$tmpdir/colour-calendar.sources" /etc/apt/sources.list.d/colour-calendar.sources
+  sudo apt update
+  sudo apt install cinnamon-applet-colour-calendar
+)
+```
+<!--install:end-->
+
+The block installs two files:
+
+| File | Purpose |
+| --- | --- |
+| `/etc/apt/keyrings/colour-calendar.gpg` | the public half of the signing key |
+| `/etc/apt/sources.list.d/colour-calendar.sources` | the deb822 source: `URIs: https://patrickbuhagiar24.github.io/calendar`, `Suites: stable`, `Components: main`, `Architectures: all`, `Signed-By: /etc/apt/keyrings/colour-calendar.gpg` |
+
+Both are plain configuration files: delete them to remove the repository again.
 
 ### 3. Add it to the panel
 
@@ -72,6 +124,19 @@ Right-click the panel, choose **Applets**, select **Colour Calendar** and press 
 
 If the applet does not appear in the list, restart Cinnamon once (`Ctrl+Alt+Esc`, or log out and
 back in) so that it rescans `/usr/share/cinnamon/applets`.
+
+### Coming from an earlier revision
+
+The first published revision used a one-line `deb` entry in
+`/etc/apt/sources.list.d/colour-calendar.list` and served the keyring from `/keys/`. That layout
+is gone. Remove the old entry before adding the repository again; the package itself does not
+need to be reinstalled:
+
+```bash
+sudo rm -f /etc/apt/sources.list.d/colour-calendar.list \
+  /etc/apt/keyrings/colour-calendar-archive-keyring.gpg
+sudo apt update
+```
 
 ## Updating and removing
 
@@ -171,7 +236,7 @@ A package built on your own machine is installed with `apt` as well, so dependen
 and the package is registered exactly like a repository install:
 
 ```bash
-sudo apt install ./build/cinnamon-applet-colour-calendar_1.0.0_all.deb
+sudo apt install ./build/cinnamon-applet-colour-calendar_*_all.deb
 ```
 
 ## Build from source
@@ -182,28 +247,32 @@ The build only needs `dpkg` and `python3`, which are part of a standard Linux Mi
 git clone https://github.com/patrickbuhagiar24/calendar.git
 cd calendar
 bash scripts/build-deb.sh
-sudo apt install ./build/cinnamon-applet-colour-calendar_1.0.0_all.deb
+sudo apt install ./build/cinnamon-applet-colour-calendar_*_all.deb
 ```
 
 `scripts/build-deb.sh` stages the applet in `build/root`, fills in `packaging/control` and calls
 `dpkg-deb --build`, so the result is the same package that the publishing workflow puts into the
 APT repository.
 
-To rebuild the APT repository locally (unsigned, useful for testing):
+To rebuild the APT repository locally (unsigned, useful for testing), including the deb822 source
+file the instructions download:
 
 ```bash
-bash scripts/make-apt-repo.sh --site build/site --deb build/cinnamon-applet-colour-calendar_1.0.0_all.deb
+bash scripts/make-apt-repo.sh --site build/site \
+  --deb build/cinnamon-applet-colour-calendar_*_all.deb \
+  --sources-name colour-calendar \
+  --base-url "file://$PWD/build/site"
 ```
 
 With `--key-id <fingerprint>` and `--passphrase <passphrase>` the repository is signed the same way
-as in CI.
+as in CI. `docs/PACKAGING.md` describes the published layout and the workflows in detail.
 
 ## Repository layout
 
 | Path | What it contains |
 | --- | --- |
 | `applet/colour-calendar@patrickbuhagiar24/` | The applet: `applet.js`, `calendar.js` (date logic), `palettes.js` (colour roles and schemes), `settings-schema.json`, `stylesheet.css`, `metadata.json` |
-| `packaging/` | `control`, `changelog` and `copyright` used to build the package |
+| `packaging/` | `control`, `changelog`, `copyright` and the published `colour-calendar.sources` template |
 | `scripts/` | `build-deb.sh`, `make-apt-repo.sh`, `apt_repo.py` and `publish-apt-repo.sh` |
 | `pages/` | Landing page template published on GitHub Pages |
 | `docs/` | Preview image and packaging documentation |

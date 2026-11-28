@@ -88,7 +88,9 @@ class ColcalApplet extends Applet.Applet {
         super(orientation, panelHeight, instanceId);
 
         this._orientation = orientation;
-        this._panelHeight = panelHeight;
+        /* Applet.Applet defines _panelHeight as a getter only, so the value
+         * handed to main() is kept in our own field. */
+        this._panelHeightPx = panelHeight;
 
         this._viewMonth = null;
         this._clockSourceId = 0;
@@ -200,7 +202,7 @@ class ColcalApplet extends Applet.Applet {
     }
 
     _iconSize() {
-        let size = Math.round((this._panelHeight || 40) * 0.55);
+        let size = Math.round((this._panelHeightPx || 40) * 0.55);
         return Math.max(16, Math.min(28, size));
     }
 
@@ -843,6 +845,11 @@ class ColcalApplet extends Applet.Applet {
     on_applet_middle_clicked(event) {
         this._viewMonth = null;
         if (this.menu.isOpen) this._renderPopup();
+    }
+
+    on_panel_height_changed() {
+        if (this.panel) this._panelHeightPx = this._panelHeight;
+        this._applyTokenStyles();
     }
 
     on_orientation_changed(orientation) {

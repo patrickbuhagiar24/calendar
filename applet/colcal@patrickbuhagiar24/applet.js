@@ -105,11 +105,15 @@ const HEADER_TOKEN_ROLES = {
 /* Pieces the format builder can insert between tokens. */
 const BUILDER_SEPARATORS = [
     ["space", " "],
-    [",", ","],
-    [".", "."],
     ["-", "-"],
     ["/", "/"],
     [":", ":"]
+];
+
+/* The symbol chip opens these. */
+const BUILDER_SYMBOLS = [
+    ",", ".", "?", "!", ";", "\\", "[", "]", "_", "+", "*", "|",
+    "@", "#", "%", "&", "=", "~", "\"", "'", "(", ")", "<", ">"
 ];
 
 const DEFAULT_PANEL_FORMAT = "{weekday-short}, {day} {month-short}";
@@ -173,6 +177,7 @@ class ColcalApplet extends Applet.Applet {
         this._showBuilder = false;
         this._builderValue = null;
         this._builderSelection = null;
+        this._showSymbols = false;
 
         this.setAllowedLayout(Applet.AllowedLayout.BOTH);
 
@@ -796,7 +801,7 @@ class ColcalApplet extends Applet.Applet {
         }), { y_align: St.Align.MIDDLE, y_fill: false });
 
         title.add(new St.Label({
-            text: "click a piece to colour it, < and > move it",
+            text: "click a piece to colour it, left and right move it",
             style_class: "cc-builder-hint",
             style: this._colourStyle("otherMonthCell"),
             x_expand: true,
@@ -824,7 +829,7 @@ class ColcalApplet extends Applet.Applet {
                     this._builderSelection.type === "token" &&
                     this._builderSelection.value === token;
 
-                row.add(this._makeChip("{" + token + "}", () => this._pickToken(token), picked), { x_expand: true });
+                row.add(this._makeChip(token, () => this._pickToken(token), picked), { x_expand: true });
             }
 
             box.add(row, { x_expand: true });
@@ -841,7 +846,13 @@ class ColcalApplet extends Applet.Applet {
             separatorRow.add(this._makeChip(BUILDER_SEPARATORS[i][0], () => this._pickSeparator(piece, kind), picked),
                 { x_expand: true });
         }
+        separatorRow.add(this._makeChip("symbol", () => {
+            this._showSymbols = !this._showSymbols;
+            this._renderPopup();
+        }, this._showSymbols), { x_expand: true });
         box.add(separatorRow, { x_expand: true });
+
+        if (this._showSymbols) box.add(this._buildSymbols(), { x_expand: true });
 
         if (this._builderSelection) box.add(this._buildAppearance(), { x_expand: true });
 
@@ -918,6 +929,35 @@ class ColcalApplet extends Applet.Applet {
         return box;
     }
 
+    /* The symbols the "symbol" chip offers, ten to a row. */
+    _buildSymbols() {
+        let box = new St.BoxLayout({
+            vertical: true,
+            style_class: "cc-symbols",
+            x_expand: true
+        });
+
+        let perRow = 10;
+        for (let start = 0; start < BUILDER_SYMBOLS.length; start += perRow) {
+            let row = new St.BoxLayout({ vertical: false, style_class: "cc-chip-row", x_expand: true });
+
+            for (let i = start; i < Math.min(start + perRow, BUILDER_SYMBOLS.length); i++) {
+                let piece = BUILDER_SYMBOLS[i];
+                let kind = Calendar.separatorKind(piece);
+
+                row.add(this._makeChip(piece, () => this._pickSeparator(piece, kind)), { x_expand: true });
+            }
+
+            for (let i = BUILDER_SYMBOLS.length - start; i < perRow; i++) {
+                row.add(new St.Label({ text: "" }), { x_expand: true });
+            }
+
+            box.add(row, { x_expand: true });
+        }
+
+        return box;
+    }
+
     /* One entry per piece of the current format, in order. */
     _formatPieces() {
         let segments = Calendar.parseSegments(this.panelFormat);
@@ -929,7 +969,7 @@ class ColcalApplet extends Applet.Applet {
 
             if (segment.type === "token") {
                 pieces.push({
-                    label: "{" + segment.name + "}",
+                    label: segment.name,
                     selection: {
                         type: "token",
                         value: segment.name,
@@ -1093,8 +1133,8 @@ class ColcalApplet extends Applet.Applet {
                 style_class: "cc-chip-row",
                 x_expand: true
             });
-            order.add(this._makeChip("<", () => this._moveSelected(-1)), { x_expand: true });
-            order.add(this._makeChip(">", () => this._moveSelected(1)), { x_expand: true });
+            order.add(this._makeChip("left", () => this._moveSelected(-1)), { x_expand: true });
+            order.add(this._makeChip("right", () => this._moveSelected(1)), { x_expand: true });
             order.add(this._makeChip("Delete", () => this._deleteSelected()), { x_expand: true });
             box.add(order, { x_expand: true });
 
@@ -1118,8 +1158,8 @@ class ColcalApplet extends Applet.Applet {
                 style_class: "cc-chip-row",
                 x_expand: true
             });
-            order.add(this._makeChip("<", () => this._moveSelected(-1)), { x_expand: true });
-            order.add(this._makeChip(">", () => this._moveSelected(1)), { x_expand: true });
+            order.add(this._makeChip("left", () => this._moveSelected(-1)), { x_expand: true });
+            order.add(this._makeChip("right", () => this._moveSelected(1)), { x_expand: true });
             order.add(this._makeChip("Delete", () => this._deleteSelected()), { x_expand: true });
             order.add(this._makeChip("Clear", () => {
                 this._builderSelection = null;
@@ -1179,7 +1219,8 @@ class ColcalApplet extends Applet.Applet {
     }
 
     _pieceLabel(selection) {
-        if (selection.type === "token") return "{" + selection.value + "}";
+        if (selection.type === "token") return selection.value;
+        if (selection.value === " ") return "space";
         return "'" + selection.value + "'";
     }
 

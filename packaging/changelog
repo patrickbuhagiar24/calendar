@@ -1,3 +1,18 @@
+cinnamon-applet-colcal (1.0.18) stable; urgency=medium
+
+  * Every chip is labelled with its name and no braces: "day" instead of
+    "{day}", "month-num-2" instead of "{month-num-2}".
+  * The symbols live behind one "symbol" chip that opens a grid with comma,
+    full stop, question mark, exclamation mark, semicolon, backslash, brackets,
+    underscore, plus, asterisk, pipe, at, hash, percent, ampersand, equals,
+    tilde, quotes, parentheses and angle brackets.  A symbol adds the character
+    and nothing else.
+  * The move chips say "left" and "right", so a < or > symbol is not confused
+    with them.  The settings list offers the same symbols and labels its tokens
+    by name.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 29 Nov 2026 10:30:00 +0000
+
 cinnamon-applet-colcal (1.0.17) stable; urgency=medium
 
   * The comma and the full stop chips add the character and nothing else.  They

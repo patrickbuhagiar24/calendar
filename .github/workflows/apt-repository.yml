@@ -1,8 +1,8 @@
 name: APT repository
 
-# Builds the package, adds it to the signed APT repository and publishes the
-# repository on GitHub Pages.  Every run rebuilds the repository from scratch
-# and mirrors the result to the gh-pages branch.
+# Builds the package, adds it to the signed APT repository and publishes that
+# repository on GitHub Pages.  Every run rebuilds the site from scratch; the
+# Pages artifact is the only copy, there is no gh-pages branch.
 
 on:
   push:
@@ -14,11 +14,10 @@ concurrency:
   group: apt-repository
   cancel-in-progress: false
 
-# The token is read-only unless a workflow asks for more, so the publishing
-# job requests exactly what it needs: writing the gh-pages branch and
-# deploying the site.
+# The token is read-only unless a workflow asks for more, so the job asks for
+# exactly what publishing through Pages needs and nothing else.
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -64,7 +63,6 @@ jobs:
           sudo install -m 0644 site/archive-keyring.gpg /etc/apt/keyrings/colcal.gpg
           sed "s|^URIs:.*|URIs: file://$PWD/site|" site/colcal.sources |
             sudo tee /etc/apt/sources.list.d/colcal.sources >/dev/null
-          sudo rm -f /etc/apt/sources.list.d/colcal.list
           cat /etc/apt/sources.list.d/colcal.sources
           sudo apt-get -o APT::Sandbox::User=root update
           apt-cache policy cinnamon-applet-colcal | tee /tmp/policy.txt
@@ -72,19 +70,6 @@ jobs:
           cd /tmp && apt-get download cinnamon-applet-colcal
           ls -l /tmp/cinnamon-applet-colcal_*.deb
           dpkg-deb --field /tmp/cinnamon-applet-colcal_*.deb Package Version Architecture
-
-      - name: Update the gh-pages branch
-        run: |
-          git worktree add --detach "$RUNNER_TEMP/pages-tree"
-          cd "$RUNNER_TEMP/pages-tree"
-          git checkout --orphan gh-pages
-          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          rsync -a --exclude .git "$GITHUB_WORKSPACE/site/" ./
-          git add -A
-          git -c user.name="github-actions[bot]" \
-              -c user.email="github-actions[bot]@users.noreply.github.com" \
-              commit -m "Publish the Colcal APT repository"
-          git push origin HEAD:gh-pages --force
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6

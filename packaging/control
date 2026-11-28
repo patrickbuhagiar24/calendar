@@ -17,11 +17,12 @@ Description: fully colourable calendar applet for Cinnamon
  The panel format understands 30 tokens following the Cinnamon strftime
  reference, including weekday names and numbers, day of the year, ISO, Sunday
  based and Monday based week numbers, hour, minute, second, AM/PM, time zone,
- and local date and time.  The font size and weight can be set per token, so a
- short weekday can be small and grey while the day number is large and bold.
+ and local date and time.  Every piece of the format carries its own colour,
+ size and weight, so a short weekday can be small and grey while the day number
+ is large and bold.
  .
- Five colour schemes are included (Mint dark, Mint light, Solarized dark, Nord
- and the Cinnamon theme) and the "Colour every part myself" switch lets you set
- every colour by hand, so the calendar can either blend into the desktop or
- stand out from it. Holidays are highlighted from a simple text list and can
+ Every part of the applet has one colour setting and there are no schemes, so
+ changing a colour changes that part and nothing else; a piece of the format
+ can also name a colour of its own (yellow, red, blue and nine more) without
+ touching the rest. Holidays are highlighted from a simple text list and can
  repeat every year.

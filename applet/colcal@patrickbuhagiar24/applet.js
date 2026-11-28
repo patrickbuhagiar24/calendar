@@ -108,9 +108,6 @@ const DEFAULT_PANEL_FORMAT = "{weekday-short}, {day} {month-short}";
 /* A piece with no appearance of its own: the role colour, the panel font. */
 const LOOK_DEFAULTS = { colour: "theme", size: 0, weight: "theme" };
 
-/* How many "Custom" colours a piece can point at. */
-const PIECE_COLOUR_SLOTS = 6;
-
 /* Panel text position, as the settings window spells it. */
 const PANEL_ALIGN = { left: "left", center: "center", right: "right" };
 
@@ -174,13 +171,8 @@ class ColcalApplet extends Applet.Applet {
         settings.bind("panel-font-weight", "panelFontWeight", () => this._applyPanelStyle());
         settings.bind("panel-text-align", "panelTextAlign", () => this._onPanelChanged());
 
-        /* Colours a piece can be set to directly, whatever the scheme is. */
-        for (let i = 1; i <= PIECE_COLOUR_SLOTS; i++) {
-            settings.bind("piece-colour-" + i, "pieceColour" + i, () => this._applyTokenStyles());
-        }
-
-        settings.bind("colour-scheme", "colourScheme", () => this._refreshPalette());
-        settings.bind("custom-colours", "customColours", () => this._refreshPalette());
+        /* One colour setting per role: the applet is drawn with exactly these
+         * colours, there is no scheme on top of them. */
         for (let i = 0; i < Palettes.ROLES.length; i++) {
             let role = Palettes.ROLES[i];
             let key = Palettes.CUSTOM_COLOUR_KEYS[role];
@@ -207,15 +199,8 @@ class ColcalApplet extends Applet.Applet {
         return values;
     }
 
-    /* "Colour every part myself" wins over the scheme.  A settings file that
-     * still carries the old "custom" scheme value keeps working. */
-    _schemeName() {
-        if (this.customColours) return "custom";
-        return this.colourScheme;
-    }
-
     _refreshPalette() {
-        let raw = Palettes.resolve(this._schemeName(), this._customColourValues());
+        let raw = Palettes.resolve(this._customColourValues());
         let palette = {};
 
         for (let i = 0; i < Palettes.ROLES.length; i++) {
@@ -491,23 +476,26 @@ class ColcalApplet extends Applet.Applet {
         }
     }
 
-    /* The colour of a role, or of one of the six custom piece colours.  A
-     * custom colour is not part of the palette: it is whatever the user picked,
-     * in every colour scheme. */
-    _pieceColour(role, fallbackRole) {
-        if (role && role.indexOf("custom") === 0) {
-            let slot = Number(role.slice(6));
-            let colour = null;
-
-            if (slot >= 1 && slot <= PIECE_COLOUR_SLOTS) {
-                colour = Calendar.normalizeColour(this["pieceColour" + slot]);
-            }
-
-            if (colour) return colour;
+    /* The colour of one piece.
+     *
+     * A row of the format can name a colour ("#ffd166" for yellow), in which
+     * case that is the colour of the piece and no role is involved.  "theme"
+     * means "the colour the piece would have on its own", which is the colour
+     * of its role.  A role name is still honoured, for a settings file written
+     * before the colours were listed by name. */
+    _pieceColour(colour, fallbackRole) {
+        if (!colour || colour === "theme" || colour === "default") {
             return this._palette[fallbackRole];
         }
 
-        return this._palette[role];
+        let named = Calendar.normalizeColour(colour);
+        if (named) return named;
+
+        if (this._palette[colour] !== undefined && this._palette[colour] !== null) {
+            return this._palette[colour];
+        }
+
+        return this._palette[fallbackRole];
     }
 
     _colourStyle(role) {

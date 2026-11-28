@@ -687,12 +687,12 @@ check(dotEntry !== undefined && dotEntry.role === "panelDot", "full stop is its 
 check(applet._tokenLabels.filter((entry) => entry.role === "panelText").length === 2,
     "the spaces stay in the plain text role");
 
-applet._settings.setValue("custom-colours", true);
 applet._settings.setValue("custom-panel-comma-colour", "#ff0000");
 applet._settings.setValue("custom-panel-dot-colour", "#00ff00");
 check(commaEntry.label.style.indexOf("#ff0000") !== -1, "the comma can be coloured on its own");
 check(dotEntry.label.style.indexOf("#00ff00") !== -1, "the full stop can be coloured on its own");
-applet._settings.setValue("custom-colours", false);
+applet._settings.setValue("custom-panel-comma-colour", "#e8eaed");
+applet._settings.setValue("custom-panel-dot-colour", "#e8eaed");
 
 setPanelFormat( "{year}|{month-num}");
 let pipeEntry = applet._tokenLabels.find((entry) => entry.label.text === "|");
@@ -735,33 +735,39 @@ const tinyEntry = applet._tokenLabels.find((entry) => entry.token === "day");
 check(tinyEntry.label.style.indexOf("font-size: 10%") !== -1, "a tiny size stops at ten percent");
 setPanelFormat( "{weekday-short} {day} {month-short}");
 
-/* A piece can be set to a custom colour of its own, in any colour scheme. */
-applet._settings.setValue("colour-scheme", "mint-dark");
+/* A piece can name a colour of its own instead of taking its role colour. */
 setPanelRows([
     { piece: "{weekday-short}" },
     { piece: "," },
     { piece: " " },
-    { piece: "{day}", colour: "custom1" },
+    { piece: "{day}", colour: "#ffd166" },
     { piece: " " },
-    { piece: "{month-short}", colour: "custom2" }
+    { piece: "{month-short}", colour: "#3b82f6" }
 ]);
 
-const customOne = applet._tokenLabels.find((entry) => entry.token === "day");
-const customTwo = applet._tokenLabels.find((entry) => entry.token === "month-short");
-check(customOne.label.style.indexOf("#e8eaed") !== -1, "a custom colour has a default");
-applet._settings.setValue("piece-colour-1", "#ff00ff");
-check(customOne.label.style.indexOf("#ff00ff") !== -1,
-    "a piece set to a custom colour takes that colour");
-check(customTwo.label.style.indexOf("#e8eaed") !== -1,
-    "each custom colour slot is separate");
-applet._settings.setValue("piece-colour-2", "#00ffff");
-check(customTwo.label.style.indexOf("#00ffff") !== -1, "the second slot is picked up too");
-check(customOne.label.style.indexOf("#00ffff") === -1, "the slots do not leak into each other");
-applet._settings.setValue("piece-colour-1", "not a colour");
-check(customOne.label.style.indexOf("#ffffff") !== -1,
-    "an invalid custom colour falls back to the role colour");
-applet._settings.setValue("piece-colour-1", "#e8eaed");
-applet._settings.setValue("piece-colour-2", "#e8eaed");
+const yellowEntry = applet._tokenLabels.find((entry) => entry.token === "day");
+const blueEntry = applet._tokenLabels.find((entry) => entry.token === "month-short");
+check(yellowEntry.label.style.indexOf("#ffd166") !== -1,
+    "a piece set to yellow is drawn in yellow");
+check(blueEntry.label.style.indexOf("#3b82f6") !== -1, "another piece can be blue");
+check(yellowEntry.label.style.indexOf("#3b82f6") === -1, "the two pieces do not share a colour");
+
+/* The named colour wins over the role colour of the panel, whatever that is. */
+applet._settings.setValue("custom-panel-day-colour", "#123456");
+check(yellowEntry.label.style.indexOf("#ffd166") !== -1,
+    "a named colour is not overridden by the role colour");
+setPanelRows([{ piece: "{day}" }]);
+check(applet._tokenLabels[0].label.style.indexOf("#123456") !== -1,
+    "a piece with no colour of its own follows its role");
+applet._settings.setValue("custom-panel-day-colour", "#ffffff");
+
+/* A colour that is neither a name nor a role falls back to the role colour. */
+setPanelRows([{ piece: "{day}", colour: "not a colour" }]);
+check(applet._tokenLabels[0].label.style.indexOf("#ffffff") !== -1,
+    "an unknown colour falls back to the role colour");
+setPanelRows([{ piece: "{day}", colour: "panelMonth" }]);
+check(applet._tokenLabels[0].label.style.indexOf("#9aa0a6") !== -1,
+    "a role name written by an older version still works");
 setPanelFormat( "{weekday-short} {day} {month-short}");
 
 /* Rows that only carry a piece fall back to the theme look. */
@@ -843,7 +849,6 @@ applet._settings.setValue("time-format", "%H:%M:%S");
 check(clockBefore >= 0, "clock timers are replaced, not stacked");
 
 /* Hour, minute, second and AM/PM have their own colour roles. */
-applet._settings.setValue("custom-colours", true);
 setPanelFormat( "{hour-24}{minute}{second}{ampm}{weekday-num}{day-of-year}");
 applet._settings.setValue("custom-panel-hour-colour", "#ff0000");
 applet._settings.setValue("custom-panel-minute-colour", "#00ff00");
@@ -858,31 +863,22 @@ equal(roleOf("weekday-num"), "panelWeekday", "the weekday number uses the weekda
 equal(roleOf("day-of-year"), "panelDay", "the day of the year uses the day colour");
 check(applet._tokenLabels.find((entry) => entry.token === "hour-24").label.style.indexOf("#ff0000") !== -1,
     "the hour can be coloured on its own");
-applet._settings.setValue("custom-colours", false);
+applet._settings.setValue("custom-panel-hour-colour", "#e8eaed");
+applet._settings.setValue("custom-panel-minute-colour", "#e8eaed");
+applet._settings.setValue("custom-panel-second-colour", "#e8eaed");
+applet._settings.setValue("custom-panel-ampm-colour", "#9aa0a6");
 setPanelFormat( "{weekday-short}, {day} {month-short}");
 
-/* Colour schemes. */
-Palettes.SCHEMES.forEach((scheme) => {
-    applet._settings.setValue("colour-scheme", scheme);
-    check(typeof applet._palette.dayCell === "string" || applet._palette.dayCell === null,
-        "scheme " + scheme + " resolves a day colour");
-});
-
-applet._settings.setValue("colour-scheme", "theme");
-check(applet._palette.dayCell === null, "theme scheme inherits all colours");
-check(applet._tokenLabels[0].label.style === "", "theme scheme leaves panel labels unstyled");
-
-applet._settings.setValue("custom-colours", true);
-check(applet._palette.dayCell === "#e8eaed", "the colour-everything switch uses custom colour settings");
+/* Every colour is a setting of its own: there is no scheme on top. */
+equal(Object.keys(applet._palette).length, Palettes.ROLES.length, "the palette is one colour per role");
+equal(applet._palette.dayCell, "#e8eaed", "a role starts at its default colour");
 applet._settings.setValue("custom-day-cell-colour", "#123456");
-equal(applet._palette.dayCell, "#123456", "custom colours are picked up when they change");
-
+equal(applet._palette.dayCell, "#123456", "a colour change is picked up at once");
 applet._settings.setValue("custom-day-cell-colour", "not a colour");
-check(applet._palette.dayCell === null, "invalid custom colours fall back to the theme");
+check(applet._palette.dayCell === null, "an invalid colour falls back to the theme");
 applet._settings.setValue("custom-day-cell-colour", "#e8eaed");
-
-applet._settings.setValue("custom-colours", false);
-applet._settings.setValue("colour-scheme", "mint-dark");
+check(applet._tokenLabels[0].label.style.indexOf("#9aa0a6") !== -1,
+    "the panel labels are drawn in the role colours");
 
 /* Popup rendering: an events box on the left, the calendar on the right. */
 applet.on_applet_clicked({});

@@ -58,7 +58,8 @@ check(Array.isArray(Calendar.TOKEN_NAMES), "calendar.js exports TOKEN_NAMES");
 check(Array.isArray(Palettes.ROLES), "palettes.js exports ROLES");
 check(typeof Palettes.CUSTOM_COLOUR_KEYS === "object", "palettes.js exports CUSTOM_COLOUR_KEYS");
 check(typeof Palettes.resolve === "function", "palettes.js exports resolve()");
-check(Array.isArray(Palettes.SCHEMES), "palettes.js exports SCHEMES");
+check(typeof Palettes.DEFAULTS === "object", "palettes.js exports DEFAULTS");
+check(!("SCHEMES" in Palettes), "there are no colour schemes to resolve");
 
 /* -------------------------------------------------------------------- dates */
 
@@ -231,42 +232,32 @@ equal(Calendar.parseSegments("{nope}").length, 1, "an unknown token is still a t
 
 /* ---------------------------------------------------------------- palettes */
 
-check(Palettes.SCHEMES.length >= 6, "at least six colour schemes are offered");
-check(Palettes.SCHEMES.indexOf("custom") !== -1, "custom scheme is offered");
-check(Palettes.SCHEMES.indexOf("theme") !== -1, "theme scheme is offered");
-
 Palettes.ROLES.forEach((role) => {
-    check(typeof Palettes.CUSTOM_COLOUR_KEYS[role] === "string", "role " + role + " has a custom colour setting");
+    check(typeof Palettes.CUSTOM_COLOUR_KEYS[role] === "string", "role " + role + " has a colour setting");
+    check(Calendar.normalizeColour(Palettes.DEFAULTS[role]) !== null,
+        "role " + role + " has a default colour");
 });
 
 Object.keys(Palettes.CUSTOM_COLOUR_KEYS).forEach((role) => {
     check(Palettes.ROLES.indexOf(role) !== -1, "custom colour setting " + role + " maps to a known role");
 });
 
-Palettes.SCHEMES.forEach((scheme) => {
-    if (scheme === "custom") return;
-    let palette = Palettes.resolve(scheme, {});
-    Palettes.ROLES.forEach((role) => {
-        check(Object.prototype.hasOwnProperty.call(palette, role), scheme + " defines role " + role);
-        let colour = Calendar.normalizeColour(palette[role]);
-        if (palette[role] !== null) {
-            check(colour !== null, scheme + " role " + role + " is a valid colour (" + palette[role] + ")");
-        }
-    });
-});
-
-let themePalette = Palettes.resolve("theme", {});
+/* The palette is the settings, role by role, with the defaults behind them. */
+let defaultPalette = Palettes.resolve({});
 Palettes.ROLES.forEach((role) => {
-    equal(themePalette[role], null, "theme scheme leaves " + role + " to the theme");
+    equal(defaultPalette[role], Palettes.DEFAULTS[role], "the default palette colours " + role);
+    let colour = Calendar.normalizeColour(defaultPalette[role]);
+    check(colour !== null, "the default colour of " + role + " is valid (" + defaultPalette[role] + ")");
 });
 
-let customPalette = Palettes.resolve("custom", { panelDay: "#123456", grid: "red" });
-equal(customPalette.panelDay, "#123456", "custom scheme uses the custom value");
-equal(customPalette.grid, "red", "custom scheme uses the custom value for grid lines");
-equal(customPalette.panelText, null, "unset custom values fall back to the theme");
+let settingPalette = Palettes.resolve({ panelDay: "#123456", grid: "red" });
+equal(settingPalette.panelDay, "#123456", "a colour setting is used as it is set");
+equal(settingPalette.grid, "red", "a colour setting can be any value the applet accepts");
+equal(settingPalette.panelText, Palettes.DEFAULTS.panelText,
+    "a role that is not in the settings keeps its default");
 
-let unknownScheme = Palettes.resolve("does-not-exist", {});
-equal(unknownScheme.panelText, null, "unknown scheme falls back to the theme palette");
+let emptyPalette = Palettes.resolve(null);
+equal(emptyPalette.panelMonth, Palettes.DEFAULTS.panelMonth, "no settings at all gives the defaults");
 
 /* ------------------------------------------------------ the piece rows */
 
@@ -288,29 +279,19 @@ Calendar.TOKEN_NAMES.forEach((token) => {
         "no font weight setting for " + token);
 });
 
-/* The colour column offers the same choices the format builder did: the theme
- * colour plus one entry per colour role of the panel. */
-const panelRoles = Palettes.ROLES.filter((role) => role.indexOf("panel") === 0);
+/* The colour column offers the default and colours by name. */
 const colourValues = Object.values(rowColumns.colour.options);
-equal(colourValues.length, panelRoles.length + 7,
-    "the colour column offers every panel role and six custom colours");
-equal(colourValues[0], "theme", "the first colour choice is the theme");
-panelRoles.forEach((role) => {
-    check(colourValues.indexOf(role) !== -1, "the colour column offers " + role);
-});
-equal(rowColumns.colour.default, "theme", "a new row uses the theme colour");
+equal(colourValues.length, 13, "the column offers the default and twelve named colours");
+equal(colourValues[0], "theme", "the first colour choice is the default");
+equal(Object.keys(rowColumns.colour.options).join(","),
+    "Default,Red,Orange,Yellow,Green,Teal,Blue,Purple,Pink,Brown,Grey,White,Black",
+    "the colours are named the way they are read");
+equal(rowColumns.colour.default, "theme", "a new row uses the default colour");
 
-/* A piece can also be set to a colour of its own, which is a setting rather
- * than a palette role, so it works in every colour scheme. */
-const customSlots = colourValues.filter((value) => value.indexOf("custom") === 0);
-equal(customSlots.length, 6, "the colour column offers six custom colours");
-for (let i = 1; i <= 6; i++) {
-    const key = "piece-colour-" + i;
-    check(Object.prototype.hasOwnProperty.call(rowSchema, key), "schema defines " + key);
-    equal(rowSchema[key].type, "colorchooser", key + " is a colour chooser");
-    equal(rowSchema[key].dependency, undefined, key + " is not tied to the colour scheme switch");
-    check(Calendar.normalizeColour(rowSchema[key].default) !== null, key + " default is a colour");
-}
+colourValues.slice(1).forEach((value) => {
+    check(Calendar.normalizeColour(value) !== null, "the named colour " + value + " is a valid colour");
+});
+equal(new Set(colourValues).size, colourValues.length, "no two named colours share a value");
 
 /* The size is a percentage of the panel font, the weight the same four values
  * the panel font weight has. */
@@ -330,8 +311,7 @@ equal(align.default, "left", "the panel text starts on the left");
 const separatorRoles = ["panelComma", "panelDot", "panelDash", "panelSlash", "panelColon", "panelOtherSeparator"];
 separatorRoles.forEach((role) => {
     check(Palettes.ROLES.indexOf(role) !== -1, "palettes.js offers the " + role + " role");
-    check(Palettes.SCHEMES.every((scheme) => scheme === "custom" || scheme === "theme" ||
-        Palettes.presetFor(scheme)[role] !== undefined), "every preset colours " + role);
+    check(Calendar.normalizeColour(Palettes.DEFAULTS[role]) !== null, "the default colours " + role);
 });
 
 /* ------------------------------------------------------- schema consistency */
@@ -343,19 +323,18 @@ Palettes.ROLES.forEach((role) => {
     const key = Palettes.CUSTOM_COLOUR_KEYS[role];
     check(Object.prototype.hasOwnProperty.call(schema, key), "schema defines " + key);
     equal(schema[key].type, "colorchooser", key + " uses a colour chooser");
-    equal(schema[key].dependency, "custom-colours", key + " is only shown when colouring everything");
+    equal(schema[key].dependency, undefined, key + " is always shown");
     check(Calendar.normalizeColour(schema[key].default) !== null, key + " default is a valid colour");
+    equal(schema[key].default, Palettes.DEFAULTS[role], key + " starts at the default of " + role);
 });
 
 const colourSettings = settingsKeys.filter((key) => schema[key].type === "colorchooser");
-equal(colourSettings.length, Palettes.ROLES.length + 6,
-    "every colour chooser is either a palette role or one of the six custom piece colours");
+equal(colourSettings.length, Palettes.ROLES.length, "every colour chooser is backed by a palette role");
 
-/* The default palette of the applet must match the defaults in the schema. */
-Palettes.ROLES.forEach((role) => {
-    equal(Palettes.presetFor("mint-dark")[role], schema[Palettes.CUSTOM_COLOUR_KEYS[role]].default,
-        "custom default for " + role + " matches the Mint dark palette");
-});
+/* The scheme is gone: the settings are the palette, and the switch that used
+ * to turn them on is gone with it. */
+check(!("colour-scheme" in schema), "there is no colour scheme setting");
+check(!("custom-colours" in schema), "there is no colour-everything switch");
 
 /* Every token parses, and every token is a piece of the format. */
 equal(new Set(Calendar.TOKEN_NAMES).size, Calendar.TOKEN_NAMES.length, "token names are unique");

@@ -25,8 +25,8 @@ repository, so the applet is installed and updated with `apt` only.
 - **Every day type can be coloured separately.** Weekend days (and their background), days of the
   previous and next month, today (text and background), holidays (text and background), the week
   number column and the grid lines all have their own setting.
-- **Five colour schemes, or none at all.** Mint dark, Mint light, Solarized dark, Nord and
-  *follow the Cinnamon theme*; turn on **Colour every part myself** to set all of them by hand.
+- **Every colour is yours to pick.** One colour setting per part of the applet, from the panel
+  text down to the grid lines, and no scheme standing between you and them.
 - **Build the format with a list, not text.** *Panel date format* in the settings window is a list
   of pieces: add a row, pick a token or a symbol, move the rows with the arrows, delete with the
   minus button, and the panel follows as you go.
@@ -153,18 +153,15 @@ Removing the package leaves the per-user settings in place; delete
 
 Open the applet settings with **Configure** in the right-click menu of the applet.
 
-### Colour schemes
+### Colours
 
-| Scheme | What it does |
-| --- | --- |
-| Mint dark | Dark window with Mint green accents (default) |
-| Mint light | Light window with dark text and red weekends |
-| Solarized dark | Ethan Schoonover's Solarized palette |
-| Nord | Cool blue grey palette |
-| Follow the Cinnamon theme | No colours at all: the desktop theme decides |
+There are no colour schemes. Every part of the applet has one colour setting, and the applet is
+drawn with exactly the colours that are set, so changing one colour changes that one part and
+nothing else. The settings start at the colours of the dark panel that Linux Mint ships with; on a
+light panel, set the colours you want once.
 
-Turn on **Colour every part myself** to ignore the scheme: every colour below is then taken from
-its own setting, and the *Custom colours* groups appear in the settings window.
+The settings are grouped as *Panel colours*, *Calendar window colours* and *Day grid colours*.
+Each group is a list of colour buttons: click one, pick a colour, done.
 
 ### Panel formats
 
@@ -240,11 +237,11 @@ The row is the piece, so everything about one piece is set in one place. Select 
 *Theme* in the colour column and *Theme default* in the weight column mean "what the piece would
 be without a row of its own", so a new row changes nothing until it is told to.
 
-A colour role follows the colour scheme, which is what makes the applet blend in. A piece that
-needs a colour of its own instead picks **Custom 1** to **Custom 6** in the colour column, and the
-colour is chosen in **Custom piece colours** right below the list. Those six colours are not part
-of a scheme, so they stay the same whatever scheme is selected, and one piece can use `Custom 1`
-while another uses `Custom 2`.
+By default a piece takes the colour of its role, so the weekday setting colours every weekday
+piece, and a piece that needs its own colour names it in the colour column instead: **Red**,
+**Orange**, **Yellow**, **Green**, **Teal**, **Blue**, **Purple**, **Pink**, **Brown**, **Grey**,
+**White** or **Black**. A named colour is used exactly as it is, so the comma can be yellow while
+the panel text around it stays the colour you chose for plain text.
 
 The list is about ten rows tall, so a long format can be read without scrolling.
 
@@ -374,7 +371,7 @@ as in CI. `docs/PACKAGING.md` describes the published layout and the workflows i
 
 | Path | What it contains |
 | --- | --- |
-| `applet/colcal@patrickbuhagiar24/` | The applet: `applet.js`, `calendar.js` (date logic), `palettes.js` (colour roles and schemes), `settings-schema.json`, `stylesheet.css`, `metadata.json` |
+| `applet/colcal@patrickbuhagiar24/` | The applet: `applet.js`, `calendar.js` (date logic), `palettes.js` (colour roles and their defaults), `settings-schema.json`, `stylesheet.css`, `metadata.json` |
 | `packaging/` | `control`, `changelog`, `copyright` and the published `colcal.sources` template |
 | `scripts/` | `build-deb.sh`, `make-apt-repo.sh`, `apt_repo.py` and `publish-apt-repo.sh` |
 | `pages/` | Landing page template published on GitHub Pages |
@@ -413,13 +410,9 @@ then restart Cinnamon (`Ctrl+Alt+Esc`).
 The keyring must be readable by `_apt`; `/etc/apt/keyrings` with mode `0755` and the downloaded
 file with mode `0644` work. Re-run step 1 of the installation.
 
-**A colour setting has no effect.**
-Individual colours are only used when **Colour every part myself** is switched on; the five
-schemes ignore them.
-
 **The colours of the panel text are hard to read.**
-The default scheme is *Mint dark*, which assumes the dark panel that Linux Mint ships with. On a
-light panel choose **Mint light** or **Follow the Cinnamon theme** as the colour scheme.
+The settings start at the colours of the dark panel Linux Mint ships with. On a light panel, open
+*Panel colours* and darken the text colours once; they are kept after that.
 
 **The date is not in my language.**
 Day and month names come from the system locale (`LANG`), which is what Cinnamon itself uses.

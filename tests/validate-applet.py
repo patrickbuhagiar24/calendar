@@ -131,11 +131,6 @@ def main():
     bound = set(re.findall(r'settings\.bind\(\s*"([^"]+)"\s*,', applet_js))
     check(bound, "applet.js binds settings")
 
-    # The custom piece colours are bound from a loop, so the key is built from
-    # the slot number rather than written out.
-    for slot in range(1, 7):
-        bound.add("piece-colour-%d" % slot)
-
     tokens_source = read(os.path.join(APPLET_DIR, "calendar.js"))
     token_names = re.findall(r'"([a-z0-9-]+)"', re.search(
         r"var TOKEN_NAMES = \[(.*?)\];", tokens_source, re.S).group(1))
@@ -145,11 +140,7 @@ def main():
         check(schema[key]["type"] != "section", "applet.js does not bind a section: %s" % key)
 
     for key in settings_keys:
-        if key.startswith("piece-colour-"):
-            # The six custom piece colours are not palette roles: a piece that
-            # is set to one of them uses the colour directly, in any scheme.
-            check(key in bound, "setting %s is bound in applet.js" % key)
-        elif key in colour_keys:
+        if key in colour_keys:
             check(key in palettes_js, "colour setting %s is mapped in palettes.js" % key)
         else:
             check(key in bound, "setting %s is bound in applet.js" % key)
@@ -176,13 +167,6 @@ def main():
 
     format_list = schema["panel-format-parts"]
     check(format_list.get("height", 0) >= 300, "the format list is tall enough to show its rows")
-    for slot in range(1, 7):
-        key = "piece-colour-%d" % slot
-        check(key in schema, "schema defines " + key)
-        check(schema[key]["type"] == "colorchooser", key + " is a colour chooser")
-        check(("custom%d" % slot) in format_list["columns"][1]["options"].values(),
-              "a piece can be set to " + key)
-        check(key in bound, key + " is bound in applet.js")
 
     list_columns = {column["id"]: column for column in schema["panel-format-parts"]["columns"]}
     check("colour" in list_columns, "a piece has a colour column")
@@ -210,25 +194,23 @@ def main():
               "require(\"./%s\") resolves to a file" % module)
     check('require("./calendar")' in applet_js, "applet.js loads calendar.js")
     check('require("./palettes")' in applet_js, "applet.js loads palettes.js")
-    # The custom palette is switched on by a dedicated switch instead of an
-    # entry in the colour scheme combobox, which keeps the combobox short and
-    # makes custom colours easy to find.
-    check("custom-colours" in schema, "the colour-everything switch exists")
-    check(schema.get("custom-colours", {}).get("type") == "switch",
-          "the colour-everything switch is a switch")
-    check(schema.get("custom-colours", {}).get("default") is False,
-          "the colour-everything switch is off by default")
-    check("custom" not in schema["colour-scheme"]["options"].values(),
-          "the colour scheme combobox only lists presets")
-    stale = [key for key, info in schema.items()
-             if isinstance(info, dict) and info.get("dependency") == "colour-scheme=custom"]
-    check(not stale, "no setting depends on the removed custom scheme")
-    switch_rows = [key for key, info in schema.items()
-                   if isinstance(info, dict) and info.get("dependency") == "custom-colours"]
-    check(len(switch_rows) >= 31,
-          "every custom colour depends on the switch (%d)" % len(switch_rows))
-    check('settings.bind("custom-colours", "customColours"' in applet_js,
-          "applet.js binds the colour-everything switch")
+    # There are no colour schemes: every colour role has one setting, and the
+    # settings are what the applet draws with.
+    check("colour-scheme" not in schema, "there is no colour scheme setting")
+    check("custom-colours" not in schema, "there is no colour-everything switch")
+    gated = [key for key, info in schema.items()
+             if isinstance(info, dict) and "dependency" in info and "colour" in str(info["dependency"])]
+    check(not gated, "no colour setting is hidden behind another one")
+    check("SCHEMES" not in palettes_js, "palettes.js has no schemes left")
+    check("var DEFAULTS" in palettes_js, "palettes.js lists the default colour of every role")
+
+    # The colour column of the format list offers colours by name.
+    named = schema["panel-format-parts"]["columns"][1]["options"]
+    check(named.get("Default") == "theme", "the colour column starts with the default")
+    for name in ("Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Pink"):
+        value = named.get(name)
+        check(isinstance(value, str) and re.match(r"^#[0-9a-f]{6}$", value),
+              "the colour column offers %s" % name)
 
     # Cinnamon 6.6 binds settings with bind(key, property, callback); passing
     # the applet as a second argument shifts the callback into the property

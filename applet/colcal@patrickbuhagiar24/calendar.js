@@ -360,6 +360,21 @@ function isTokenPiece(piece) {
     return typeof piece === "string" && piece.charAt(0) === "{" && piece.charAt(piece.length - 1) === "}";
 }
 
+/* Swap one piece with the piece next to it, for separators. */
+function movePieceStep(format, index, delta) {
+    let pieces = splitPieces(format);
+    let target = index + delta;
+
+    if (index < 0 || index >= pieces.length) return format;
+    if (target < 0 || target >= pieces.length) return format;
+
+    let piece = pieces[index];
+    pieces[index] = pieces[target];
+    pieces[target] = piece;
+
+    return pieces.join("");
+}
+
 /* Move a token to another token position.  The separators are glue that stays
  * where it is, so moving {day} in "{day}, {month}" gives "{month}, {day}". */
 function moveTokenTo(format, from, to) {

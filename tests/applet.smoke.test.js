@@ -1065,8 +1065,23 @@ applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}-{month-num}");
 applet._renderPopup();
 findChip(currentBuilder(), "-").click();
-equal(findChip(currentBuilder(), "<"), null, "a separator has no move buttons");
+check(findChip(currentBuilder(), "<") !== null, "a separator can be moved left");
+check(findChip(currentBuilder(), ">") !== null, "a separator can be moved right");
 check(findChip(currentBuilder(), "Delete") !== null, "a separator can still be deleted");
+
+applet._builderSelection = null;
+applet._settings.setValue("panel-format", "{day}, {month-num}");
+applet._renderPopup();
+findChip(currentBuilder(), ",").click();
+findChip(currentBuilder(), ">").click();
+equal(applet.panelFormat, "{day} ,{month-num}", "moving the comma right swaps it with the space");
+findChip(currentBuilder(), "<").click();
+equal(applet.panelFormat, "{day}, {month-num}", "the space moves back over the comma");
+
+applet._builderSelection = null;
+applet._settings.setValue("panel-format", "{day}-{month-num}");
+applet._renderPopup();
+findChip(currentBuilder(), "-").click();
 findChip(currentBuilder(), "Delete").click();
 equal(applet.panelFormat, "{day}{month-num}", "deleting a separator joins the tokens");
 check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),

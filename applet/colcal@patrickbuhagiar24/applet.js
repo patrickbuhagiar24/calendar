@@ -1118,6 +1118,8 @@ class ColcalApplet extends Applet.Applet {
                 style_class: "cc-chip-row",
                 x_expand: true
             });
+            order.add(this._makeChip("<", () => this._moveSelected(-1)), { x_expand: true });
+            order.add(this._makeChip(">", () => this._moveSelected(1)), { x_expand: true });
             order.add(this._makeChip("Delete", () => this._deleteSelected()), { x_expand: true });
             order.add(this._makeChip("Clear", () => {
                 this._builderSelection = null;
@@ -1131,15 +1133,28 @@ class ColcalApplet extends Applet.Applet {
 
     _moveSelected(delta) {
         let selection = this._builderSelection;
-        if (!selection || selection.type !== "token" || selection.tokenIndex === undefined) return;
+        if (!selection) return;
 
-        let format = Calendar.moveTokenStep(this.panelFormat, selection.tokenIndex, delta);
-        if (format === this.panelFormat) return;
+        if (selection.type === "token" && selection.tokenIndex !== undefined) {
+            let format = Calendar.moveTokenStep(this.panelFormat, selection.tokenIndex, delta);
+            if (format === this.panelFormat) return;
 
-        selection.tokenIndex += delta;
-        selection.index = Calendar.pieceIndexOfToken(format, selection.tokenIndex);
+            selection.tokenIndex += delta;
+            selection.index = Calendar.pieceIndexOfToken(format, selection.tokenIndex);
 
-        this._setPanelFormat(format);
+            this._setPanelFormat(format);
+            this._renderPopup();
+            return;
+        }
+
+        if (selection.index === undefined) return;
+
+        let moved = Calendar.movePieceStep(this.panelFormat, selection.index, delta);
+        if (moved === this.panelFormat) return;
+
+        selection.index += delta;
+
+        this._setPanelFormat(moved);
         this._renderPopup();
     }
 

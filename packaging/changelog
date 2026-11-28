@@ -1,3 +1,14 @@
+cinnamon-applet-colcal (1.0.14) stable; urgency=medium
+
+  * Dragging a token works.  A St.Button grabs the pointer on press and the
+    capturing phase does not happen while the pointer is grabbed, so neither a
+    press handler on the chip nor a captured-event on the box ever saw the
+    drag.  The chips of the format are now built with an empty button mask and
+    the press, motion and release are read in the bubble phase of the box that
+    holds them, so a click picks a piece and a hold and move reorders it.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 29 Nov 2026 06:30:00 +0000
+
 cinnamon-applet-colcal (1.0.13) stable; urgency=medium
 
   * Moving a token no longer drags the separators around: {day}, {month} turns

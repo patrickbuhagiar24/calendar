@@ -53,7 +53,7 @@ const ACTOR_PROPERTIES = new Set([
 const WIDGET_PROPERTIES = {
     BoxLayout: new Set(["vertical"]),
     Label: new Set(["clutter_text"]),
-    Button: new Set([]),
+    Button: new Set(["button_mask"]),
     Bin: new Set([]),
     Icon: new Set(["icon_name", "gicon", "icon_size", "icon_type"])
 };
@@ -1057,45 +1057,21 @@ function findBox(root, className) {
 
 function dragPiece(sourceChip, targetChip) {
     const pieces = findBox(currentBuilder(), "cc-format-pieces");
-    const press = {
-        type: () => Clutter.EventType.BUTTON_PRESS,
-        get_coords: () => [10, 10],
-        get_source: () => sourceChip
-    };
-    const motion = {
-        type: () => Clutter.EventType.MOTION,
-        get_coords: () => [90, 12]
-    };
-    const release = {
-        type: () => Clutter.EventType.BUTTON_RELEASE,
-        get_coords: () => [90, 12]
-    };
+    const press = { get_coords: () => [10, 10], get_source: () => sourceChip };
+    const motion = { get_coords: () => [90, 12], get_source: () => targetChip };
+    const release = { get_coords: () => [90, 12], get_source: () => targetChip };
 
-    stageState.pickActor = targetChip;
-    pieces.emit("captured-event", press);
-    pieces.emit("captured-event", motion);
-    pieces.emit("captured-event", release);
-    stageState.pickActor = null;
-    sourceChip.emit("clicked");
+    pieces.emit("button-press-event", press);
+    pieces.emit("motion-event", motion);
+    pieces.emit("button-release-event", release);
 }
 
 function pressAndRelease(chip) {
     const pieces = findBox(currentBuilder(), "cc-format-pieces");
     const point = [10, 10];
-    const press = {
-        type: () => Clutter.EventType.BUTTON_PRESS,
-        get_coords: () => point,
-        get_source: () => chip
-    };
-    const release = {
-        type: () => Clutter.EventType.BUTTON_RELEASE,
-        get_coords: () => point,
-        get_source: () => chip
-    };
 
-    pieces.emit("captured-event", press);
-    pieces.emit("captured-event", release);
-    chip.emit("clicked");
+    pieces.emit("button-press-event", { get_coords: () => point, get_source: () => chip });
+    pieces.emit("button-release-event", { get_coords: () => point, get_source: () => chip });
 }
 
 applet._builderSelection = null;

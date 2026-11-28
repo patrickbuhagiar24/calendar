@@ -1,0 +1,677 @@
+#!/usr/bin/env node
+/* Smoke test for applet.js.
+ *
+ * Cinnamon cannot run inside CI, so this file provides a small fake of the
+ * Cinnamon runtime (St, GLib, Settings, applet base class, popup menu) and
+ * runs the real applet code against it.  It catches runtime errors, typos in
+ * property names and logic mistakes in the panel and the popup rendering.
+ */
+
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const APPLET_DIR = path.join(__dirname, "..", "applet", "colour-calendar@patrickbuhagiar24");
+const SCHEMA = JSON.parse(fs.readFileSync(path.join(APPLET_DIR, "settings-schema.json"), "utf8"));
+
+let failures = 0;
+let checks = 0;
+
+function check(condition, message) {
+    checks++;
+    if (!condition) {
+        failures++;
+        console.error("FAIL: " + message);
+    }
+}
+
+function equal(actual, expected, message) {
+    check(actual === expected,
+        message + " (expected " + JSON.stringify(expected) + ", got " + JSON.stringify(actual) + ")");
+}
+
+/* ------------------------------------------------------------- St fakes */
+
+class FakeActor {
+    constructor(props) {
+        props = props || {};
+        this.style = props.style || "";
+        this.style_class = props.style_class || "";
+        this.styleClasses = new Set(String(props.style_class || "").split(" ").filter(Boolean));
+        this.children = [];
+        this.handlers = {};
+        this.destroyed = false;
+        this.text = props.text !== undefined ? props.text : "";
+        this.child = props.child || null;
+        this.x_expand = !!props.x_expand;
+        this.y_expand = !!props.y_expand;
+        this.reactive = !!props.reactive;
+        this.visible = true;
+    }
+
+    add(child, params) {
+        if (Array.isArray(child)) {
+            child.forEach((item) => this.children.push(item));
+            return child;
+        }
+        this.children.push(child);
+        return child;
+    }
+
+    add_actor(child) {
+        this.children.push(child);
+        return child;
+    }
+
+    get_children() {
+        return this.children.slice();
+    }
+
+    destroy_all_children() {
+        this.children = [];
+    }
+
+    remove_all_children() {
+        this.children = [];
+    }
+
+    destroy() {
+        this.destroyed = true;
+        this.children = [];
+    }
+
+    set_style(style) {
+        this.style = style;
+    }
+
+    get_style() {
+        return this.style;
+    }
+
+    add_style_class_name(name) {
+        String(name).split(" ").filter(Boolean).forEach((item) => this.styleClasses.add(item));
+        this.style_class = Array.from(this.styleClasses).join(" ");
+    }
+
+    remove_style_class_name(name) {
+        this.styleClasses.delete(name);
+        this.style_class = Array.from(this.styleClasses).join(" ");
+    }
+
+    set_style_class_name(name) {
+        this.styleClasses = new Set(String(name).split(" ").filter(Boolean));
+        this.style_class = name;
+    }
+
+    connect(signal, callback) {
+        if (!this.handlers[signal]) this.handlers[signal] = [];
+        this.handlers[signal].push(callback);
+        return this.handlers[signal].length;
+    }
+
+    emit(signal, ...args) {
+        (this.handlers[signal] || []).forEach((callback) => callback(this, ...args));
+    }
+
+    set_child(child) {
+        this.child = child;
+        return true;
+    }
+
+    get_child() {
+        return this.child;
+    }
+
+    show() { this.visible = true; }
+    hide() { this.visible = false; }
+    queue_relayout() {}
+    set_width() {}
+    set_height() {}
+    set_size() {}
+    set_label_actor() {}
+    set_x_align() {}
+    set_y_align() {}
+    get_preferred_width() { return [0, 0]; }
+}
+
+class FakeLabel extends FakeActor {
+    constructor(props) {
+        super(props);
+        this.clutter_text = { ellipsize: null };
+    }
+
+    set_text(text) {
+        this.text = text;
+    }
+
+    get_text() {
+        return this.text;
+    }
+}
+
+class FakeBoxLayout extends FakeActor {
+    constructor(props) {
+        super(props);
+        this.vertical = props && props.vertical;
+    }
+}
+
+class FakeBin extends FakeActor {
+    constructor(props) {
+        super(props);
+        if (props && props.child) this.child = props.child;
+    }
+}
+
+class FakeButton extends FakeActor {
+    constructor(props) {
+        super(props);
+        if (props && props.child) this.child = props.child;
+        this.can_focus = true;
+    }
+
+    click() {
+        this.emit("clicked");
+    }
+}
+
+class FakeIcon extends FakeActor {
+    constructor(props) {
+        super(props);
+        props = props || {};
+        this.icon_name = props.icon_name;
+        this.gicon = props.gicon;
+        this.icon_size = props.icon_size;
+    }
+}
+
+const St = {
+    Label: FakeLabel,
+    BoxLayout: FakeBoxLayout,
+    Bin: FakeBin,
+    Button: FakeButton,
+    Icon: FakeIcon,
+    Side: { TOP: 0, RIGHT: 1, BOTTOM: 2, LEFT: 3 },
+    Align: { START: 0, MIDDLE: 1, END: 2, CENTER: 3, FILL: 4 }
+};
+
+const Clutter = {
+    ActorAlign: { START: 0, CENTER: 1, END: 2, FILL: 3 }
+};
+
+const Pango = {
+    EllipsizeMode: { NONE: 0, START: 1, MIDDLE: 2, END: 3 }
+};
+
+/* ------------------------------------------------------------ GLib fake */
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December"];
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+function pad2(value) {
+    return value < 10 ? "0" + value : String(value);
+}
+
+function formatDate(date, format) {
+    return String(format).replace(/%(-)?([A-Za-z%])/g, (match, dash, character) => {
+        switch (character) {
+        case "A": return WEEKDAYS[date.getDay()];
+        case "a": return WEEKDAYS[date.getDay()].slice(0, 3);
+        case "B": return MONTHS[date.getMonth()];
+        case "b": return MONTHS[date.getMonth()].slice(0, 3);
+        case "d": return pad2(date.getDate());
+        case "e": return String(date.getDate()).padStart(2, " ");
+        case "m": return pad2(date.getMonth() + 1);
+        case "Y": return String(date.getFullYear());
+        case "y": return pad2(date.getFullYear() % 100);
+        case "H": return pad2(date.getHours());
+        case "I": return pad2(((date.getHours() + 11) % 12) + 1);
+        case "M": return pad2(date.getMinutes());
+        case "S": return pad2(date.getSeconds());
+        case "p": return date.getHours() < 12 ? "AM" : "PM";
+        case "%": return "%";
+        default: return match;
+        }
+    });
+}
+
+class FakeDateTime {
+    constructor(date) {
+        this.date = date;
+    }
+
+    static new_now_local() {
+        return new FakeDateTime(clock.now);
+    }
+
+    static new_local(year, month, day, hour, minute, second) {
+        return new FakeDateTime(new Date(year, month - 1, day, hour || 0, minute || 0, second || 0));
+    }
+
+    format(format) {
+        return formatDate(this.date, format);
+    }
+
+    get_day_of_month() { return this.date.getDate(); }
+    get_month() { return this.date.getMonth() + 1; }
+    get_year() { return this.date.getFullYear(); }
+    get_day_of_week() { return this.date.getDay() + 1; }
+}
+
+const clock = { now: new Date(2026, 10, 28, 9, 30, 0), timers: [], nextId: 1 };
+
+const GLib = {
+    DateTime: FakeDateTime,
+    PRIORITY_DEFAULT: 0,
+    SOURCE_CONTINUE: true,
+    SOURCE_REMOVE: false,
+    timeout_add(priority, milliseconds, callback) {
+        const id = clock.nextId++;
+        clock.timers.push({ id, milliseconds, callback });
+        return id;
+    },
+    source_remove(id) {
+        clock.timers = clock.timers.filter((timer) => timer.id !== id);
+        return true;
+    }
+};
+
+const Gio = {
+    icon_new_for_string: (value) => ({ path: value })
+};
+
+const Cinnamon = {
+    util_get_week_start: () => 1
+};
+
+/* ---------------------------------------------------- popup menu fakes */
+
+class FakePopupMenu {
+    constructor(launcher, orientation) {
+        this.launcher = launcher;
+        this.orientation = orientation;
+        this.actor = new FakeBoxLayout({});
+        this.box = new FakeBoxLayout({});
+        this.isOpen = false;
+        this.children = [];
+        this.handlers = {};
+    }
+
+    addActor(actor) {
+        this.children.push(actor);
+        this.box.add(actor);
+    }
+
+    connect(signal, callback) {
+        if (!this.handlers[signal]) this.handlers[signal] = [];
+        this.handlers[signal].push(callback);
+    }
+
+    emit(signal, ...args) {
+        (this.handlers[signal] || []).forEach((callback) => callback(this, ...args));
+    }
+
+    toggle() {
+        this.isOpen ? this.close() : this.open();
+    }
+
+    open() {
+        this.isOpen = true;
+        this.emit("open-state-changed", true);
+        this.launcher.actor.emit("open-state-changed", true);
+    }
+
+    close() {
+        this.isOpen = false;
+        this.emit("open-state-changed", false);
+    }
+
+    setOrientation(orientation) {
+        this.orientation = orientation;
+    }
+
+    setCustomStyleClass(name) {
+        this.actor.set_style_class_name(name);
+    }
+
+    destroy() {
+        this.destroyed = true;
+        this.children = [];
+        this.isOpen = false;
+    }
+}
+
+class FakePopupMenuManager {
+    constructor() {
+        this.menus = [];
+    }
+
+    addMenu(menu) {
+        this.menus.push(menu);
+    }
+}
+
+/* --------------------------------------------------------- applet fakes */
+
+class FakeApplet {
+    constructor(orientation, panelHeight, instanceId) {
+        this._orientation = orientation;
+        this._panelHeight = panelHeight;
+        this._instanceId = instanceId;
+        this.actor = new FakeBoxLayout({});
+        this.allowedLayout = null;
+        this.tooltip = null;
+    }
+
+    setAllowedLayout(layout) {
+        this.allowedLayout = layout;
+    }
+
+    set_applet_tooltip(text) {
+        this.tooltip = text;
+    }
+}
+
+FakeApplet.AllowedLayout = { HORIZONTAL: 0, VERTICAL: 1, BOTH: 2 };
+FakeApplet.Applet = FakeApplet;
+FakeApplet.AppletPopupMenu = FakePopupMenu;
+
+class FakeAppletSettings {
+    constructor(bindObject, uuid, instanceId) {
+        this.bindObject = bindObject;
+        this.uuid = uuid;
+        this.instanceId = instanceId;
+        this.bindings = {};
+        this.values = {};
+        this.finalized = false;
+    }
+
+    bind(key, object, property, callback) {
+        if (!Object.prototype.hasOwnProperty.call(SCHEMA, key)) {
+            throw new Error("Unknown setting bound: " + key);
+        }
+        const info = SCHEMA[key];
+        let value;
+        if (Object.prototype.hasOwnProperty.call(this.values, key)) {
+            value = this.values[key];
+        } else {
+            value = info.default;
+        }
+
+        Object.defineProperty(object, property, {
+            configurable: true,
+            enumerable: true,
+            get: () => value,
+            set: (newValue) => { value = newValue; }
+        });
+
+        this.bindings[key] = { object, property, callback };
+        return true;
+    }
+
+    setValue(key, newValue) {
+        const binding = this.bindings[key];
+        if (!binding) throw new Error("Setting is not bound: " + key);
+        this.values[key] = newValue;
+        binding.object[binding.property] = newValue;
+        if (binding.callback) binding.callback.call(this.bindObject);
+    }
+
+    finalize() {
+        this.finalized = true;
+    }
+}
+
+const Settings = { AppletSettings: FakeAppletSettings };
+
+/* -------------------------------------------------------------- modules */
+
+function loadModule(file) {
+    const context = vm.createContext({});
+    vm.runInContext(fs.readFileSync(path.join(APPLET_DIR, file), "utf8"), context, { filename: file });
+    return context;
+}
+
+const Calendar = loadModule("calendar.js");
+const Palettes = loadModule("palettes.js");
+
+const imports = {
+    gi: { St, GLib, Gio, Clutter, Pango, Cinnamon },
+    ui: {
+        applet: FakeApplet,
+        popupMenu: {
+            PopupMenuManager: FakePopupMenuManager,
+            PopupMenu: FakePopupMenu
+        },
+        settings: Settings,
+        extension: {
+            getCurrentExtension: () => ({ imports: { calendar: Calendar, palettes: Palettes } })
+        }
+    }
+};
+
+const context = vm.createContext({ imports, console });
+vm.runInContext(fs.readFileSync(path.join(APPLET_DIR, "applet.js"), "utf8"), context, { filename: "applet.js" });
+
+const metadata = JSON.parse(fs.readFileSync(path.join(APPLET_DIR, "metadata.json"), "utf8"));
+
+function createApplet(orientation) {
+    const applet = context.main(metadata, orientation || St.Side.TOP, 40, 1);
+    return applet;
+}
+
+function allLabels(actor, found) {
+    found = found || [];
+    if (actor instanceof FakeLabel) found.push(actor);
+    const children = actor.get_children ? actor.get_children() : [];
+    children.forEach((child) => allLabels(child, found));
+    if (actor.child) allLabels(actor.child, found);
+    return found;
+}
+
+function labelTexts(actor) {
+    return allLabels(actor).map((label) => label.text);
+}
+
+/* ---------------------------------------------------------------- tests */
+
+const applet = createApplet();
+
+check(typeof applet.on_applet_clicked === "function", "applet implements on_applet_clicked");
+equal(applet.allowedLayout, FakeApplet.AllowedLayout.BOTH, "applet supports horizontal and vertical panels");
+check(applet.actor.get_children().length === 1, "panel content is added to the applet actor");
+check(applet.menu instanceof FakePopupMenu, "applet creates an AppletPopupMenu");
+check(applet.menu.isOpen === false, "popup starts closed");
+
+/* Default format: {weekday-short}, {day} {month-short} */
+let panelTexts = labelTexts(applet.actor);
+equal(panelTexts.join(""), "Sat, 28 Nov", "default panel format renders the date");
+
+/* The token colours from the default Mint dark palette are applied. */
+const weekdayLabel = applet._tokenLabels.find((entry) => entry.token === "weekday-short").label;
+check(weekdayLabel.style.indexOf("#9aa0a6") !== -1, "weekday token uses the palette colour");
+const dayLabel = applet._tokenLabels.find((entry) => entry.token === "day").label;
+check(dayLabel.style.indexOf("#ffffff") !== -1, "day token uses the palette colour");
+
+/* A clock timer is running. */
+check(clock.timers.length === 1, "a clock timer is registered");
+equal(clock.timers[0].milliseconds, 30000, "date only format refreshes every 30 seconds");
+
+/* Every token can be rendered. */
+applet._settings.setValue("panel-format",
+    "{weekday} {weekday-short} {day} {day-2} {month} {month-short} {month-num} {month-num-2} {year} {year-2} {week} {time}");
+applet._settings.setValue("time-format", "%H:%M:%S");
+
+panelTexts = labelTexts(applet.actor).join("");
+equal(panelTexts,
+    "Saturday Sat 28 28 November Nov 11 11 2026 26 48 09:30:00",
+    "all format tokens render");
+
+const secondsTimer = clock.timers[clock.timers.length - 1];
+equal(secondsTimer.milliseconds, 1000, "seconds in the time format refresh every second");
+
+/* Unknown tokens are shown verbatim instead of breaking the format. */
+applet._settings.setValue("panel-format", "{nonsense}");
+equal(labelTexts(applet.actor).join(""), "{nonsense}", "unknown tokens render literally");
+
+applet._settings.setValue("panel-format", "{weekday-short}, {day} {month-short}");
+equal(labelTexts(applet.actor).join(""), "Sat, 28 Nov", "format can be changed back");
+
+/* Icon support. */
+applet._settings.setValue("show-icon", true);
+check(applet.actor.get_children()[0].get_children().some((child) => child instanceof FakeIcon),
+    "icon is added when show-icon is enabled");
+applet._settings.setValue("show-icon", false);
+
+/* Font controls. */
+applet._settings.setValue("panel-font-size", 14);
+check(applet.actor.get_children()[0].style.indexOf("14px") !== -1, "panel font size is applied");
+applet._settings.setValue("panel-font-weight", "bold");
+check(applet.actor.get_children()[0].style.indexOf("700") !== -1, "panel font weight is applied");
+applet._settings.setValue("panel-font-weight", "theme");
+applet._settings.setValue("panel-font-size", 0);
+
+/* Colour schemes. */
+Palettes.SCHEMES.forEach((scheme) => {
+    applet._settings.setValue("colour-scheme", scheme);
+    check(typeof applet._palette.dayCell === "string" || applet._palette.dayCell === null,
+        "scheme " + scheme + " resolves a day colour");
+});
+
+applet._settings.setValue("colour-scheme", "theme");
+check(applet._palette.dayCell === null, "theme scheme inherits all colours");
+check(applet._tokenLabels[0].label.style === "", "theme scheme leaves panel labels unstyled");
+
+applet._settings.setValue("colour-scheme", "custom");
+check(applet._palette.dayCell === "#e8eaed", "custom scheme uses custom colour settings");
+applet._settings.setValue("custom-day-cell-colour", "#123456");
+equal(applet._palette.dayCell, "#123456", "custom colours are picked up when they change");
+
+applet._settings.setValue("custom-day-cell-colour", "not a colour");
+check(applet._palette.dayCell === null, "invalid custom colours fall back to the theme");
+applet._settings.setValue("custom-day-cell-colour", "#e8eaed");
+
+applet._settings.setValue("colour-scheme", "mint-dark");
+
+/* Popup rendering. */
+applet.on_applet_clicked({});
+check(applet.menu.isOpen === true, "clicking the applet opens the calendar");
+check(applet._menuContent.get_children().length >= 3, "popup renders header, weekdays and grid");
+
+let menuTexts = labelTexts(applet._menuContent);
+check(menuTexts.indexOf("November") !== -1, "popup header shows the month");
+check(menuTexts.indexOf("2026") !== -1, "popup header shows the year");
+check(menuTexts.indexOf("Mon") !== -1 && menuTexts.indexOf("Sun") !== -1,
+    "popup weekday row uses the locale day names");
+check(menuTexts.indexOf("28") !== -1, "popup grid contains today");
+check(menuTexts.indexOf("30") !== -1, "popup grid contains the last day of November");
+check(applet.menu.box.style.indexOf("#2b2e31") !== -1, "popup background uses the palette");
+check(applet.menu.box.styleClasses.has("cc-popup"), "popup content box gets the applet style class");
+
+/* Navigation buttons. */
+let navButtons = applet._menuContent.get_children()[0].get_children().filter((child) => child instanceof FakeButton);
+check(navButtons.length === 2, "header has previous and next buttons");
+
+navButtons[1].click();
+equal(applet._viewMonth.getMonth(), 11, "next button moves to December");
+menuTexts = labelTexts(applet._menuContent);
+check(menuTexts.indexOf("December") !== -1, "popup header updates after navigation");
+
+navButtons[0].click();
+equal(applet._viewMonth.getMonth(), 10, "previous button moves back to November");
+
+/* Today highlight and other month days. */
+function collectDayCells() {
+    const cells = [];
+    (function collect(actor) {
+        (actor.get_children ? actor.get_children() : []).forEach((child) => {
+            if (child.style_class && child.style_class.indexOf("cc-day-cell") !== -1) cells.push(child);
+            collect(child);
+            if (child.child) collect(child.child);
+        });
+    })(applet._menuContent);
+    return cells;
+}
+
+const dayCells = collectDayCells();
+
+equal(dayCells.length, 42, "November 2026 renders six weeks when the week starts on Monday");
+const todayCells = dayCells.filter((cell) => cell.style_class.indexOf("cc-today") !== -1);
+equal(todayCells.length, 1, "exactly one cell is marked as today");
+check(todayCells[0].get_child().text === "28", "today cell shows the 28th");
+check(todayCells[0].style.indexOf("#3f7a1f") !== -1, "today cell uses the today background colour");
+
+/* Week numbers. */
+applet._settings.setValue("show-week-numbers", true);
+menuTexts = labelTexts(applet._menuContent);
+check(menuTexts.indexOf("Wk") !== -1, "week number heading is shown");
+check(menuTexts.indexOf("48") !== -1, "week number 48 is shown");
+
+/* Holidays. */
+applet._settings.setValue("holiday-dates", "12-25:Christmas Day, 2026-11-11:Test Holiday");
+check(applet._menuContent.get_children().length >= 4, "holiday footer is added");
+check(labelTexts(applet._menuContent).join(" ").indexOf("Test Holiday") !== -1,
+    "holiday footer lists the holiday name");
+
+const holidayCells = collectDayCells().filter((cell) => {
+    const label = cell.get_child();
+    return label && label.style.indexOf("#ffd166") !== -1;
+});
+check(holidayCells.length > 0, "holiday day uses the holiday colour");
+equal(holidayCells.length, 1, "only the holiday day uses the holiday colour");
+equal(holidayCells[0].get_child().text, "11", "the coloured holiday cell is 11 November");
+
+/* Week start and weekend configuration. */
+applet._settings.setValue("week-start", "sunday");
+applet._renderPopup();
+equal(applet._weekStartIndex(), 0, "Sunday can be the first day of the week");
+applet._settings.setValue("week-start", "monday");
+equal(applet._weekStartIndex(), 1, "Monday can be the first day of the week");
+applet._settings.setValue("week-start", "locale");
+equal(applet._weekStartIndex(), 1, "locale week start is used");
+
+applet._settings.setValue("weekend-days", "fri-sat");
+check(applet._isWeekend(5) && applet._isWeekend(6) && !applet._isWeekend(0),
+    "Friday and Saturday can be the weekend");
+applet._settings.setValue("weekend-days", "none");
+check(!applet._isWeekend(0) && !applet._isWeekend(6), "weekend colouring can be disabled");
+applet._settings.setValue("weekend-days", "sat-sun");
+
+/* Header format tokens. */
+applet._settings.setValue("header-format", "{month-short} {year-2}");
+menuTexts = labelTexts(applet._menuContent);
+check(menuTexts.indexOf("Nov") !== -1 && menuTexts.indexOf("26") !== -1,
+    "header format tokens render month and year");
+applet._settings.setValue("header-format", "{month} {year}");
+
+/* Middle click returns to the current month. */
+applet._shiftMonth(1);
+equal(applet._viewMonth.getMonth(), 11, "shiftMonth moves forward");
+applet.on_applet_middle_clicked({});
+equal(applet._viewMonth.getMonth(), 10, "middle click returns to the current month");
+
+/* Closing the popup. */
+applet.on_applet_clicked({});
+check(applet.menu.isOpen === false, "clicking again closes the calendar");
+
+/* Vertical panels. */
+const verticalApplet = createApplet(St.Side.LEFT);
+check(verticalApplet._isVertical(), "left panel is a vertical orientation");
+equal(labelTexts(verticalApplet.actor).join(""), "Sat, 28 Nov", "vertical panel still renders the date");
+verticalApplet.on_orientation_changed(St.Side.TOP);
+check(!verticalApplet._isVertical(), "orientation changes are handled");
+
+/* Removing the applet cleans up. */
+const timersBefore = clock.timers.length;
+applet.on_applet_removed_from_panel();
+check(applet._settings === null, "settings are finalized when the applet is removed");
+check(applet.menu === null, "popup menu is destroyed when the applet is removed");
+check(clock.timers.length < timersBefore, "clock timer is removed when the applet is removed");
+
+/* ----------------------------------------------------------------- output */
+
+console.log(checks + " checks, " + failures + " failure(s)");
+if (failures > 0) process.exit(1);

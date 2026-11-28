@@ -1,0 +1,12 @@
+cinnamon-applet-colour-calendar (1.0.0) stable; urgency=medium
+
+  * Initial release.
+  * Panel date formats where every token has its own colour.
+  * Colour roles for every part of the calendar window and the day grid.
+  * Six colour schemes: Mint dark, Mint light, Solarized dark, Nord, the
+    Cinnamon theme and fully custom colours.
+  * Holiday highlighting with recurring and one off dates.
+  * ISO week numbers, configurable first day of the week and weekend days.
+  * Packaging and a signed APT repository so the applet installs with apt.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 12:00:00 +0000

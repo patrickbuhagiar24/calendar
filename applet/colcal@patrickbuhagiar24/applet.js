@@ -102,28 +102,21 @@ const HEADER_TOKEN_ROLES = {
     "year-2": "headerYear"
 };
 
-/* Pieces the format builder can insert between tokens. */
+/* The format used when the list of pieces is empty. */
 const DEFAULT_PANEL_FORMAT = "{weekday-short}, {day} {month-short}";
 
-/* How far the pointer has to travel before a press becomes a drag. */
+/* A piece with no appearance of its own: the role colour, the panel font. */
+const LOOK_DEFAULTS = { colour: "theme", size: 0, weight: "theme" };
+
+/* Panel text position, as the settings window spells it. */
+const PANEL_ALIGN = { left: "left", center: "center", right: "right" };
+
 const FONT_WEIGHTS = {
     "theme": "",
     "normal": "400",
     "bold": "700",
     "light": "300"
 };
-
-/* "weekday-short" -> "WeekdayShort", used to build the setting property names. */
-function camelToken(token) {
-    let parts = String(token).split("-");
-    let result = parts[0];
-
-    for (let i = 1; i < parts.length; i++) {
-        result += parts[i].charAt(0).toUpperCase() + parts[i].slice(1);
-    }
-
-    return result.charAt(0).toUpperCase() + result.slice(1);
-}
 
 const WEEKEND_DAYS = {
     "sat-sun": [6, 0],
@@ -176,16 +169,7 @@ class ColcalApplet extends Applet.Applet {
         settings.bind("icon-name", "iconName", () => this._onPanelChanged());
         settings.bind("panel-font-size", "panelFontSize", () => this._applyPanelStyle());
         settings.bind("panel-font-weight", "panelFontWeight", () => this._applyPanelStyle());
-
-        /* Font size and weight for every token of the panel format. */
-        for (let i = 0; i < Calendar.TOKEN_NAMES.length; i++) {
-            let token = Calendar.TOKEN_NAMES[i];
-            let name = camelToken(token);
-            settings.bind("token-" + token + "-font-size", "tokenFont" + name + "Size",
-                () => this._applyTokenStyles());
-            settings.bind("token-" + token + "-font-weight", "tokenFont" + name + "Weight",
-                () => this._applyTokenStyles());
-        }
+        settings.bind("panel-text-align", "panelTextAlign", () => this._onPanelChanged());
 
         settings.bind("colour-scheme", "colourScheme", () => this._refreshPalette());
         settings.bind("custom-colours", "customColours", () => this._refreshPalette());
@@ -276,50 +260,118 @@ class ColcalApplet extends Applet.Applet {
 
         if (this.showIcon) this._addIcon();
 
-        let segments = Calendar.parseSegments(this._panelFormatText());
+        /* One row of the settings list is one piece: the piece itself and how
+         * it looks.  A {newline} piece ends a panel row. */
+        let pieces = this._panelPieces();
         let rows = [[]];
 
-        for (let i = 0; i < segments.length; i++) {
-            let segment = segments[i];
-
-            if (segment.type === "token" && segment.name === "newline") {
+        for (let i = 0; i < pieces.length; i++) {
+            if (pieces[i].piece === "{newline}") {
                 rows.push([]);
                 continue;
             }
 
-            rows[rows.length - 1].push(segment);
+            rows[rows.length - 1].push(pieces[i]);
         }
 
         let stacked = rows.length > 1;
         this._panelBox.vertical = stacked || this._isVertical();
 
         for (let r = 0; r < rows.length; r++) {
-            let container = this._panelBox;
+            let container = new St.BoxLayout({ style_class: "cc-panel-row" });
+            this._panelBox.add(container,
+                { y_align: St.Align.MIDDLE, y_fill: false, x_fill: true });
 
-            if (stacked) {
-                container = new St.BoxLayout({ style_class: "cc-panel-row" });
-                this._panelBox.add(container, { y_align: St.Align.MIDDLE, y_fill: false });
-
-                if (!rows[r].length) {
-                    container.add(new St.Label({ text: " ", style_class: "cc-text" }),
-                        { y_align: St.Align.MIDDLE, y_fill: false });
-                }
+            if (this._panelTextAlign() !== "left") {
+                container.add(this._spacer(), { y_fill: true });
             }
 
-            this._addPanelRow(rows[r], container);
+            if (!rows[r].length) {
+                container.add(new St.Label({ text: " ", style_class: "cc-text" }),
+                    { y_align: St.Align.MIDDLE, y_fill: false });
+            }
+
+            for (let p = 0; p < rows[r].length; p++) {
+                let piece = rows[r][p];
+                this._addPanelRow(Calendar.parseSegments(piece.piece), container, piece);
+            }
+
+            if (this._panelTextAlign() === "center") {
+                container.add(this._spacer(), { y_fill: true });
+            }
         }
 
         this._applyTokenStyles();
         this._applyPanelStyle();
     }
 
-    _addPanelRow(segments, container) {
+    /* Left, centre or right of the widest row. */
+    _panelTextAlign() {
+        let align = this.panelTextAlign;
+        if (align === PANEL_ALIGN.center || align === PANEL_ALIGN.right) return align;
+        return PANEL_ALIGN.left;
+    }
+
+    /* Empty space that pushes the text of a row away from its edge. */
+    _spacer() {
+        return new St.Widget({ style_class: "cc-panel-spacer", x_expand: true });
+    }
+
+    /* The rows of the format list, with their appearance filled in. */
+    _panelPieces() {
+        let parts = this.panelFormatParts;
+        let pieces = [];
+
+        if (parts && typeof parts.length === "number" && parts.length) {
+            for (let i = 0; i < parts.length; i++) {
+                let row = parts[i] || {};
+                let piece = row.piece;
+
+                if (piece === undefined || piece === null || piece === "") continue;
+
+                pieces.push({
+                    piece: String(piece),
+                    colour: row.colour || LOOK_DEFAULTS.colour,
+                    size: Number(row.size) || LOOK_DEFAULTS.size,
+                    weight: row.weight || LOOK_DEFAULTS.weight
+                });
+            }
+        }
+
+        if (pieces.length) return pieces;
+
+        return this._piecesFromText(DEFAULT_PANEL_FORMAT);
+    }
+
+    /* A written format as a list of pieces, for the default format. */
+    _piecesFromText(text) {
+        let segments = Calendar.parseSegments(text);
+        let pieces = [];
+
+        for (let i = 0; i < segments.length; i++) {
+            let segment = segments[i];
+            let piece = segment.type === "token" ? "{" + segment.name + "}" : segment.text;
+            if (!piece) continue;
+
+            pieces.push({
+                piece: piece,
+                colour: LOOK_DEFAULTS.colour,
+                size: LOOK_DEFAULTS.size,
+                weight: LOOK_DEFAULTS.weight
+            });
+        }
+
+        return pieces;
+    }
+
+    _addPanelRow(segments, container, look) {
         for (let i = 0; i < segments.length; i++) {
             let segment = segments[i];
 
             if (segment.type === "token") {
                 if (Calendar.TOKEN_NAMES.indexOf(segment.name) === -1) {
-                    this._addPanelLabel("{" + segment.name + "}", "cc-text", "panelText", null, container);
+                    this._addPanelLabel("{" + segment.name + "}", "cc-text", "panelText", null,
+                        container, look);
                     continue;
                 }
 
@@ -327,21 +379,21 @@ class ColcalApplet extends Applet.Applet {
                 if (SECOND_TOKENS.indexOf(segment.name) !== -1) this._usesSeconds = true;
 
                 this._addPanelLabel("", "cc-token",
-                    TOKEN_ROLES[segment.name] || "panelText", segment.name, container);
+                    TOKEN_ROLES[segment.name] || "panelText", segment.name, container, look);
                 continue;
             }
 
             if (segment.type === "separator") {
                 this._addPanelLabel(segment.text, "cc-separator",
-                    SEPARATOR_ROLES[segment.kind] || "panelOtherSeparator", null, container);
+                    SEPARATOR_ROLES[segment.kind] || "panelOtherSeparator", null, container, look);
                 continue;
             }
 
-            this._addPanelLabel(segment.text, "cc-text", "panelText", null, container);
+            this._addPanelLabel(segment.text, "cc-text", "panelText", null, container, look);
         }
     }
 
-    _addPanelLabel(text, styleClass, role, token, container) {
+    _addPanelLabel(text, styleClass, role, token, container, look) {
         if (!text && !token) return;
 
         let label = new St.Label({
@@ -351,7 +403,12 @@ class ColcalApplet extends Applet.Applet {
         });
         label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
 
-        this._tokenLabels.push({ label: label, role: role, token: token });
+        this._tokenLabels.push({
+            label: label,
+            role: role,
+            token: token,
+            look: look || LOOK_DEFAULTS
+        });
         (container || this._panelBox).add(label, { y_align: St.Align.MIDDLE, y_fill: false });
     }
 
@@ -403,35 +460,27 @@ class ColcalApplet extends Applet.Applet {
         }
     }
 
+    /* Every label of the panel carries the appearance of its own row: the
+     * colour, the size as a percentage of the panel font, and the weight.
+     * "theme" means "what the piece would be without a row of its own". */
     _applyTokenStyles() {
         for (let i = 0; i < this._tokenLabels.length; i++) {
             let entry = this._tokenLabels[i];
+            let look = entry.look || LOOK_DEFAULTS;
             let styles = [];
 
-            let colour = this._palette[entry.role];
+            let role = look.colour && look.colour !== "theme" ? look.colour : entry.role;
+            let colour = this._palette[role];
             if (colour) styles.push("color: " + colour);
 
-            let font = this._tokenFontStyle(entry.token);
-            if (font) styles.push(font);
+            let size = Number(look.size) || 0;
+            if (size) styles.push("font-size: " + Math.max(10, 100 + size) + "%");
+
+            let weight = FONT_WEIGHTS[look.weight || "theme"];
+            if (weight) styles.push("font-weight: " + weight);
 
             entry.label.set_style(styles.length ? styles.join("; ") + ";" : "");
         }
-    }
-
-    /* Font size and weight of one token, from its own two settings. */
-    _tokenFontStyle(token) {
-        if (!token) return "";
-
-        let prefix = "tokenFont" + camelToken(token);
-        let styles = [];
-
-        let size = Number(this[prefix + "Size"]);
-        if (size > 0) styles.push("font-size: " + size + "px");
-
-        let weight = FONT_WEIGHTS[this[prefix + "Weight"]];
-        if (weight) styles.push("font-weight: " + weight);
-
-        return styles.join("; ");
     }
 
     _colourStyle(role) {
@@ -441,15 +490,10 @@ class ColcalApplet extends Applet.Applet {
 
     /* The panel date format, built from the pieces in the settings window. */
     _panelFormatText() {
-        let parts = this.panelFormatParts;
-
-        if (!parts || typeof parts.length !== "number" || !parts.length) return DEFAULT_PANEL_FORMAT;
-
+        let pieces = this._panelPieces();
         let text = "";
-        for (let i = 0; i < parts.length; i++) {
-            let piece = parts[i] ? parts[i].piece : "";
-            text += String(piece === undefined || piece === null ? "" : piece);
-        }
+
+        for (let i = 0; i < pieces.length; i++) text += pieces[i].piece;
 
         return text || DEFAULT_PANEL_FORMAT;
     }

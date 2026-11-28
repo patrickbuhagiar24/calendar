@@ -163,8 +163,8 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
     <p class="tagline">
         A calendar applet for Linux Mint where every part of the date format and every part of the
         calendar window has its own colour, every separator can be coloured on its own, and every
-        token can have its own font size and weight. Installed and updated with apt from the
-        signed repository below.
+        piece of the format carries its own colour, size and weight. Installed and updated with
+        apt from the signed repository below.
     </p>
     <div class="badges">
         <span class="badge">Version %%VERSION%%</span>
@@ -256,8 +256,8 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
         <h3>Every format piece has its own colour</h3>
         <p>The panel format is built from 30 tokens and separators. Colour the weekday, day, month,
             year, week number, hour, minute, second, AM/PM and time zone separately, give the comma,
-            full stop, dash, slash and colon their own colours, and set a font size and weight for
-            every token.</p>
+            full stop, dash, slash and colon their own colours, and give every piece of the format
+            its own size and weight in the row that holds it.</p>
     </div>
     <div class="feature">
         <h3>Every day type has its own colour</h3>
@@ -266,11 +266,12 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
     </div>
     <div class="feature">
         <h3>Build the format with buttons</h3>
-        <p>Build the panel date format as a list of pieces in the settings window, or press
-            <em>Panel date format</em> in Configure and pick the pieces you want. The list is the format: add a row, pick a token or a symbol, move it with the
-            arrows, delete it with the minus button, and the panel follows. Chips carry their name
-            only (<code>day</code>, not <code>{day}</code>). <code>{newline}</code> breaks the panel
-            into a second row.</p>
+        <p><em>Panel date format</em> in Configure is the format: add a row, pick a token or a
+            symbol, move it with the arrows, delete it with the minus button, and the panel follows.
+            The row is the piece, so its colour, its size as a percentage of the panel font and its
+            weight are in the same row. <code>{newline}</code> breaks the panel into a second row,
+            and <em>Panel text position</em> lines the rows up on the left, in the middle or on the
+            right.</p>
     </div>
     <div class="feature">
         <h3>An events box</h3>

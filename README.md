@@ -165,13 +165,13 @@ The *Holidays* setting takes one entry per line (commas and semicolons work too)
 Holiday colours are applied on top of weekend and other-month colours, but today always keeps its
 own colour so the current day stays visible.
 
-## Install from a release file (still apt)
+## Install a locally built package (still apt)
 
-Every tagged release attaches the `.deb` file to the GitHub release. Installing a local file with
-`apt` resolves dependencies and registers the package exactly like a repository install:
+A package built on your own machine is installed with `apt` as well, so dependencies are resolved
+and the package is registered exactly like a repository install:
 
 ```bash
-sudo apt install ./cinnamon-applet-colour-calendar_1.0.0_all.deb
+sudo apt install ./build/cinnamon-applet-colour-calendar_1.0.0_all.deb
 ```
 
 ## Build from source
@@ -186,7 +186,8 @@ sudo apt install ./build/cinnamon-applet-colour-calendar_1.0.0_all.deb
 ```
 
 `scripts/build-deb.sh` stages the applet in `build/root`, fills in `packaging/control` and calls
-`dpkg-deb --build`, so the result is the same package that the release workflow publishes.
+`dpkg-deb --build`, so the result is the same package that the publishing workflow puts into the
+APT repository.
 
 To rebuild the APT repository locally (unsigned, useful for testing):
 
@@ -207,7 +208,7 @@ as in CI.
 | `pages/` | Landing page template published on GitHub Pages |
 | `docs/` | Preview image and packaging documentation |
 | `tests/` | Node tests for the date logic and the applet, plus a static validator |
-| `.github/workflows/` | CI, APT repository publishing and release workflows |
+| `.github/workflows/` | CI and the APT repository publishing workflow |
 
 See [docs/PACKAGING.md](docs/PACKAGING.md) for the publishing pipeline and the GPG secrets it uses.
 

@@ -109,7 +109,6 @@ signing with `--pinentry-mode loopback`.
 | --- | --- | --- |
 | `ci.yml` | every push, pull request, manual | runs the tests and the validator, builds the package, lints it, generates an unsigned repository and checks that `apt` can read and download from it |
 | `apt-repository.yml` | push to `main`, manual | runs the tests, restores the previous repository from `gh-pages`, builds and signs the repository, verifies it with `apt` against the published keyring, updates `gh-pages`, and deploys the site with GitHub Pages |
-| `release.yml` | tag `v*` | checks that the tag matches the package version, builds the package and attaches the `.deb` and its checksum to a GitHub release |
 
 The published site is `https://<owner>.github.io/<repo>/`, and the repository line users add is:
 
@@ -128,8 +127,13 @@ the pool. The job fails before publishing if any of that breaks.
 
 1. Add a new entry to the top of `packaging/changelog` with the new version number.
 2. Commit and push to `main`. The APT repository workflow republishes `stable` automatically.
-3. Optionally tag the release (`git tag v1.0.1 && git push origin v1.0.1`) so the `.deb` is also
-   attached to a GitHub release.
+
+GitHub Actions is the only delivery channel: there are no tags and no GitHub releases, the signed
+APT repository (plus its `gh-pages` pool) is what users install from.
+
+The workflows do not declare a `permissions:` block. They rely on the repository setting
+*Settings -> Actions -> General -> Workflow permissions* being **Read and write permissions** (no
+restriction), which is what the publishing workflow needs to update `gh-pages` and deploy Pages.
 
 Users get the update with:
 

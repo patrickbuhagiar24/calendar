@@ -299,7 +299,7 @@ Palettes.ROLES.forEach((role) => {
     const key = Palettes.CUSTOM_COLOUR_KEYS[role];
     check(Object.prototype.hasOwnProperty.call(schema, key), "schema defines " + key);
     equal(schema[key].type, "colorchooser", key + " uses a colour chooser");
-    equal(schema[key].dependency, "colour-scheme=custom", key + " is only shown for the custom scheme");
+    equal(schema[key].dependency, "custom-colours", key + " is only shown when colouring everything");
     check(Calendar.normalizeColour(schema[key].default) !== null, key + " default is a valid colour");
 });
 
@@ -313,7 +313,10 @@ Palettes.ROLES.forEach((role) => {
 });
 
 const schemes = schema["colour-scheme"].options;
-equal(schemes["Custom colours"], "custom", "schema offers the custom scheme");
+check(!Object.values(schemes).includes("custom"), "the scheme combobox only lists presets");
+equal(Object.keys(schemes).length, 5, "the scheme combobox lists five presets");
+equal(schema["custom-colours"].type, "switch", "the colour-everything control is a switch");
+equal(schema["custom-colours"].default, false, "colouring everything is off by default");
 
 /* ------------------------------------------------------------------ report */
 

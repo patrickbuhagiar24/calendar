@@ -1,3 +1,13 @@
+cinnamon-applet-colcal (1.0.3) stable; urgency=medium
+
+  * Colour every part myself is now its own switch instead of the last entry of
+    the colour scheme combobox, so the custom colours are easy to find and the
+    combobox only lists presets.  The custom colour settings appear when the
+    switch is on, and a settings file that still holds the old "custom" scheme
+    value keeps working.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 18:00:00 +0000
+
 cinnamon-applet-colcal (1.0.2) stable; urgency=medium
 
   * Bind settings with the Cinnamon 6.6 signature bind(key, property,

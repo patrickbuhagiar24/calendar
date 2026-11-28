@@ -152,6 +152,7 @@ class ColcalApplet extends Applet.Applet {
         settings.bind("token-time-font-weight", "tokenFontTimeWeight", () => this._applyTokenStyles());
 
         settings.bind("colour-scheme", "colourScheme", () => this._refreshPalette());
+        settings.bind("custom-colours", "customColours", () => this._refreshPalette());
         for (let i = 0; i < Palettes.ROLES.length; i++) {
             let role = Palettes.ROLES[i];
             let key = Palettes.CUSTOM_COLOUR_KEYS[role];
@@ -178,8 +179,15 @@ class ColcalApplet extends Applet.Applet {
         return values;
     }
 
+    /* "Colour every part myself" wins over the scheme.  A settings file that
+     * still carries the old "custom" scheme value keeps working. */
+    _schemeName() {
+        if (this.customColours) return "custom";
+        return this.colourScheme;
+    }
+
     _refreshPalette() {
-        let raw = Palettes.resolve(this.colourScheme, this._customColourValues());
+        let raw = Palettes.resolve(this._schemeName(), this._customColourValues());
         let palette = {};
 
         for (let i = 0; i < Palettes.ROLES.length; i++) {

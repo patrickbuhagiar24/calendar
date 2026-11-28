@@ -24,8 +24,8 @@ repository, so the applet is installed and updated with `apt` only.
 - **Every day type can be coloured separately.** Weekend days (and their background), days of the
   previous and next month, today (text and background), holidays (text and background), the week
   number column and the grid lines all have their own setting.
-- **Six colour schemes.** Mint dark, Mint light, Solarized dark, Nord, *follow the Cinnamon
-  theme*, and fully custom colours.
+- **Five colour schemes, or none at all.** Mint dark, Mint light, Solarized dark, Nord and
+  *follow the Cinnamon theme*; turn on **Colour every part myself** to set all of them by hand.
 - **Holidays from a plain text list.** `12-25:Christmas Day` repeats every year,
   `2026-08-17:Independence Day` happens once. Holidays are coloured in the grid and listed under
   the calendar.
@@ -154,7 +154,9 @@ Open the applet settings with **Configure** in the right-click menu of the apple
 | Solarized dark | Ethan Schoonover's Solarized palette |
 | Nord | Cool blue grey palette |
 | Follow the Cinnamon theme | No colours at all: the desktop theme decides |
-| Custom colours | Every colour below is taken from its own setting |
+
+Turn on **Colour every part myself** to ignore the scheme: every colour below is then taken from
+its own setting, and the *Custom colours* groups appear in the settings window.
 
 ### Panel formats
 
@@ -339,8 +341,8 @@ The keyring must be readable by `_apt`; `/etc/apt/keyrings` with mode `0755` and
 file with mode `0644` work. Re-run step 1 of the installation.
 
 **A colour setting has no effect.**
-Individual colours are only used when the colour scheme is **Custom colours**; the four built-in
-palettes, and *Follow the Cinnamon theme*, ignore them.
+Individual colours are only used when **Colour every part myself** is switched on; the five
+schemes ignore them.
 
 **The colours of the panel text are hard to read.**
 The default scheme is *Mint dark*, which assumes the dark panel that Linux Mint ships with. On a

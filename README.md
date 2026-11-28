@@ -27,6 +27,11 @@ repository, so the applet is installed and updated with `apt` only.
   number column and the grid lines all have their own setting.
 - **Five colour schemes, or none at all.** Mint dark, Mint light, Solarized dark, Nord and
   *follow the Cinnamon theme*; turn on **Colour every part myself** to set all of them by hand.
+- **Build the format with buttons, not text.** A *Format* button in the calendar window opens a
+  builder with every token, the usual separators, backspace and reset, so the panel format can be
+  put together with the mouse.
+- **An events box.** The calendar window lists the events of the visible month in a box on the
+  left, with their date and name.
 - **Holidays from a plain text list.** `12-25:Christmas Day` repeats every year,
   `2026-08-17:Independence Day` happens once. Holidays are coloured in the grid and listed under
   the calendar.
@@ -194,6 +199,7 @@ The panel format is a template. Words and spaces are drawn in the *Plain text* c
 | `{locale-date}` | `%x` | 11/28/26 | Plain text |
 | `{locale-datetime}` | `%c` | Sat, 28 Nov 2026 09:30:00 | Plain text |
 | `{timezone}` | `%Z` | UTC | Plain text |
+| `{percent}` | `%%` | % | Plain text |
 
 Examples:
 
@@ -204,6 +210,11 @@ Examples:
 {hour-24}:{minute}:{second} {ampm-lower}      09:30:00 am
 {weekday-short} {day-of-year}/{day-of-year}    Sat 332/332
 ```
+
+The format can be typed into *Panel date format* in the settings window, or built with the mouse:
+open the calendar and press **Format** in its header, then click the tokens and separators you
+want. **Backspace** removes the last piece, **Reset** restores the default format and **Close**
+hides the builder again.
 
 The time itself is formatted with the *Time format* setting (any GLib `strftime` pattern, for
 example `%H:%M`, `%I:%M %p` or `%H:%M:%S`).
@@ -261,7 +272,7 @@ on. The month uses the *Header month* colour, the year uses the *Header year* co
 | Holiday text / Holiday background | Holidays from the holiday list |
 | Week number text / background | The ISO week column |
 | Grid lines | Separators and the outline of the header |
-| Holiday list in the footer | The line under the calendar |
+| Footer | The dates in the events box and the holiday summary line |
 
 Weekend days, the first day of the week and the ISO week column are configured in the
 **Calendar window** section of the settings.
@@ -278,7 +289,8 @@ The *Holidays* setting takes one entry per line (commas and semicolons work too)
 
 - `MM-DD` entries repeat every year.
 - `YYYY-MM-DD` entries happen once.
-- The name after the colon is optional; it is used in the footer.
+- The name after the colon is optional; it is used in the events box and in the summary line under
+  the calendar.
 
 Holiday colours are applied on top of weekend and other-month colours, but today always keeps its
 own colour so the current day stays visible.

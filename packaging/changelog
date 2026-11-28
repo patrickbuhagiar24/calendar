@@ -1,3 +1,17 @@
+cinnamon-applet-colcal (1.0.5) stable; urgency=medium
+
+  * The panel date format can be built with the mouse: a Format button in the
+    calendar window opens a builder with every token, the usual separators,
+    backspace, reset and the current format.  Clicking a piece writes the
+    panel-format setting, so the panel updates while building.
+  * The calendar window has an events box on the left, listing the events of
+    the visible month with their date and name.
+  * {percent} renders %% from the misc. part of the Cinnamon strftime
+    reference.  %n is deliberately not supported: a newline has no place in a
+    single line panel label.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 28 Nov 2026 22:00:00 +0000
+
 cinnamon-applet-colcal (1.0.4) stable; urgency=medium
 
   * The panel format understands the rest of the Cinnamon strftime reference:

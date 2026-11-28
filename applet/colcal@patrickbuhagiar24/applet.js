@@ -52,7 +52,8 @@ const TOKEN_ROLES = {
     "locale-time": "panelTime",
     "locale-date": "panelText",
     "locale-datetime": "panelText",
-    "timezone": "panelText"
+    "timezone": "panelText",
+    "percent": "panelText"
 };
 
 /* Tokens that need the clock and tokens that change every second. */
@@ -100,6 +101,18 @@ const HEADER_TOKEN_ROLES = {
     "year-2": "headerYear"
 };
 
+/* Pieces the format builder can insert between tokens. */
+const BUILDER_SEPARATORS = [
+    ["space", " "],
+    [",", ", "],
+    [".", ". "],
+    ["-", "-"],
+    ["/", "/"],
+    [":", ":"]
+];
+
+const DEFAULT_PANEL_FORMAT = "{weekday-short}, {day} {month-short}";
+
 const FONT_WEIGHTS = {
     "theme": "",
     "normal": "400",
@@ -146,6 +159,8 @@ class ColcalApplet extends Applet.Applet {
         this._menuContent = null;
         this._usesTime = false;
         this._usesSeconds = false;
+        this._showBuilder = false;
+        this._builderValue = null;
 
         this.setAllowedLayout(Applet.AllowedLayout.BOTH);
 
@@ -446,6 +461,8 @@ class ColcalApplet extends Applet.Applet {
             }
             return text;
         }
+        case "percent":
+            return "%";
         default: {
             let format = TOKEN_STRFTIME[token];
             if (!format) return "{" + token + "}";
@@ -524,7 +541,11 @@ class ColcalApplet extends Applet.Applet {
         this.menu.addActor(this._menuContent);
 
         this.menu.connect("open-state-changed", (menu, isOpen) => {
-            if (!isOpen) return;
+            if (!isOpen) {
+                this._showBuilder = false;
+                return;
+            }
+
             this._viewMonth = null;
             this._renderPopup();
         });
@@ -568,12 +589,221 @@ class ColcalApplet extends Applet.Applet {
             holidays
         );
 
-        this._menuContent.add(this._buildHeader(), { x_expand: true });
-        this._menuContent.add(this._buildWeekdayRow(), { x_expand: true });
-        this._menuContent.add(this._buildGrid(weeks, today), { x_expand: true });
+        let body = new St.BoxLayout({
+            vertical: false,
+            style_class: "cc-body",
+            x_expand: true
+        });
+        body.add(this._buildEvents(weeks), { y_fill: true });
+
+        let calendar = new St.BoxLayout({
+            vertical: true,
+            style_class: "cc-calendar",
+            x_expand: true
+        });
+        calendar.add(this._buildHeader(), { x_expand: true });
+        calendar.add(this._buildWeekdayRow(), { x_expand: true });
+        calendar.add(this._buildGrid(weeks, today), { x_expand: true });
 
         let footer = this._buildFooter(weeks);
-        if (footer) this._menuContent.add(footer, { x_expand: true });
+        if (footer) calendar.add(footer, { x_expand: true });
+
+        body.add(calendar, { x_expand: true, y_fill: true });
+        this._menuContent.add(body, { x_expand: true });
+
+        if (this._showBuilder) {
+            this._menuContent.add(this._buildFormatBuilder(), { x_expand: true });
+        }
+    }
+
+    /* Every event of the visible month, in date order. */
+    _monthEvents(weeks) {
+        let entries = [];
+        let seen = {};
+
+        for (let w = 0; w < weeks.length; w++) {
+            for (let d = 0; d < weeks[w].length; d++) {
+                let day = weeks[w][d];
+                if (!day.inMonth || !day.holiday) continue;
+
+                let key = day.month + "-" + day.day;
+                if (seen[key]) continue;
+                seen[key] = true;
+
+                let monthName = GLib.DateTime.new_local(day.year, day.month + 1, 1, 12, 0, 0).format("%b");
+                let name = day.holiday.name;
+
+                entries.push({
+                    day: day.day,
+                    month: monthName,
+                    name: name || ""
+                });
+            }
+        }
+
+        return entries;
+    }
+
+    _buildEvents(weeks) {
+        let palette = this._palette;
+        let box = new St.BoxLayout({
+            vertical: true,
+            style_class: "cc-events",
+            y_fill: true
+        });
+
+        let styles = [];
+        if (palette.grid) styles.push("border-right: 1px solid " + palette.grid);
+        if (styles.length) box.set_style(styles.join("; "));
+
+        box.add(new St.Label({
+            text: "Events",
+            style_class: "cc-events-title",
+            style: this._colourStyle("footer"),
+            x_align: Clutter.ActorAlign.START
+        }), { x_expand: true });
+
+        let entries = this._monthEvents(weeks);
+        if (!entries.length) {
+            box.add(new St.Label({
+                text: "No events",
+                style_class: "cc-event-empty",
+                style: this._colourStyle("otherMonthCell"),
+                x_align: Clutter.ActorAlign.START
+            }), { x_expand: true });
+            return box;
+        }
+
+        for (let i = 0; i < entries.length; i++) {
+            let entry = entries[i];
+            let row = new St.BoxLayout({
+                vertical: false,
+                style_class: "cc-event",
+                x_expand: true
+            });
+
+            row.add(new St.Label({
+                text: String(entry.day) + " " + entry.month,
+                style_class: "cc-event-day",
+                style: this._colourStyle("footer")
+            }), { y_align: St.Align.START, y_fill: false });
+
+            if (entry.name) {
+                row.add(new St.Label({
+                    text: entry.name,
+                    style_class: "cc-event-name",
+                    style: this._colourStyle("holidayCell"),
+                    x_expand: true
+                }), { x_expand: true, y_align: St.Align.START, y_fill: false });
+            }
+
+            box.add(row, { x_expand: true });
+        }
+
+        return box;
+    }
+
+    /* The panel date format with buttons instead of typing: every token, the
+     * usual separators, backspace and reset. */
+    _buildFormatBuilder() {
+        let palette = this._palette;
+        let box = new St.BoxLayout({
+            vertical: true,
+            style_class: "cc-builder",
+            x_expand: true
+        });
+
+        if (palette.grid) box.set_style("border-top: 1px solid " + palette.grid + ";");
+
+        let title = new St.BoxLayout({
+            vertical: false,
+            style_class: "cc-builder-header",
+            x_expand: true
+        });
+        title.add(new St.Label({
+            text: "Panel date format",
+            style_class: "cc-builder-title",
+            style: this._colourStyle("footer")
+        }), { y_align: St.Align.MIDDLE, y_fill: false });
+
+        this._builderValue = new St.Label({
+            text: this.panelFormat || "",
+            style_class: "cc-builder-value",
+            style: this._colourStyle("panelText"),
+            x_expand: true,
+            x_align: Clutter.ActorAlign.END
+        });
+        title.add(this._builderValue, { x_expand: true });
+        box.add(title, { x_expand: true });
+
+        let tokens = Calendar.TOKEN_NAMES;
+        let perRow = 6;
+
+        for (let start = 0; start < tokens.length; start += perRow) {
+            let row = new St.BoxLayout({ vertical: false, style_class: "cc-chip-row", x_expand: true });
+
+            for (let i = start; i < Math.min(start + perRow, tokens.length); i++) {
+                let token = tokens[i];
+                row.add(this._makeChip("{" + token + "}", () => {
+                    this._setPanelFormat(Calendar.appendPiece(this.panelFormat, "{" + token + "}"));
+                }), { x_expand: true });
+            }
+
+            box.add(row, { x_expand: true });
+        }
+
+        let separatorRow = new St.BoxLayout({ vertical: false, style_class: "cc-chip-row", x_expand: true });
+        for (let i = 0; i < BUILDER_SEPARATORS.length; i++) {
+            let piece = BUILDER_SEPARATORS[i][1];
+            separatorRow.add(this._makeChip(BUILDER_SEPARATORS[i][0], () => {
+                this._setPanelFormat(Calendar.appendPiece(this.panelFormat, piece));
+            }), { x_expand: true });
+        }
+        box.add(separatorRow, { x_expand: true });
+
+        let actions = new St.BoxLayout({ vertical: false, style_class: "cc-chip-row", x_expand: true });
+        actions.add(this._makeChip("Backspace", () => {
+            this._setPanelFormat(Calendar.removeLastPiece(this.panelFormat));
+        }), { x_expand: true });
+        actions.add(this._makeChip("Reset", () => {
+            this._setPanelFormat(DEFAULT_PANEL_FORMAT);
+        }), { x_expand: true });
+        actions.add(this._makeChip("Close", () => {
+            this._showBuilder = false;
+            this._renderPopup();
+        }), { x_expand: true });
+        box.add(actions, { x_expand: true });
+
+        return box;
+    }
+
+    _makeChip(text, callback) {
+        let button = new St.Button({
+            style_class: "cc-chip",
+            can_focus: true,
+            track_hover: true,
+            child: new St.Label({
+                text: text,
+                style_class: "cc-chip-label",
+                style: this._colourStyle("panelText")
+            })
+        });
+
+        button.connect("clicked", callback);
+        return button;
+    }
+
+    _setPanelFormat(format) {
+        let value = String(format === undefined || format === null ? "" : format);
+
+        if (this._settings && typeof this._settings.setValue === "function") {
+            this._settings.setValue("panel-format", value);
+        }
+
+        this.panelFormat = value;
+        if (this._builderValue) this._builderValue.set_text(value);
+
+        this._onPanelChanged();
     }
 
     _buildHeader() {
@@ -619,12 +849,33 @@ class ColcalApplet extends Applet.Applet {
         }
 
         box.add(title, { x_expand: true, x_fill: true });
+        box.add(this._makeTextButton("Format", () => {
+            this._showBuilder = !this._showBuilder;
+            this._renderPopup();
+        }), { y_align: St.Align.MIDDLE, y_fill: false });
         box.add(this._makeNavButton("go-next-symbolic", () => this._shiftMonth(1)), {
             y_align: St.Align.MIDDLE,
             y_fill: false
         });
 
         return box;
+    }
+
+    _makeTextButton(text, callback) {
+        let button = new St.Button({
+            style_class: "cc-nav",
+            can_focus: true,
+            track_hover: true,
+            child: new St.Label({
+                text: text,
+                style_class: "cc-nav-text",
+                style: this._colourStyle("nav")
+            })
+        });
+
+        button.connect("clicked", callback);
+
+        return button;
     }
 
     _makeNavButton(iconName, callback) {
@@ -661,6 +912,8 @@ class ColcalApplet extends Applet.Applet {
             return String(year);
         case "year-2":
             return String(year).slice(-2);
+        case "percent":
+            return "%";
         default: {
             let format = TOKEN_STRFTIME[token];
             if (!format) return "{" + token + "}";

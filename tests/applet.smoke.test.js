@@ -232,7 +232,9 @@ const St = {
 };
 
 const Clutter = {
-    ActorAlign: { START: 0, CENTER: 1, END: 2, FILL: 3 }
+    ActorAlign: { START: 0, CENTER: 1, END: 2, FILL: 3 },
+    EVENT_PROPAGATE: false,
+    EVENT_STOP: true
 };
 
 const Pango = {
@@ -1004,7 +1006,44 @@ applet._renderPopup();
 equal(pieceLabels(currentBuilder()).length, 0, "an empty format has no pieces");
 check(labelTexts(currentBuilder()).indexOf("empty format") !== -1, "an empty format says so");
 
+/* Press, hold and move a piece to change the order. */
+function dragChip(source, target) {
+    const press = { get_coords: () => [10, 10] };
+    const motion = { get_coords: () => [90, 12] };
+
+    source.emit("button-press-event", press);
+    target.emit("motion-event", motion);
+    target.emit("button-release-event", motion);
+    source.emit("clicked");
+}
+
+function pressAndRelease(chip) {
+    const point = { get_coords: () => [10, 10] };
+
+    chip.emit("button-press-event", point);
+    chip.emit("button-release-event", point);
+    chip.emit("clicked");
+}
+
+applet._settings.setValue("panel-format", "{day}-{month-num}");
+applet._renderPopup();
+dragChip(findChip(currentBuilder(), "{month-num}"), findChip(currentBuilder(), "{day}"));
+equal(applet.panelFormat, "{month-num}{day}-", "dragging a piece onto the first slot moves it there");
+equal(applet._builderSelection.index, 0, "the dragged piece stays picked where it landed");
+check(findChip(currentBuilder(), "{month-num}").styleClasses.has("cc-chip-picked"),
+    "the dropped piece is the picked one");
+
+dragChip(findChip(currentBuilder(), "{month-num}"), findChip(currentBuilder(), "{day}"));
+equal(applet.panelFormat, "{day}{month-num}-", "a piece can be dragged to the second slot");
+
+applet._settings.setValue("panel-format", "{day}-{month-num}");
+applet._renderPopup();
+pressAndRelease(findChip(currentBuilder(), "{month-num}"));
+equal(applet.panelFormat, "{day}-{month-num}", "a press without moving does not reorder anything");
+check(applet._builderSelection.value === "month-num", "a press without moving still picks the piece");
+
 /* Moving and deleting a piece of the format with the mouse. */
+applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}-{month-num}");
 applet._renderPopup();
 findChip(currentBuilder(), "{month-num}").click();
@@ -1013,6 +1052,7 @@ equal(applet.panelFormat, "{day}{month-num}-", "the < chip moves the picked piec
 findChip(currentBuilder(), ">").click();
 equal(applet.panelFormat, "{day}-{month-num}", "the > chip moves it back");
 
+applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}-{month-num}");
 applet._renderPopup();
 findChip(currentBuilder(), "{day}").click();
@@ -1030,6 +1070,7 @@ equal(applet.panelFormat, "-{month-num}", "Delete removes the picked piece");
 check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
     "Delete closes the appearance row");
 
+applet._builderSelection = null;
 applet._settings.setValue("panel-format", "{day}{day}");
 applet._renderPopup();
 equal(pieceLabels(currentBuilder()).filter((label) => label === "{day}").length, 2,

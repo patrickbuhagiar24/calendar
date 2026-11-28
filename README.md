@@ -225,7 +225,8 @@ There are three ways to set the format:
 The top of the builder shows the pieces that are in *Panel date format* right now, one chip per
 piece and in order, so a space has its own chip next to the comma. Clicking one of those chips
 opens everything about that one piece, including **<** and **>** to move it one slot left or right
-and **Delete** to take it out: twelve colour swatches plus **T** for the theme colour, **A-** and **A+** for
+and **Delete** to take it out. A piece can also be **dragged**: press and hold it, move it over the
+piece it should land on (that piece gets a white outline) and let go: twelve colour swatches plus **T** for the theme colour, **A-** and **A+** for
 its font size, a **Weight** button that steps through theme, light, normal and bold, **Add again**
 to use the token twice, and **Clear** to close the row. Separators open the same colour swatches,
 because each kind of separator has its own colour. `{newline}` is a real line break: the panel

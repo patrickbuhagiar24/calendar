@@ -345,6 +345,20 @@ function movePiece(format, index, delta) {
     return pieces.join("");
 }
 
+/* Move one piece of the format to a position of its own, for dragging. */
+function movePieceTo(format, from, to) {
+    let pieces = splitPieces(format);
+
+    if (from < 0 || from >= pieces.length) return format;
+    if (to < 0 || to >= pieces.length) return format;
+    if (from === to) return format;
+
+    let piece = pieces.splice(from, 1)[0];
+    pieces.splice(to, 0, piece);
+
+    return pieces.join("");
+}
+
 /* Drop one piece of the format. */
 function removePieceAt(format, index) {
     let pieces = splitPieces(format);

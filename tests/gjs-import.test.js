@@ -42,7 +42,7 @@ check(typeof Palettes.resolve === "function", "palettes.js exports resolve");
 let segments = Calendar.parseSegments("{weekday}, {day}. {month-short}");
 check(segments.length === 7, "parseSegments splits tokens, separators and text");
 check(segments[1].kind === "comma", "a comma is its own separator");
-check(segments[3].kind === "dot", "a full stop is its own separator");
+check(segments[4].kind === "dot", "a full stop is its own separator");
 check(Calendar.separatorKind("|") === "other", "other punctuation is grouped");
 check(Calendar.separatorKind("a") === null, "letters are plain text");
 

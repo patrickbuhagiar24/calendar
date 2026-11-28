@@ -1037,6 +1037,36 @@ check(menuTexts.indexOf("Nov") !== -1 && menuTexts.indexOf("26") !== -1,
     "header format tokens render month and year");
 applet._settings.setValue("header-format", "{month} {year}");
 
+/* The header of the calendar window is drawn with the colours of the panel. */
+setPanelRows([
+    { piece: "{weekday-short}", colour: "#9aa0a6" },
+    { piece: ", ", colour: "#ffd166" },
+    { piece: "{day}", colour: "#ffffff" },
+    { piece: " ", colour: "#ffd166" },
+    { piece: "{month-short}", colour: "#3b82f6" }
+]);
+applet._renderPopup();
+
+const headerLabels = allLabels(applet._menuContent);
+const headerMonth = headerLabels.find((label) => label.text === "November");
+const headerYear = headerLabels.find((label) => label.text === "2026");
+check(headerMonth !== undefined && headerMonth.style.indexOf("#3b82f6") !== -1,
+    "the header month takes the colour of the month piece of the panel");
+check(headerYear !== undefined && headerYear.style.indexOf("#ffffff") !== -1,
+    "a header token the panel does not use keeps the colour of its role");
+check(headerLabels.some((label) => label.text === " " && label.style.indexOf("#ffd166") !== -1),
+    "the words of the header take the colour of the plain text of the panel");
+
+setPanelRows([
+    { piece: "{weekday-short}", colour: "#9aa0a6" },
+    { piece: ", ", colour: "#ffffff" },
+    { piece: "{day}", colour: "#ffffff" },
+    { piece: " ", colour: "#ffffff" },
+    { piece: "{month-short}", colour: "#9aa0a6" }
+]);
+applet._renderPopup();
+setPanelFormat( "{weekday-short}, {day} {month-short}");
+
 /* Middle click returns to the current month. */
 applet._shiftMonth(1);
 equal(applet._viewMonth.getMonth(), 11, "shiftMonth moves forward");

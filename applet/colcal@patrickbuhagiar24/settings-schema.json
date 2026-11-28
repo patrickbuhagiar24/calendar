@@ -70,9 +70,8 @@
                 "id": "colour",
                 "title": "Colour",
                 "type": "string",
-                "default": "theme",
+                "default": "#ffffff",
                 "options": {
-                    "Default": "theme",
                     "Red": "#e5484d",
                     "Orange": "#f76b15",
                     "Yellow": "#ffd166",
@@ -113,31 +112,31 @@
         "default": [
             {
                 "piece": "{weekday-short}",
-                "colour": "theme",
+                "colour": "#9aa0a6",
                 "size": 0,
                 "weight": "theme"
             },
             {
                 "piece": ", ",
-                "colour": "theme",
+                "colour": "#ffffff",
                 "size": 0,
                 "weight": "theme"
             },
             {
                 "piece": "{day}",
-                "colour": "theme",
+                "colour": "#ffffff",
                 "size": 0,
                 "weight": "theme"
             },
             {
                 "piece": " ",
-                "colour": "theme",
+                "colour": "#ffffff",
                 "size": 0,
                 "weight": "theme"
             },
             {
                 "piece": "{month-short}",
-                "colour": "theme",
+                "colour": "#9aa0a6",
                 "size": 0,
                 "weight": "theme"
             }
@@ -267,16 +266,6 @@
         "type": "colorchooser",
         "default": "#2b2e31",
         "description": "Window background"
-    },
-    "custom-header-colour": {
-        "type": "colorchooser",
-        "default": "#ffffff",
-        "description": "Header month"
-    },
-    "custom-header-year-colour": {
-        "type": "colorchooser",
-        "default": "#9aa0a6",
-        "description": "Header year"
     },
     "custom-nav-colour": {
         "type": "colorchooser",

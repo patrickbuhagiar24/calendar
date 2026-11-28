@@ -3,15 +3,9 @@
         "type": "section",
         "description": "Panel"
     },
-    "panel-format": {
-        "type": "entry",
-        "default": "{weekday-short}, {day} {month-short}",
-        "description": "Panel date format (type it)",
-        "tooltip": "Every {token} is drawn separately, so it can get its own colour and font, and every separator has its own colour group. Use the list above to build the format with the mouse, or type it here. Tokens: {weekday} {weekday-short} {weekday-num} {day} {day-2} {day-of-year} {month} {month-short} {month-num} {month-num-2} {year} {year-2} {week} {week-sun} {week-mon} {hour-24} {hour-12} {hour-12-unpadded} {minute} {second} {nanoseconds} {ampm} {ampm-lower} {time} {locale-time} {locale-date} {locale-datetime} {timezone} {percent} {newline}. Example: {weekday}, {day} {month} {year} {time}"
-    },
     "panel-format-parts": {
         "type": "list",
-        "description": "Panel date format, built from pieces",
+        "description": "Panel date format",
         "tooltip": "Add a row for every piece of the panel date, pick a token or a separator, and use the arrow buttons to move a row and the minus button to delete it. Every change writes the panel date format below.",
         "columns": [
             {
@@ -63,10 +57,12 @@
                     "semicolon": ";",
                     "backslash": "\\",
                     "bracket": "[",
+                    "closing bracket": "]",
                     "underscore": "_",
                     "plus": "+",
                     "asterisk": "*",
-                    "pipe": "|"
+                    "pipe": "|",
+                    "percent sign": "%"
                 }
             }
         ],

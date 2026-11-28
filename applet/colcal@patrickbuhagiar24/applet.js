@@ -103,29 +103,7 @@ const HEADER_TOKEN_ROLES = {
 };
 
 /* Pieces the format builder can insert between tokens. */
-const BUILDER_SEPARATORS = [
-    ["space", " "],
-    ["-", "-"],
-    ["/", "/"],
-    [":", ":"]
-];
-
-/* The symbol chip opens these. */
-const BUILDER_SYMBOLS = [
-    ",", ".", "?", "!", ";", "\\", "[", "]", "_", "+", "*", "|",
-    "@", "#", "%", "&", "=", "~", "\"", "'", "(", ")", "<", ">"
-];
-
 const DEFAULT_PANEL_FORMAT = "{weekday-short}, {day} {month-short}";
-
-/* Swatches offered for the piece picked in the format builder. */
-const BUILDER_COLOURS = [
-    "#ffffff", "#c7ccd4", "#7a8087", "#1c1f24",
-    "#e0574a", "#e08c3a", "#d9b93a", "#4caf7d",
-    "#3ea6c4", "#4a90d9", "#9a6ad9", "#d96aa8"
-];
-
-const FONT_WEIGHT_ORDER = ["theme", "light", "normal", "bold"];
 
 /* How far the pointer has to travel before a press becomes a drag. */
 const FONT_WEIGHTS = {
@@ -174,10 +152,6 @@ class ColcalApplet extends Applet.Applet {
         this._menuContent = null;
         this._usesTime = false;
         this._usesSeconds = false;
-        this._showBuilder = false;
-        this._builderValue = null;
-        this._builderSelection = null;
-        this._showSymbols = false;
 
         this.setAllowedLayout(Applet.AllowedLayout.BOTH);
 
@@ -196,8 +170,7 @@ class ColcalApplet extends Applet.Applet {
     _bindSettings() {
         let settings = this._settings;
 
-        settings.bind("panel-format", "panelFormat", () => this._onPanelChanged());
-        settings.bind("panel-format-parts", "panelFormatParts", () => this._onFormatPartsChanged());
+        settings.bind("panel-format-parts", "panelFormatParts", () => this._onPanelChanged());
         settings.bind("time-format", "timeFormat", () => this._onPanelChanged());
         settings.bind("show-icon", "showIcon", () => this._onPanelChanged());
         settings.bind("icon-name", "iconName", () => this._onPanelChanged());
@@ -303,7 +276,7 @@ class ColcalApplet extends Applet.Applet {
 
         if (this.showIcon) this._addIcon();
 
-        let segments = Calendar.parseSegments(this.panelFormat);
+        let segments = Calendar.parseSegments(this._panelFormatText());
         let rows = [[]];
 
         for (let i = 0; i < segments.length; i++) {
@@ -466,10 +439,11 @@ class ColcalApplet extends Applet.Applet {
         return colour ? "color: " + colour + ";" : "";
     }
 
-    /* The list of pieces in the settings window writes the format string. */
-    _onFormatPartsChanged() {
+    /* The panel date format, built from the pieces in the settings window. */
+    _panelFormatText() {
         let parts = this.panelFormatParts;
-        if (!parts || typeof parts.length !== "number" || !parts.length) return;
+
+        if (!parts || typeof parts.length !== "number" || !parts.length) return DEFAULT_PANEL_FORMAT;
 
         let text = "";
         for (let i = 0; i < parts.length; i++) {
@@ -477,14 +451,7 @@ class ColcalApplet extends Applet.Applet {
             text += String(piece === undefined || piece === null ? "" : piece);
         }
 
-        if (text === this.panelFormat) return;
-
-        if (this._settings && typeof this._settings.setValue === "function") {
-            this._settings.setValue("panel-format", text);
-        }
-
-        this.panelFormat = text;
-        this._onPanelChanged();
+        return text || DEFAULT_PANEL_FORMAT;
     }
 
     _onPanelChanged() {
@@ -616,10 +583,7 @@ class ColcalApplet extends Applet.Applet {
         this.menu.addActor(this._menuContent);
 
         this.menu.connect("open-state-changed", (menu, isOpen) => {
-            if (!isOpen) {
-                this._showBuilder = false;
-                return;
-            }
+            if (!isOpen) return;
 
             this._viewMonth = null;
             this._renderPopup();
@@ -685,10 +649,6 @@ class ColcalApplet extends Applet.Applet {
 
         body.add(calendar, { x_expand: true, y_fill: true });
         this._menuContent.add(body, { x_expand: true });
-
-        if (this._showBuilder) {
-            this._menuContent.add(this._buildFormatBuilder(), { x_expand: true });
-        }
     }
 
     /* Every event of the visible month, in date order. */
@@ -777,557 +737,6 @@ class ColcalApplet extends Applet.Applet {
         return box;
     }
 
-    /* The panel date format with buttons instead of typing: every token, the
-     * usual separators, backspace and reset. */
-    _buildFormatBuilder() {
-        let palette = this._palette;
-        let box = new St.BoxLayout({
-            vertical: true,
-            style_class: "cc-builder",
-            x_expand: true
-        });
-
-        if (palette.grid) box.set_style("border-top: 1px solid " + palette.grid + ";");
-
-        let title = new St.BoxLayout({
-            vertical: false,
-            style_class: "cc-builder-header",
-            x_expand: true
-        });
-        title.add(new St.Label({
-            text: "Panel date format",
-            style_class: "cc-builder-title",
-            style: this._colourStyle("footer")
-        }), { y_align: St.Align.MIDDLE, y_fill: false });
-
-        title.add(new St.Label({
-            text: "click a piece to colour it, left and right move it",
-            style_class: "cc-builder-hint",
-            style: this._colourStyle("otherMonthCell"),
-            x_expand: true,
-            x_align: Clutter.ActorAlign.END
-        }), { x_expand: true });
-        box.add(title, { x_expand: true });
-        box.add(this._buildFormatPieces(), { x_expand: true });
-
-        box.add(new St.Label({
-            text: "Add a token",
-            style_class: "cc-builder-title",
-            style: this._colourStyle("footer"),
-            x_align: Clutter.ActorAlign.START
-        }), { x_expand: true });
-
-        let tokens = Calendar.TOKEN_NAMES;
-        let perRow = 6;
-
-        for (let start = 0; start < tokens.length; start += perRow) {
-            let row = new St.BoxLayout({ vertical: false, style_class: "cc-chip-row", x_expand: true });
-
-            for (let i = start; i < Math.min(start + perRow, tokens.length); i++) {
-                let token = tokens[i];
-                let picked = this._builderSelection &&
-                    this._builderSelection.type === "token" &&
-                    this._builderSelection.value === token;
-
-                row.add(this._makeChip(token, () => this._pickToken(token), picked), { x_expand: true });
-            }
-
-            box.add(row, { x_expand: true });
-        }
-
-        let separatorRow = new St.BoxLayout({ vertical: false, style_class: "cc-chip-row", x_expand: true });
-        for (let i = 0; i < BUILDER_SEPARATORS.length; i++) {
-            let piece = BUILDER_SEPARATORS[i][1];
-            let kind = Calendar.separatorKind(piece);
-            let picked = this._builderSelection &&
-                this._builderSelection.type === "separator" &&
-                this._builderSelection.value === piece;
-
-            separatorRow.add(this._makeChip(BUILDER_SEPARATORS[i][0], () => this._pickSeparator(piece, kind), picked),
-                { x_expand: true });
-        }
-        separatorRow.add(this._makeChip("symbol", () => {
-            this._showSymbols = !this._showSymbols;
-            this._renderPopup();
-        }, this._showSymbols), { x_expand: true });
-        box.add(separatorRow, { x_expand: true });
-
-        if (this._showSymbols) box.add(this._buildSymbols(), { x_expand: true });
-
-        if (this._builderSelection) box.add(this._buildAppearance(), { x_expand: true });
-
-        let actions = new St.BoxLayout({ vertical: false, style_class: "cc-chip-row", x_expand: true });
-        actions.add(this._makeChip("Backspace", () => {
-            this._setPanelFormat(Calendar.removeLastPiece(this.panelFormat));
-        }), { x_expand: true });
-        actions.add(this._makeChip("Reset", () => {
-            this._setPanelFormat(DEFAULT_PANEL_FORMAT);
-        }), { x_expand: true });
-        actions.add(this._makeChip("Close", () => {
-            this._showBuilder = false;
-            this._builderSelection = null;
-            this._renderPopup();
-        }), { x_expand: true });
-        box.add(actions, { x_expand: true });
-
-        return box;
-    }
-
-    _makeChip(text, callback, picked) {
-        let button = new St.Button({
-            style_class: picked ? "cc-chip cc-chip-picked" : "cc-chip",
-            can_focus: true,
-            track_hover: true,
-            child: new St.Label({
-                text: text,
-                style_class: "cc-chip-label",
-                style: this._colourStyle("panelText")
-            })
-        });
-
-        button.connect("clicked", callback);
-        return button;
-    }
-
-    /* The pieces that are in the panel date format right now, clickable. */
-    _buildFormatPieces() {
-        let box = new St.BoxLayout({
-            vertical: true,
-            style_class: "cc-format-pieces",
-            x_expand: true
-        });
-
-        let pieces = this._formatPieces();
-
-        if (!pieces.length) {
-            box.add(new St.Label({
-                text: "empty format",
-                style_class: "cc-builder-hint",
-                style: this._colourStyle("otherMonthCell"),
-                x_align: Clutter.ActorAlign.START
-            }), { x_expand: true });
-            return box;
-        }
-
-        let perRow = 6;
-        for (let start = 0; start < pieces.length; start += perRow) {
-            let row = new St.BoxLayout({ vertical: false, style_class: "cc-chip-row", x_expand: true });
-
-            for (let i = start; i < Math.min(start + perRow, pieces.length); i++) {
-                let piece = pieces[i];
-                row.add(this._makeChip(piece.label, () => this._toggleSelection(piece.selection),
-                    this._isPicked(piece.selection)), { x_expand: true });
-            }
-
-            for (let i = pieces.length - start; i < perRow; i++) {
-                row.add(new St.Label({ text: "" }), { x_expand: true });
-            }
-
-            box.add(row, { x_expand: true });
-        }
-
-        return box;
-    }
-
-    /* The symbols the "symbol" chip offers, ten to a row. */
-    _buildSymbols() {
-        let box = new St.BoxLayout({
-            vertical: true,
-            style_class: "cc-symbols",
-            x_expand: true
-        });
-
-        let perRow = 10;
-        for (let start = 0; start < BUILDER_SYMBOLS.length; start += perRow) {
-            let row = new St.BoxLayout({ vertical: false, style_class: "cc-chip-row", x_expand: true });
-
-            for (let i = start; i < Math.min(start + perRow, BUILDER_SYMBOLS.length); i++) {
-                let piece = BUILDER_SYMBOLS[i];
-                let kind = Calendar.separatorKind(piece);
-
-                row.add(this._makeChip(piece, () => this._pickSeparator(piece, kind)), { x_expand: true });
-            }
-
-            for (let i = BUILDER_SYMBOLS.length - start; i < perRow; i++) {
-                row.add(new St.Label({ text: "" }), { x_expand: true });
-            }
-
-            box.add(row, { x_expand: true });
-        }
-
-        return box;
-    }
-
-    /* One entry per piece of the current format, in order. */
-    _formatPieces() {
-        let segments = Calendar.parseSegments(this.panelFormat);
-        let pieces = [];
-        let tokens = 0;
-
-        for (let i = 0; i < segments.length; i++) {
-            let segment = segments[i];
-
-            if (segment.type === "token") {
-                pieces.push({
-                    label: segment.name,
-                    selection: {
-                        type: "token",
-                        value: segment.name,
-                        role: TOKEN_ROLES[segment.name] || "panelText",
-                        index: pieces.length,
-                        tokenIndex: tokens
-                    }
-                });
-
-                tokens++;
-                continue;
-            }
-
-            if (!segment.text) continue;
-
-            pieces.push({
-                label: this._separatorLabel(segment.text),
-                selection: {
-                    type: "separator",
-                    value: segment.text,
-                    role: SEPARATOR_ROLES[segment.kind] || "panelOtherSeparator",
-                    index: pieces.length
-                }
-            });
-        }
-
-        return pieces;
-    }
-
-    _separatorLabel(text) {
-        if (!text) return "";
-        if (/^[ ]+$/.test(text)) return "space";
-        return text;
-    }
-
-    _isPicked(selection) {
-        let current = this._builderSelection;
-        if (!current) return false;
-        if (current.type !== selection.type || current.value !== selection.value) return false;
-
-        if (selection.type === "token") {
-            if (current.tokenIndex === undefined || selection.tokenIndex === undefined) return true;
-            return current.tokenIndex === selection.tokenIndex;
-        }
-
-        if (current.index === undefined || selection.index === undefined) return true;
-        return current.index === selection.index;
-    }
-
-    _pieceIndex(text, fromEnd) {
-        let pieces = Calendar.splitPieces(this.panelFormat);
-
-        if (fromEnd) {
-            for (let i = pieces.length - 1; i >= 0; i--) {
-                if (pieces[i] === text) return i;
-            }
-            return -1;
-        }
-
-        for (let i = 0; i < pieces.length; i++) {
-            if (pieces[i] === text) return i;
-        }
-
-        return -1;
-    }
-
-    _toggleSelection(selection) {
-        this._builderSelection = this._isPicked(selection) ? null : selection;
-        this._renderPopup();
-    }
-
-    /* A token is added when it is new, and shows its own colour and font when
-     * it is already part of the format. */
-    _pickToken(token) {
-        if (!Calendar.hasToken(this.panelFormat, token)) {
-            this._setPanelFormat(Calendar.appendPiece(this.panelFormat, "{" + token + "}"));
-        }
-
-        let pieceIndex = this._pieceIndex("{" + token + "}", false);
-
-        this._toggleSelection({
-            type: "token",
-            value: token,
-            role: TOKEN_ROLES[token] || "panelText",
-            index: pieceIndex,
-            tokenIndex: pieceIndex < 0 ? 0 : Calendar.tokenOrdinal(this.panelFormat, pieceIndex)
-        });
-    }
-
-    _pickSeparator(piece, kind) {
-        this._setPanelFormat(Calendar.appendPiece(this.panelFormat, piece));
-        this._builderSelection = {
-            type: "separator",
-            value: piece,
-            role: SEPARATOR_ROLES[kind] || "panelOtherSeparator",
-            index: this._pieceIndex(piece, true)
-        };
-        this._renderPopup();
-    }
-
-    _buildAppearance() {
-        let selection = this._builderSelection;
-        let role = selection.role;
-        let selectionColour = this._palette[role] || "";
-        let box = new St.BoxLayout({
-            vertical: true,
-            style_class: "cc-appearance",
-            x_expand: true
-        });
-
-        box.add(new St.Label({
-            text: "Colour of " + this._pieceLabel(selection),
-            style_class: "cc-appearance-title",
-            style: this._colourStyle("footer"),
-            x_align: Clutter.ActorAlign.START
-        }), { x_expand: true });
-
-        let swatches = new St.BoxLayout({
-            vertical: false,
-            style_class: "cc-swatch-row",
-            x_expand: true
-        });
-
-        swatches.add(this._makeSwatch("", "T", () => this._setRoleColour(role, ""), selectionColour === ""),
-            { x_expand: true });
-
-        for (let i = 0; i < BUILDER_COLOURS.length; i++) {
-            let colour = BUILDER_COLOURS[i];
-            swatches.add(this._makeSwatch(colour, "", () => this._setRoleColour(role, colour),
-                selectionColour.toLowerCase() === colour), { x_expand: true });
-        }
-
-        box.add(swatches, { x_expand: true });
-
-        if (selection.type === "token") {
-            let prefix = "tokenFont" + camelToken(selection.value);
-            let size = Number(this[prefix + "Size"]) || 0;
-            let weight = this[prefix + "Weight"] || "theme";
-
-            let fonts = new St.BoxLayout({
-                vertical: false,
-                style_class: "cc-chip-row",
-                x_expand: true
-            });
-
-            fonts.add(this._makeChip("A-", () => this._stepFontSize(selection.value, -1)), { x_expand: true });
-            fonts.add(new St.Label({
-                text: size > 0 ? size + "px" : "panel size",
-                style_class: "cc-chip-label",
-                style: this._colourStyle("panelText"),
-                x_align: Clutter.ActorAlign.CENTER
-            }), { x_expand: true });
-            fonts.add(this._makeChip("A+", () => this._stepFontSize(selection.value, 1)), { x_expand: true });
-            fonts.add(this._makeChip("Weight: " + weight, () => this._cycleFontWeight(selection.value)),
-                { x_expand: true });
-
-            box.add(fonts, { x_expand: true });
-
-            let order = new St.BoxLayout({
-                vertical: false,
-                style_class: "cc-chip-row",
-                x_expand: true
-            });
-            order.add(this._makeChip("left", () => this._moveSelected(-1)), { x_expand: true });
-            order.add(this._makeChip("right", () => this._moveSelected(1)), { x_expand: true });
-            order.add(this._makeChip("Delete", () => this._deleteSelected()), { x_expand: true });
-            box.add(order, { x_expand: true });
-
-            let extra = new St.BoxLayout({
-                vertical: false,
-                style_class: "cc-chip-row",
-                x_expand: true
-            });
-            extra.add(this._makeChip("Add again", () => {
-                this._setPanelFormat(Calendar.appendPiece(this.panelFormat, "{" + selection.value + "}"));
-            }), { x_expand: true });
-            extra.add(this._makeChip("Clear", () => {
-                this._builderSelection = null;
-                this._renderPopup();
-            }), { x_expand: true });
-
-            box.add(extra, { x_expand: true });
-        } else {
-            let order = new St.BoxLayout({
-                vertical: false,
-                style_class: "cc-chip-row",
-                x_expand: true
-            });
-            order.add(this._makeChip("left", () => this._moveSelected(-1)), { x_expand: true });
-            order.add(this._makeChip("right", () => this._moveSelected(1)), { x_expand: true });
-            order.add(this._makeChip("Delete", () => this._deleteSelected()), { x_expand: true });
-            order.add(this._makeChip("Clear", () => {
-                this._builderSelection = null;
-                this._renderPopup();
-            }), { x_expand: true });
-            box.add(order, { x_expand: true });
-        }
-
-        return box;
-    }
-
-    _moveSelected(delta) {
-        let selection = this._builderSelection;
-        if (!selection) return;
-
-        if (selection.type === "token" && selection.tokenIndex !== undefined) {
-            let format = Calendar.moveTokenStep(this.panelFormat, selection.tokenIndex, delta);
-            if (format === this.panelFormat) return;
-
-            selection.tokenIndex += delta;
-            selection.index = Calendar.pieceIndexOfToken(format, selection.tokenIndex);
-
-            this._setPanelFormat(format);
-            this._renderPopup();
-            return;
-        }
-
-        if (selection.index === undefined) return;
-
-        let moved = Calendar.movePieceStep(this.panelFormat, selection.index, delta);
-        if (moved === this.panelFormat) return;
-
-        selection.index += delta;
-
-        this._setPanelFormat(moved);
-        this._renderPopup();
-    }
-
-    _deleteSelected() {
-        let selection = this._builderSelection;
-        if (!selection) return;
-
-        let pieceIndex = selection.type === "token" && selection.tokenIndex !== undefined
-            ? Calendar.pieceIndexOfToken(this.panelFormat, selection.tokenIndex)
-            : selection.index;
-
-        let format = Calendar.removePieceAt(this.panelFormat, pieceIndex);
-        this._builderSelection = null;
-
-        if (format === this.panelFormat) {
-            this._renderPopup();
-            return;
-        }
-
-        this._setPanelFormat(format);
-        this._renderPopup();
-    }
-
-    _pieceLabel(selection) {
-        if (selection.type === "token") return selection.value;
-        if (selection.value === " ") return "space";
-        return "'" + selection.value + "'";
-    }
-
-    _makeSwatch(colour, text, callback, selected) {
-        let style = colour ? "background-color: " + colour + ";" : "";
-        let child = text ? new St.Label({ text: text, style_class: "cc-chip-label" }) : null;
-
-        let button = new St.Button({
-            style_class: selected ? "cc-swatch cc-swatch-selected" : "cc-swatch",
-            can_focus: true,
-            track_hover: true,
-            style: style
-        });
-
-        if (child) {
-            button.set_child(child);
-        }
-
-        button.connect("clicked", callback);
-        return button;
-    }
-
-    /* Write the colour of one role and keep the rest of the palette as it is. */
-    _setRoleColour(role, colour) {
-        let key = Palettes.CUSTOM_COLOUR_KEYS[role];
-        if (!key) return;
-
-        try {
-            if (this._settings && typeof this._settings.setValue === "function") {
-                if (!this.customColours) {
-                    let current = {};
-
-                    for (let i = 0; i < Palettes.ROLES.length; i++) {
-                        let other = Palettes.ROLES[i];
-                        let otherKey = Palettes.CUSTOM_COLOUR_KEYS[other];
-                        if (!otherKey) continue;
-                        current[otherKey] = this._palette[other] || "";
-                    }
-
-                    for (let otherKey in current) {
-                        this._settings.setValue(otherKey, current[otherKey]);
-                    }
-
-                    this._settings.setValue("custom-colours", true);
-                }
-
-                this._settings.setValue(key, colour);
-            }
-        } catch (error) {
-            global.logError("Colcal: could not save the colour: " + error);
-        }
-
-        this._refreshPalette();
-    }
-
-    _stepFontSize(token, delta) {
-        let prefix = "tokenFont" + camelToken(token);
-        let current = Number(this[prefix + "Size"]) || 0;
-        let base = current > 0 ? current : (Number(this.panelFontSize) || 15);
-        let next = Math.max(6, Math.min(72, base + delta));
-
-        try {
-            if (this._settings && typeof this._settings.setValue === "function") {
-                this._settings.setValue("token-" + token + "-font-size", next);
-            }
-        } catch (error) {
-            global.logError("Colcal: could not save the font size: " + error);
-        }
-
-        this._refreshPalette();
-    }
-
-    _cycleFontWeight(token) {
-        let prefix = "tokenFont" + camelToken(token);
-        let current = this[prefix + "Weight"] || "theme";
-        let index = FONT_WEIGHT_ORDER.indexOf(current);
-        let next = FONT_WEIGHT_ORDER[(index + 1) % FONT_WEIGHT_ORDER.length];
-
-        try {
-            if (this._settings && typeof this._settings.setValue === "function") {
-                this._settings.setValue("token-" + token + "-font-weight", next);
-            }
-        } catch (error) {
-            global.logError("Colcal: could not save the font weight: " + error);
-        }
-
-        this._refreshPalette();
-    }
-
-    _setPanelFormat(format) {
-        let value = String(format === undefined || format === null ? "" : format);
-
-        try {
-            if (this._settings && typeof this._settings.setValue === "function") {
-                this._settings.setValue("panel-format", value);
-                this._settings.setValue("panel-format-parts", Calendar.formatToParts(value));
-            }
-
-            this.panelFormat = value;
-
-            this._onPanelChanged();
-            if (this._showBuilder && this.menu && this.menu.isOpen) this._renderPopup();
-        } catch (error) {
-            global.logError("Colcal: could not save the panel format: " + error);
-        }
-    }
-
     _buildHeader() {
         let palette = this._palette;
         let box = new St.BoxLayout({
@@ -1371,33 +780,12 @@ class ColcalApplet extends Applet.Applet {
         }
 
         box.add(title, { x_expand: true, x_fill: true });
-        box.add(this._makeTextButton("Format", () => {
-            this._showBuilder = !this._showBuilder;
-            this._renderPopup();
-        }), { y_align: St.Align.MIDDLE, y_fill: false });
         box.add(this._makeNavButton("go-next-symbolic", () => this._shiftMonth(1)), {
             y_align: St.Align.MIDDLE,
             y_fill: false
         });
 
         return box;
-    }
-
-    _makeTextButton(text, callback) {
-        let button = new St.Button({
-            style_class: "cc-nav",
-            can_focus: true,
-            track_hover: true,
-            child: new St.Label({
-                text: text,
-                style_class: "cc-nav-text",
-                style: this._colourStyle("nav")
-            })
-        });
-
-        button.connect("clicked", callback);
-
-        return button;
     }
 
     _makeNavButton(iconName, callback) {

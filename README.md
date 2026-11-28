@@ -27,9 +27,9 @@ repository, so the applet is installed and updated with `apt` only.
   number column and the grid lines all have their own setting.
 - **Five colour schemes, or none at all.** Mint dark, Mint light, Solarized dark, Nord and
   *follow the Cinnamon theme*; turn on **Colour every part myself** to set all of them by hand.
-- **Build the format with buttons, not text.** A *Format* button in the calendar window opens a
-  builder with every token, the usual separators, backspace and reset, so the panel format can be
-  put together with the mouse.
+- **Build the format with a list, not text.** *Panel date format* in the settings window is a list
+  of pieces: add a row, pick a token or a symbol, move the rows with the arrows, delete with the
+  minus button, and the panel follows as you go.
 - **An events box.** The calendar window lists the events of the visible month in a box on the
   left, with their date and name.
 - **Holidays from a plain text list.** `12-25:Christmas Day` repeats every year,
@@ -217,29 +217,18 @@ Examples:
 {weekday-short} {day-of-year}/{day-of-year}    Sat 332/332
 ```
 
-There are three ways to set the format:
+The format is set in one place: **Panel date format** in the settings window is a list of pieces.
+Press **+**, pick a piece from the drop down (every token by name, or a separator or a symbol),
+use the up and down arrows to order the rows and the minus button to delete one. The panel is built
+from the rows as you go, and an empty list falls back to the default format above.
 
-1. **Settings window, built from pieces.** *Panel date format, built from pieces* is a list: press
-   **+**, pick a token or a separator from the drop down, and use the arrows to move rows. Every
-   change writes the format string, so the panel updates as you build it.
-2. **Settings window, typed.** *Panel date format (type it)* takes the same format as text.
-3. **Calendar window.** Press **Format** in the calendar header and click the tokens and
-   separators; **Backspace** removes the last piece, **Reset** restores the default and **Close**
-   hides the builder. The builder keeps the list in the settings window in step.
+The pieces are added in order, so `{day}`, `,`, ` `, `{month}` gives `{day}, {month}`: a comma is a
+comma, and there is a `space` piece (or `comma and space`) when a space is wanted. Each piece keeps
+its own colour and, for tokens, its own font size and weight, which are their own settings below
+the list.
 
-The top of the builder shows the pieces that are in *Panel date format* right now, one chip per
-piece and in order, so a space has its own chip next to the comma. Every chip is labelled with its
-name only: `day`, `month-num-2`, `space`, and the symbols are collected behind a **symbol** chip
-(`, . ? ! ; \ [ ] _ + * | @ # % & = ~ " ' ( ) < >`). Clicking one of those chips
-opens everything about that one piece: twelve colour swatches plus **T** for the theme colour, **A-** and **A+** for
-its font size, a **Weight** button that steps through theme, light, normal and bold, **left** and **right** to move the piece one place left or right, **Delete** to take it out, **Add again** to use the token
-twice, and **Clear** to close the row. A token changes place with the token next to it and the
-separators stay where they are, so `{day}, {month}` becomes `{month}, {day}`; a separator changes
-place with the piece next to it, so the comma in `{day}, {month}` moves right to `{day} ,{month}`
-and the space moves back again. Separators open the same colour swatches,
-because each kind of separator has its own colour. `{newline}` is a real line break: the panel
-becomes two rows, so a short weekday can sit above a large day number. The first colour you pick turns on *Colour every
-part myself* and copies the colours you already have, so only the piece you clicked changes.
+`{newline}` is a real line break: the panel becomes two rows, so a short weekday can sit above a
+large day number.
 
 The time itself is formatted with the *Time format* setting (any GLib `strftime` pattern, for
 example `%H:%M`, `%I:%M %p` or `%H:%M:%S`).

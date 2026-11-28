@@ -597,6 +597,28 @@ check(applet.menu.isOpen === false, "popup starts closed");
 equal(metadata.name, "Colcal", "the applet is called Colcal");
 equal(metadata.uuid, "colcal@patrickbuhagiar24", "the applet uuid matches the directory");
 
+/* The panel format is the list of pieces from the settings window. */
+function toParts(format) {
+    const parts = [];
+    const pattern = /\{[a-z0-9-]+\}/g;
+    let index = 0;
+    let match;
+
+    while ((match = pattern.exec(format))) {
+        if (match.index > index) parts.push({ piece: format.slice(index, match.index) });
+        parts.push({ piece: match[0] });
+        index = match.index + match[0].length;
+    }
+
+    if (index < format.length) parts.push({ piece: format.slice(index) });
+
+    return parts;
+}
+
+function setPanelFormat(format) {
+    applet._settings.setValue("panel-format-parts", toParts(format));
+}
+
 /* Default format: {weekday-short}, {day} {month-short} */
 let panelTexts = labelTexts(applet.actor);
 equal(panelTexts.join(""), "Sat, 28 Nov", "default panel format renders the date");
@@ -612,7 +634,7 @@ check(clock.timers.length === 1, "a clock timer is registered");
 equal(clock.timers[0].milliseconds, 30000, "date only format refreshes every 30 seconds");
 
 /* Every token can be rendered. */
-applet._settings.setValue("panel-format",
+setPanelFormat(
     "{weekday} {weekday-short} {day} {day-2} {month} {month-short} {month-num} {month-num-2} {year} {year-2} {week} {time}");
 applet._settings.setValue("time-format", "%H:%M:%S");
 
@@ -625,10 +647,10 @@ const secondsTimer = clock.timers[clock.timers.length - 1];
 equal(secondsTimer.milliseconds, 1000, "seconds in the time format refresh every second");
 
 /* Unknown tokens are shown verbatim instead of breaking the format. */
-applet._settings.setValue("panel-format", "{nonsense}");
+setPanelFormat( "{nonsense}");
 equal(labelTexts(applet.actor).join(""), "{nonsense}", "unknown tokens render literally");
 
-applet._settings.setValue("panel-format", "{weekday-short}, {day} {month-short}");
+setPanelFormat( "{weekday-short}, {day} {month-short}");
 equal(labelTexts(applet.actor).join(""), "Sat, 28 Nov", "format can be changed back");
 
 /* Icon support. */
@@ -646,7 +668,7 @@ applet._settings.setValue("panel-font-weight", "theme");
 applet._settings.setValue("panel-font-size", 0);
 
 /* Separators are separate labels with their own colour roles. */
-applet._settings.setValue("panel-format", "{weekday-short}, {day}. {month-short}");
+setPanelFormat( "{weekday-short}, {day}. {month-short}");
 equal(labelTexts(applet.actor).join(""), "Sat, 28. Nov", "separators render inside the format");
 
 let commaEntry = applet._tokenLabels.find((entry) => entry.label.text === ",");
@@ -663,13 +685,13 @@ check(commaEntry.label.style.indexOf("#ff0000") !== -1, "the comma can be colour
 check(dotEntry.label.style.indexOf("#00ff00") !== -1, "the full stop can be coloured on its own");
 applet._settings.setValue("custom-colours", false);
 
-applet._settings.setValue("panel-format", "{year}|{month-num}");
+setPanelFormat( "{year}|{month-num}");
 let pipeEntry = applet._tokenLabels.find((entry) => entry.label.text === "|");
 check(pipeEntry !== undefined && pipeEntry.role === "panelOtherSeparator",
     "other punctuation uses the other separator role");
 
 /* Font size and weight per token. */
-applet._settings.setValue("panel-format", "{weekday-short} {day} {day-2} {month-short}");
+setPanelFormat( "{weekday-short} {day} {day-2} {month-short}");
 applet._settings.setValue("token-day-font-size", 20);
 applet._settings.setValue("token-day-font-weight", "bold");
 
@@ -687,21 +709,21 @@ applet._settings.setValue("token-day-font-weight", "theme");
 check(dayEntry.label.style.indexOf("font-size") === -1, "font size 0 falls back to the panel font");
 check(dayEntry.label.style.indexOf("font-weight") === -1, "the theme weight adds no font weight");
 
-applet._settings.setValue("panel-format", "{weekday-short}, {day} {month-short}");
+setPanelFormat( "{weekday-short}, {day} {month-short}");
 equal(labelTexts(applet.actor).join(""), "Sat, 28 Nov", "format can be restored after the font tests");
 
 /* The extra strftime style tokens. */
-applet._settings.setValue("panel-format",
+setPanelFormat(
     "{day-of-year}|{weekday-num}|{week-sun}|{week-mon}|{hour-24}|{hour-12}|{hour-12-unpadded}" +
     "|{minute}|{second}|{nanoseconds}|{ampm}|{ampm-lower}|{locale-date}|{locale-time}|{timezone}");
 equal(labelTexts(applet.actor).join(""),
     "332|6|47|47|09|09|9|30|00|000000000|AM|am|11/28/26|09:30:00|UTC",
     "every new token renders its strftime value");
 
-applet._settings.setValue("panel-format", "{day}{percent}");
+setPanelFormat( "{day}{percent}");
 equal(labelTexts(applet.actor).join(""), "28%", "{percent} renders a literal percent sign");
 
-applet._settings.setValue("panel-format", "{day}{newline}{month-num}");
+setPanelFormat( "{day}{newline}{month-num}");
 const panelRows = applet._panelBox.get_children();
 equal(panelRows.length, 2, "{newline} starts a new row on the panel");
 equal(panelRows[0].get_children().map((child) => child.text).join(""), "28", "the first row holds the day");
@@ -710,18 +732,18 @@ check(applet._panelBox.vertical === true, "the panel stacks the rows");
 equal(applet._tokenLabels.filter((entry) => entry.token === "newline").length, 0,
     "the newline token draws no label of its own");
 
-applet._settings.setValue("panel-format", "{day} {month-num}");
+setPanelFormat( "{day} {month-num}");
 equal(applet._panelBox.get_children().length, 3, "a single line format stays flat");
 check(applet._panelBox.vertical === false, "a single line format is not stacked");
 
-applet._settings.setValue("panel-format", "{second}");
+setPanelFormat( "{second}");
 const clockBefore = clock.timers.length;
-applet._settings.setValue("panel-format", "{minute}:{second}");
+setPanelFormat( "{minute}:{second}");
 const secondTimer = clock.timers[clock.timers.length - 1];
 check(clock.timers.length > 0, "a clock timer is registered for the new tokens");
 equal(secondTimer.milliseconds, 1000, "a seconds token refreshes every second");
 applet._settings.setValue("time-format", "%H:%M");
-applet._settings.setValue("panel-format", "{hour-24}:{minute}");
+setPanelFormat( "{hour-24}:{minute}");
 equal(clock.timers[clock.timers.length - 1].milliseconds, 10000,
     "an hour and minute format refreshes every ten seconds");
 applet._settings.setValue("time-format", "%H:%M:%S");
@@ -729,7 +751,7 @@ check(clockBefore >= 0, "clock timers are replaced, not stacked");
 
 /* Hour, minute, second and AM/PM have their own colour roles. */
 applet._settings.setValue("custom-colours", true);
-applet._settings.setValue("panel-format", "{hour-24}{minute}{second}{ampm}{weekday-num}{day-of-year}");
+setPanelFormat( "{hour-24}{minute}{second}{ampm}{weekday-num}{day-of-year}");
 applet._settings.setValue("custom-panel-hour-colour", "#ff0000");
 applet._settings.setValue("custom-panel-minute-colour", "#00ff00");
 applet._settings.setValue("custom-panel-second-colour", "#0000ff");
@@ -744,7 +766,7 @@ equal(roleOf("day-of-year"), "panelDay", "the day of the year uses the day colou
 check(applet._tokenLabels.find((entry) => entry.token === "hour-24").label.style.indexOf("#ff0000") !== -1,
     "the hour can be coloured on its own");
 applet._settings.setValue("custom-colours", false);
-applet._settings.setValue("panel-format", "{weekday-short}, {day} {month-short}");
+setPanelFormat( "{weekday-short}, {day} {month-short}");
 
 /* Colour schemes. */
 Palettes.SCHEMES.forEach((scheme) => {
@@ -803,13 +825,13 @@ function headerButtons() {
 }
 
 let navButtons = headerButtons();
-equal(navButtons.length, 3, "header has previous, next and format buttons");
+equal(navButtons.length, 2, "header has previous and next buttons");
 
 const nextButton = navButtons.find((button) => button.child && button.child.icon_name === "go-next-symbolic");
 const previousButton = navButtons.find((button) => button.child && button.child.icon_name === "go-previous-symbolic");
-const formatButton = navButtons.find((button) => button.child instanceof FakeLabel);
 
-check(nextButton && previousButton && formatButton, "the header buttons are identifiable");
+check(nextButton !== undefined && previousButton !== undefined, "the header buttons are identifiable");
+check(navButtons.every((button) => button.child instanceof FakeIcon), "the header holds icons only");
 
 nextButton.click();
 equal(applet._viewMonth.getMonth(), 11, "next button moves to December");
@@ -850,309 +872,21 @@ check(menuTexts.indexOf("48") !== -1, "week number 48 is shown");
 applet._settings.setValue("panel-format-parts", [
     { piece: "{year}" }, { piece: "-" }, { piece: "{month-num-2}" }, { piece: "-" }, { piece: "{day-2}" }
 ]);
-equal(applet.panelFormat, "{year}-{month-num-2}-{day-2}", "the settings list writes the panel format");
-equal(labelTexts(applet.actor).join(""), "2026-11-28", "the panel follows the settings list");
+equal(labelTexts(applet.actor).join(""), "2026-11-28", "the panel is built from the settings list");
+equal(applet._panelFormatText(), "{year}-{month-num-2}-{day-2}", "the list is the panel format");
 
 applet._settings.setValue("panel-format-parts", []);
-equal(applet.panelFormat, "{year}-{month-num-2}-{day-2}",
-    "an empty list leaves the typed format alone");
+equal(labelTexts(applet.actor).join(""), "Sat, 28 Nov",
+    "an empty list falls back to the default format");
 
-applet._settings.setValue("panel-format", "{weekday-short}, {day} {month-short}");
-check(globalLog.filter((entry) => entry.indexOf("could not save") !== -1).length === 0,
-    "saving the panel format does not log an error");
-
-/* The panel format builder: tokens, separators, backspace and reset. */
-function currentHeaderButtons() {
-    const body = applet._menuContent.get_children()[0];
-    const calendar = body.get_children().find((child) => child.styleClasses.has("cc-calendar"));
-    return calendar.get_children()[0].get_children().filter((child) => child instanceof FakeButton);
-}
-
-function findBox(root, className) {
-    let found = null;
-
-    (function walk(actor) {
-        const children = actor.get_children ? actor.get_children() : [];
-        for (const child of children) {
-            if (found) return;
-            if (child.styleClasses && child.styleClasses.has(className)) {
-                found = child;
-                return;
-            }
-            walk(child);
-        }
-    })(root);
-
-    return found;
-}
-
-function currentBuilderAt(index) {
-    return applet._menuContent.get_children()[index];
-}
-
-function findChip(root, text) {
-    let found = null;
-    (function walk(actor) {
-        const children = actor.get_children ? actor.get_children() : [];
-        for (const child of children) {
-            if (found) return;
-            if (child instanceof FakeButton && child.child instanceof FakeLabel && child.child.text === text) {
-                found = child;
-                return;
-            }
-            walk(child);
-        }
-    })(root);
-    return found;
-}
-
-const formatToggle = currentHeaderButtons().find((button) => button.child instanceof FakeLabel);
-check(formatToggle !== undefined, "the header has a Format button");
-formatToggle.click();
-check(applet._showBuilder === true, "the Format button opens the builder");
-equal(applet._menuContent.get_children().length, 2, "the builder sits under the calendar");
-
-let builder = applet._menuContent.get_children()[1];
-check(builder.styleClasses.has("cc-builder"), "the builder has its own box");
-equal(builder.get_children()[0].get_children()[0].text, "Panel date format", "the builder has a title");
-
-applet._settings.setValue("panel-format", "{day}");
-equal(applet.panelFormat, "{day}", "the builder starts from the current format");
-
-findChip(builder, ":").click();
-findChip(currentBuilder(), "minute").click();
-equal(applet.panelFormat, "{day}:{minute}", "chips append tokens and separators to the panel format");
-equal(applet._settings.values["panel-format"], "{day}:{minute}", "the builder writes the panel format setting");
-equal(JSON.stringify(applet._settings.values["panel-format-parts"]),
-    JSON.stringify([{ piece: "{day}" }, { piece: ":" }, { piece: "{minute}" }]),
-    "the builder keeps the settings list in step");
-equal(labelTexts(applet.actor).join(""), "28:30", "the panel follows the builder immediately");
-check(findChip(currentBuilder(), "minute") !== null, "the format shows its own pieces");
-
-/* Picking a piece that is already in the format shows its colour and font. */
-applet._settings.setValue("panel-format", "{day}");
-
-function currentBuilder() {
-    return applet._menuContent.get_children()[1];
-}
-
-function pieceLabels(root) {
-    let labels = [];
-
-    (function walk(actor) {
-        const children = actor.get_children ? actor.get_children() : [];
-        for (const child of children) {
-            if (child.styleClasses && child.styleClasses.has("cc-format-pieces")) {
-                (function collect(node) {
-                    const items = node.get_children ? node.get_children() : [];
-                    for (const item of items) {
-                        if (item instanceof FakeButton && item.child instanceof FakeLabel) labels.push(item.child.text);
-                        collect(item);
-                    }
-                })(child);
-                return;
-            }
-            walk(child);
-        }
-    })(root);
-
-    return labels;
-}
-
-function findSwatch(root, colour) {
-    let found = null;
-    (function walk(actor) {
-        const children = actor.get_children ? actor.get_children() : [];
-        for (const child of children) {
-            if (found) return;
-            if (child instanceof FakeButton && child.styleClasses.has("cc-swatch") &&
-                String(child.style || "").indexOf(colour) !== -1) {
-                found = child;
-                return;
-            }
-            walk(child);
-        }
-    })(root);
-    return found;
-}
-
-findChip(currentBuilder(), "day").click();
-equal(applet.panelFormat, "{day}", "picking a token already in the format does not add it twice");
-check(currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
-    "the picked token shows its appearance controls");
-
-findSwatch(currentBuilder(), "#4a90d9").click();
-equal(applet._settings.values["custom-panel-day-colour"], "#4a90d9",
-    "a swatch writes the colour of that token role");
-equal(applet._settings.values["custom-colours"], true, "picking a colour turns the custom palette on");
-check(String(applet._tokenLabels[0].label.style || "").indexOf("#4a90d9") !== -1,
-    "the panel shows the colour straight away");
-
-findChip(currentBuilder(), "A+").click();
-equal(applet._settings.values["token-day-font-size"], 16, "A+ grows the font of that token");
-findChip(currentBuilder(), "A-").click();
-findChip(currentBuilder(), "A-").click();
-equal(applet._settings.values["token-day-font-size"], 14, "A- shrinks the font of that token");
-
-findChip(currentBuilder(), "Weight: theme").click();
-equal(applet._settings.values["token-day-font-weight"], "light", "the weight chip steps to the next weight");
-
-findChip(currentBuilder(), "Add again").click();
-equal(applet.panelFormat, "{day}{day}", "Add again puts a second copy of the token in the format");
-
-findChip(currentBuilder(), "day").click();
-check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
-    "picking the same token again closes its appearance controls");
-
-applet._settings.setValue("panel-format", "{day}");
-findChip(currentBuilder(), ":").click();
-equal(applet.panelFormat, "{day}:", "a separator chip appends the separator");
-
-check(currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
-    "the separator shows its colour swatches");
-findSwatch(currentBuilder(), "#e0574a").click();
-equal(applet._settings.values["custom-panel-colon-colour"], "#e0574a",
-    "a separator swatch writes the separator colour");
-
-/* The symbol chip opens the symbols, which add the character and nothing else. */
-applet._builderSelection = null;
-applet._settings.setValue("panel-format", "{day}");
-applet._renderPopup();
-equal(findBox(currentBuilder(), "cc-symbols"), null, "the symbols are closed to start with");
-findChip(currentBuilder(), "symbol").click();
-check(findBox(currentBuilder(), "cc-symbols") !== null, "the symbol chip opens the symbols");
-
-findChip(findBox(currentBuilder(), "cc-symbols"), ",").click();
-equal(applet.panelFormat, "{day},", "the comma symbol adds a comma");
-equal(pieceLabels(currentBuilder()).join("|"), "day|,", "the comma symbol adds no space piece");
-findChip(findBox(currentBuilder(), "cc-symbols"), ".").click();
-equal(applet.panelFormat, "{day},.", "the full stop symbol adds a full stop");
-equal(pieceLabels(currentBuilder()).join("|"), "day|,|.", "the full stop symbol adds no space piece either");
-findChip(currentBuilder(), "space").click();
-equal(applet.panelFormat, "{day},. ", "the space chip adds a space of its own");
-
-findChip(currentBuilder(), "symbol").click();
-equal(findBox(currentBuilder(), "cc-symbols"), null, "the symbol chip closes the symbols again");
-
-findChip(currentBuilder(), "Clear").click();
-check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
-    "Clear closes the appearance controls");
-
-/* The pieces of the panel date format are the ones that can be clicked. */
-applet._settings.setValue("panel-format", "{day}, {month-short}");
-applet._renderPopup();
-equal(pieceLabels(currentBuilder()).join("|"), "day|,|space|month-short",
-    "the format shows its own pieces in order, one chip per piece");
-
-findChip(currentBuilder(), ",").click();
-equal(applet.panelFormat, "{day}, {month-short}", "clicking a piece of the format changes nothing");
-check(currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
-    "clicking a piece of the format opens its colour");
-findSwatch(currentBuilder(), "#4caf7d").click();
-equal(applet._settings.values["custom-panel-comma-colour"], "#4caf7d",
-    "the comma piece writes the comma colour");
-
-applet._settings.setValue("panel-format", "{day} {month-short}");
-applet._renderPopup();
-equal(pieceLabels(currentBuilder()).join("|"), "day|space|month-short", "a space piece is labelled space");
-
-applet._settings.setValue("panel-format", "");
-applet._renderPopup();
-equal(pieceLabels(currentBuilder()).length, 0, "an empty format has no pieces");
-check(labelTexts(currentBuilder()).indexOf("empty format") !== -1, "an empty format says so");
-
-/* A click on a piece of the format picks it; < and > move it. */
-applet._builderSelection = null;
-applet._settings.setValue("panel-format", "{day}-{month-num}");
-applet._renderPopup();
-findChip(currentBuilder(), "month-num").click();
-equal(applet.panelFormat, "{day}-{month-num}", "picking a piece does not change the format");
-findChip(currentBuilder(), "left").click();
-equal(applet.panelFormat, "{month-num}-{day}", "the < chip moves the picked token one place left");
-findChip(currentBuilder(), "right").click();
-equal(applet.panelFormat, "{day}-{month-num}", "the > chip moves it back");
-
-/* Moving and deleting a piece of the format with the mouse. */
-applet._builderSelection = null;
-applet._settings.setValue("panel-format", "{day}-{month-num}");
-applet._renderPopup();
-findChip(currentBuilder(), "month-num").click();
-findChip(currentBuilder(), "left").click();
-equal(applet.panelFormat, "{month-num}-{day}", "the < chip moves the picked token one place left");
-findChip(currentBuilder(), "right").click();
-equal(applet.panelFormat, "{day}-{month-num}", "the > chip moves it back");
-
-applet._builderSelection = null;
-applet._settings.setValue("panel-format", "{day}-{month-num}");
-applet._renderPopup();
-findChip(currentBuilder(), "day").click();
-findChip(currentBuilder(), "right").click();
-equal(applet.panelFormat, "{month-num}-{day}", "a token moves past a separator");
-equal(pieceLabels(currentBuilder()).join("|"), "month-num|-|day",
-    "the separator keeps its place when a token moves");
-check(findChip(currentBuilder(), "day").styleClasses.has("cc-chip-picked"),
-    "the moved token stays picked");
-findChip(currentBuilder(), "left").click();
-equal(applet.panelFormat, "{day}-{month-num}", "the token moves back over the separator");
-
-findChip(currentBuilder(), "Delete").click();
-equal(applet.panelFormat, "-{month-num}", "Delete removes the picked token");
-check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
-    "Delete closes the appearance row");
-
-applet._builderSelection = null;
-applet._settings.setValue("panel-format", "{day}-{month-num}");
-applet._renderPopup();
-findChip(currentBuilder(), "-").click();
-check(findChip(currentBuilder(), "left") !== null, "a separator can be moved left");
-check(findChip(currentBuilder(), "right") !== null, "a separator can be moved right");
-check(findChip(currentBuilder(), "Delete") !== null, "a separator can still be deleted");
-
-applet._builderSelection = null;
-applet._settings.setValue("panel-format", "{day}, {month-num}");
-applet._renderPopup();
-findChip(currentBuilder(), ",").click();
-findChip(currentBuilder(), "right").click();
-equal(applet.panelFormat, "{day} ,{month-num}", "moving the comma right swaps it with the space");
-findChip(currentBuilder(), "left").click();
-equal(applet.panelFormat, "{day}, {month-num}", "the space moves back over the comma");
-
-applet._builderSelection = null;
-applet._settings.setValue("panel-format", "{day}-{month-num}");
-applet._renderPopup();
-findChip(currentBuilder(), "-").click();
-findChip(currentBuilder(), "Delete").click();
-equal(applet.panelFormat, "{day}{month-num}", "deleting a separator joins the tokens");
-check(!currentBuilder().get_children().some((child) => child.styleClasses.has("cc-appearance")),
-    "deleting the separator closes the appearance row");
-
-applet._builderSelection = null;
-applet._settings.setValue("panel-format", "{day}{day}");
-applet._renderPopup();
-equal(pieceLabels(currentBuilder()).filter((label) => label === "day").length, 2,
-    "a token used twice has two chips");
-findChip(currentBuilder(), "day").click();
-findChip(currentBuilder(), "Delete").click();
-equal(applet.panelFormat, "{day}", "deleting one of two equal tokens leaves the other");
-
-applet._settings.setValue("panel-format", "{day}:{minute}");
-applet._renderPopup();
-builder = currentBuilder();
-
-findChip(builder, "Backspace").click();
-equal(applet.panelFormat, "{day}:", "backspace removes the last piece");
-
-findChip(builder, "Reset").click();
-equal(applet.panelFormat, "{weekday-short}, {day} {month-short}", "reset restores the default format");
-
-findChip(builder, "Close").click();
-check(applet._showBuilder === false, "the builder can be closed");
-equal(applet._menuContent.get_children().length, 1, "the builder is removed from the popup");
+setPanelFormat( "{weekday-short}, {day} {month-short}");
+check(globalLog.filter((entry) => entry.indexOf("error") !== -1).length === 0,
+    "changing the panel format does not log an error");
 
 /* Text inside the format is kept as it is. */
-equal(Calendar.appendPiece("Sat, ", "{day}"), "Sat, {day}", "pieces are appended verbatim");
-equal(Calendar.removeLastPiece(""), "", "removing from an empty format does nothing");
-equal(Calendar.removeLastPiece("{weekday-short}"), "", "a whole token is removed at once");
+setPanelFormat("Day {day} of {month}, says the panel");
+equal(labelTexts(applet.actor).join(""), "Day 28 of November, says the panel",
+    "text between the tokens is drawn as it is written");
 
 /* Holidays. */
 applet._settings.setValue("holiday-dates", "12-25:Christmas Day, 2026-11-11:Test Holiday");

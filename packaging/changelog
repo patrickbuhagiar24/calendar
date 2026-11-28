@@ -1,3 +1,18 @@
+cinnamon-applet-colcal (1.1.0) stable; urgency=medium
+
+  * The panel date format is built in the settings window and nowhere else.  The
+    Format button in the calendar window and its builder are gone, together
+    with the typed Panel date format entry: what used to be three ways to write
+    the same thing is now one list of pieces with add, edit, order and delete.
+  * The list is the single source of the format.  Its labels are the token
+    names, it offers every token, every separator and the symbols (, . ? ! ; \
+    [ ] _ + * | % and more), and an empty list falls back to the default.
+  * Everything the builder offered is a setting: the colours are the colour
+    choosers per role, the font size and weight are per token, and the order is
+    the arrow buttons of the list.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 29 Nov 2026 12:00:00 +0000
+
 cinnamon-applet-colcal (1.0.18) stable; urgency=medium
 
   * Every chip is labelled with its name and no braces: "day" instead of

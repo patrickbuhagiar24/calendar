@@ -243,20 +243,27 @@ use the up and down arrows to order the rows and the minus button to delete one.
 from the rows as you go, and an empty list falls back to the default format above.
 
 The pieces are added in order, so `{day}`, `,`, ` `, `{month}` gives `{day}, {month}`: a comma is a
-comma, and there is a `space` piece (or `comma and space`) when a space is wanted.
+comma, and there is a space piece (or a piece that is a comma and a space) when a space is wanted.
+Every symbol in the list is shown as itself - `,`, `.`, `-`, `/`, `\n` - and not by a name, so the
+row of the list reads the way the panel does.
 
 The row is the piece, so everything about one piece is set in one place. Select a row, press
 **Edit**, and the dialog shows the piece and the three things it carries:
 
 | Column | What it does |
 | --- | --- |
-| Piece | The token or the symbol itself |
+| Piece | The token by name, or the symbol as the character it is |
 | Colour | The theme colour, any of the panel colour roles, or one of twelve named colours |
-| Size (%) | A percentage of the panel font: `0` keeps it, `60` makes the piece 60 per cent larger |
+| Size (%) | A number: a percentage of the panel font, `0` keeps it, `60` makes the piece 60 per cent larger |
 | Weight | Theme default, normal, bold or light |
 
 *Theme* in the colour column and *Theme default* in the weight column mean "what the piece would
 be without a row of its own", so a new row changes nothing until it is told to.
+
+A space and a line break draw nothing, so they carry no look at all: their colour, size and weight
+cells are empty, and the applet writes the row back empty if anything is put there. Those three
+cells are the only ones that can be empty; a piece that has a face of its own keeps a size, and `0`
+is the size that says "as the panel draws it".
 
 By default a piece takes the colour of its role, so the weekday setting colours every weekday
 piece, and a piece that needs its own colour names it in the colour column instead: **Red**,
@@ -291,9 +298,9 @@ colour:
 | Colon | `:` | Colon |
 | Everything else | `\|` `(` `)` `[` `]` `@` `#` `+` ... | Other separators |
 
-Spaces stay in the *Plain text* colour, because a coloured space cannot be seen. In the format
-`{weekday-short}, {day}. {month-short}` the comma, the full stop and the two spaces are four
-separate pieces, and each of them keeps its own colour.
+A space and a line break cannot be seen, so they carry no colour and no font of their own. In the
+format `{weekday-short}, {day}. {month-short}` the comma, the full stop and the two spaces are four
+separate pieces, and the comma and the full stop keep a colour of their own.
 
 ### Font per piece
 

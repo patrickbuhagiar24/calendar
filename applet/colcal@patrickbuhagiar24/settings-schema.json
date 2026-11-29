@@ -43,27 +43,27 @@
                     "locale-datetime": "{locale-datetime}",
                     "timezone": "{timezone}",
                     "percent": "{percent}",
-                    "newline": "{newline}",
-                    "space": " ",
-                    "comma": ",",
-                    "full stop": ".",
-                    "comma and space": ", ",
-                    "full stop and space": ". ",
-                    "dash": "-",
-                    "slash": "/",
-                    "slash and space": "/ ",
-                    "colon": ":",
-                    "question mark": "?",
-                    "exclamation mark": "!",
-                    "semicolon": ";",
-                    "backslash": "\\",
-                    "bracket": "[",
-                    "closing bracket": "]",
-                    "underscore": "_",
-                    "plus": "+",
-                    "asterisk": "*",
-                    "pipe": "|",
-                    "percent sign": "%"
+                    "\\n": "{newline}",
+                    " ": " ",
+                    ",": ",",
+                    ".": ".",
+                    ", ": ", ",
+                    ". ": ". ",
+                    "-": "-",
+                    "/": "/",
+                    "/ ": "/ ",
+                    ":": ":",
+                    "?": "?",
+                    "!": "!",
+                    ";": ";",
+                    "\\": "\\",
+                    "[": "[",
+                    "]": "]",
+                    "_": "_",
+                    "+": "+",
+                    "*": "*",
+                    "|": "|",
+                    "%": "%"
                 }
             },
             {
@@ -72,6 +72,7 @@
                 "type": "string",
                 "default": "#ffffff",
                 "options": {
+                    "": "",
                     "Red": "#e5484d",
                     "Orange": "#f76b15",
                     "Yellow": "#ffd166",
@@ -89,12 +90,8 @@
             {
                 "id": "size",
                 "title": "Size (%)",
-                "type": "integer",
-                "default": 0,
-                "min": -60,
-                "max": 200,
-                "step": 10,
-                "units": "%"
+                "type": "string",
+                "default": "0"
             },
             {
                 "id": "weight",
@@ -102,6 +99,7 @@
                 "type": "string",
                 "default": "theme",
                 "options": {
+                    "": "",
                     "Theme default": "theme",
                     "Normal": "normal",
                     "Bold": "bold",
@@ -113,31 +111,31 @@
             {
                 "piece": "{weekday-short}",
                 "colour": "#9aa0a6",
-                "size": 0,
+                "size": "0",
                 "weight": "theme"
             },
             {
                 "piece": ", ",
                 "colour": "#ffffff",
-                "size": 0,
+                "size": "0",
                 "weight": "theme"
             },
             {
                 "piece": "{day}",
                 "colour": "#ffffff",
-                "size": 0,
+                "size": "0",
                 "weight": "theme"
             },
             {
                 "piece": " ",
-                "colour": "#ffffff",
-                "size": 0,
-                "weight": "theme"
+                "colour": "",
+                "size": "",
+                "weight": ""
             },
             {
                 "piece": "{month-short}",
                 "colour": "#9aa0a6",
-                "size": 0,
+                "size": "0",
                 "weight": "theme"
             }
         ],

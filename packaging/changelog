@@ -1,3 +1,17 @@
+cinnamon-applet-colcal (1.18.0) stable; urgency=medium
+
+  * Every symbol of the format list is shown as the character it is - a comma, a
+    full stop, a dash, a slash, a line break written \n - instead of the name of
+    the character, so a row of the list reads the way the panel does.
+  * A space and a line break draw nothing, so they carry no look at all: their
+    colour, size and weight cells are empty, and the applet writes the row back
+    empty if anything is put there, which is what keeps those three menus from
+    taking a value for a piece with nothing to show.
+  * The three look columns can now hold nothing: the size is a number written in
+    the row, so it can be left empty as well as set to a percentage.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 12 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.17.0) stable; urgency=medium
 
   * A calendar button at the left of the window header brings the window back to

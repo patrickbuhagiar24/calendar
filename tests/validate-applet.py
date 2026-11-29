@@ -170,7 +170,8 @@ def main():
 
     list_columns = {column["id"]: column for column in schema["panel-format-parts"]["columns"]}
     check("colour" in list_columns, "a piece has a colour column")
-    check(list_columns.get("size", {}).get("type") == "integer", "a piece has a size column")
+    check(list_columns.get("size", {}).get("type") == "string",
+          "a piece has a size column that can also hold nothing")
     check("weight" in list_columns, "a piece has a weight column")
     for token in tokens:
         check("{%s}" % token in list_columns["piece"]["options"].values(),

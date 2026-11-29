@@ -1,3 +1,16 @@
+cinnamon-applet-colcal (1.17.0) stable; urgency=medium
+
+  * A calendar button at the left of the window header brings the window back to
+    the month of today, from whatever month or year the arrows have walked to.
+    It drops a selection made in the month that was being looked at, the way
+    stepping to another month does.
+  * The Time format setting is gone.  The {time} token is the clock without
+    seconds, %H:%M, and a format that wants another shape builds it from
+    {hour-24}, {hour-12}, {minute}, {second} and {ampm} - which is also how a
+    format with seconds still refreshes every second.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Fri, 11 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.16.0) stable; urgency=medium
 
   * Marking the name of a weekday no longer moves the row.  Every cell keeps a

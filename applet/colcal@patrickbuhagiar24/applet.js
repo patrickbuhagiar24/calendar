@@ -99,6 +99,11 @@ const SEPARATOR_ROLES = {
  * itself is the month and the year of the month that is being looked at. */
 const HEADER_FORMAT = "{month-num} {month} {year}";
 
+/* The {time} token: hours and minutes, the way a clock without seconds reads.
+ * A token that wants seconds is {second}, and {hour-24}, {minute} or {hour-12}
+ * build any other shape the format needs. */
+const TIME_FORMAT = "%H:%M";
+
 /* When the panel holds more than one token of the same role, the fuller one
  * wins: a panel with both {weekday} and {weekday-short} colours the weekday
  * names of the window like {weekday} does. */
@@ -189,7 +194,6 @@ class ColcalApplet extends Applet.Applet {
         let settings = this._settings;
 
         settings.bind("panel-format-parts", "panelFormatParts", () => this._onPanelChanged());
-        settings.bind("time-format", "timeFormat", () => this._onPanelChanged());
         settings.bind("panel-font-size", "panelFontSize", () => this._applyPanelStyle());
         settings.bind("panel-font-weight", "panelFontWeight", () => this._applyPanelStyle());
         settings.bind("panel-text-align", "panelTextAlign", () => this._onPanelChanged());
@@ -601,7 +605,7 @@ class ColcalApplet extends Applet.Applet {
         case "week":
             return Calendar.pad2(Calendar.isoWeekNumber(date));
         case "time": {
-            let format = (this.timeFormat || "").trim() || "%H:%M";
+            let format = TIME_FORMAT;
             let text = "";
             try {
                 text = dateTime.format(format) || "";
@@ -663,7 +667,7 @@ class ColcalApplet extends Applet.Applet {
 
         let milliseconds = 30000;
         if (this._usesTime) {
-            let seconds = this._usesSeconds || (this.timeFormat || "").indexOf("%S") !== -1;
+            let seconds = this._usesSeconds;
             milliseconds = seconds ? 1000 : 10000;
         }
 
@@ -828,6 +832,10 @@ class ColcalApplet extends Applet.Applet {
             x_expand: true
         });
 
+        box.add(this._makeNavButton("x-office-calendar-symbolic", () => this._goToday()), {
+            y_align: St.Align.MIDDLE,
+            y_fill: false
+        });
         box.add(this._makeNavButton("go-previous-symbolic", () => this._shiftMonth(-1)), {
             y_align: St.Align.MIDDLE,
             y_fill: false
@@ -1141,6 +1149,15 @@ class ColcalApplet extends Applet.Applet {
         /* 7 January 2024 was a Sunday, so this always maps weekday 0-6. */
         let dateTime = GLib.DateTime.new_local(2024, 1, 7 + weekday, 12, 0, 0);
         return dateTime.format("%a");
+    }
+
+    /* Back from a month of another year to the month of today, the way the
+     * calendar of a phone brings the day back. */
+    _goToday() {
+        let today = this._today();
+        this._viewMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        this._selectedKey = null;
+        this._renderPopup();
     }
 
     _shiftMonth(delta) {

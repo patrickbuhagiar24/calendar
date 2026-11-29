@@ -154,12 +154,6 @@
             "Right": "right"
         }
     },
-    "time-format": {
-        "type": "entry",
-        "default": "%H:%M",
-        "description": "Time format",
-        "tooltip": "Used by the {time} token. Any GLib strftime pattern works, for example %H:%M or %I:%M %p."
-    },
     "panel-font-size": {
         "type": "spinbutton",
         "default": 0,

@@ -48,13 +48,23 @@
     min-width: 196px;
 }
 
+/* A separator of the window: one pixel of the grid colour, across or down. */
+.cc-line-h {
+    height: 1px;
+}
+
+.cc-line-v {
+    width: 1px;
+}
+
 .cc-cell {
     text-align: center;
     width: 1.9em;
     height: 1.9em;
 }
 
-.cc-day-cell {
+.cc-day-cell,
+.cc-weekday-cell {
     border-radius: 9999px;
 }
 
@@ -62,13 +72,15 @@
     background-color: rgba(255, 255, 255, 0.12);
 }
 
+/* The day that was clicked, and the name of its weekday: the same round box, so
+ * the number and the column it belongs to look like one thing. */
 .cc-selected {
     background-color: rgba(255, 255, 255, 0.22);
     font-weight: bold;
 }
 
 .cc-weekday-selected {
-    font-weight: bold;
+    background-color: rgba(255, 255, 255, 0.22);
 }
 
 /* The events box on the left of the calendar window. */

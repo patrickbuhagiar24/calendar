@@ -136,6 +136,11 @@ const LOOK_DEFAULTS = { colour: "theme", size: 0, weight: "theme" };
 /* Panel text position, as the settings window spells it. */
 const PANEL_ALIGN = { left: "left", center: "center", right: "right" };
 
+/* Air between the cells of the month: a calendar whose numbers touch the lines
+ * and each other is harder to read than one with room around them. */
+const GRID_COLUMN_SPACING = 4;
+const GRID_ROW_SPACING = 4;
+
 const FONT_WEIGHTS = {
     "theme": "",
     "normal": "400",
@@ -764,6 +769,7 @@ class ColcalApplet extends Applet.Applet {
             x_expand: true
         });
         body.add(this._buildEvents(), { y_fill: true });
+        body.add(this._gridLine(true), { y_fill: true });
 
         let calendar = new St.BoxLayout({
             vertical: true,
@@ -771,6 +777,7 @@ class ColcalApplet extends Applet.Applet {
             x_expand: true
         });
         calendar.add(this._buildHeader(), { x_expand: true });
+        calendar.add(this._gridLine(), { x_expand: true });
         calendar.add(this._buildCalendar(weeks, today), { x_expand: true });
 
         body.add(calendar, { x_expand: true, y_fill: true });
@@ -786,15 +793,10 @@ class ColcalApplet extends Applet.Applet {
     }
 
     _buildEvents() {
-        let palette = this._palette;
         let box = new St.BoxLayout({
             vertical: true,
             style_class: "cc-events"
         });
-
-        let styles = [];
-        if (palette.grid) styles.push("border-right: 1px solid " + palette.grid);
-        if (styles.length) box.set_style(styles.join("; "));
 
         box.add(new St.Label({
             text: "Events",
@@ -844,14 +846,11 @@ class ColcalApplet extends Applet.Applet {
     }
 
     _buildHeader() {
-        let palette = this._palette;
         let box = new St.BoxLayout({
             vertical: false,
             style_class: "cc-header",
             x_expand: true
         });
-
-        if (palette.grid) box.set_style("border-bottom: 1px solid " + palette.grid + ";");
 
         box.add(this._makeNavButton("go-previous-symbolic", () => this._shiftMonth(-1)), {
             y_align: St.Align.MIDDLE,
@@ -972,7 +971,8 @@ class ColcalApplet extends Applet.Applet {
         let columns = this.showWeekNumbers ? 8 : 7;
         let layout = new Clutter.GridLayout({
             column_homogeneous: true,
-            row_homogeneous: true
+            column_spacing: GRID_COLUMN_SPACING,
+            row_spacing: GRID_ROW_SPACING
         });
         let grid = new St.Widget({
             style_class: "cc-month",
@@ -980,13 +980,10 @@ class ColcalApplet extends Applet.Applet {
             x_expand: true
         });
 
-        /* The line under the names and the line under every week are widgets of
-         * their own, attached first, so they run under the empty cells too and
-         * stay behind what the cells say. */
-        layout.attach(new St.Widget({
-            style_class: "cc-heading-line",
-            style: palette.grid ? "border-bottom: 1px solid " + palette.grid : ""
-        }), 0, 0, columns, 1);
+        /* The lines are rows of their own, a solid strip one pixel high, so a
+         * line is a line whatever the theme does with borders.  They run the
+         * whole width, empty cells included. */
+        layout.attach(this._gridLine(), 0, 1, columns, 1);
 
         let first = 0;
         if (this.showWeekNumbers) {
@@ -1015,14 +1012,7 @@ class ColcalApplet extends Applet.Applet {
         }
 
         for (let w = 0; w < weeks.length; w++) {
-            let row = w + 1;
-
-            layout.attach(new St.Widget({
-                style_class: "cc-week-line",
-                style: palette.grid && w < weeks.length - 1
-                    ? "border-bottom: 1px solid " + palette.grid
-                    : ""
-            }), 0, row, columns, 1);
+            let row = 2 + w * 2;
 
             if (this.showWeekNumbers) {
                 layout.attach(this._calendarLabel(Calendar.pad2(weeks[w][0].weekNumber), {
@@ -1036,9 +1026,21 @@ class ColcalApplet extends Applet.Applet {
                 if (!day.inMonth) continue;
                 layout.attach(this._buildDayCell(day, today), first + d, row, 1, 1);
             }
+
+            if (w < weeks.length - 1) layout.attach(this._gridLine(), 0, row + 1, columns, 1);
         }
 
         return grid;
+    }
+
+    /* One line of the window: a strip one pixel thick in the colour of the grid.
+     * A line drawn as a strip is a line whatever the theme makes of borders,
+     * which is why the window does not ask for a border anywhere. */
+    _gridLine(vertical) {
+        return new St.Widget({
+            style_class: vertical ? "cc-line-v" : "cc-line-h",
+            style: this._palette.grid ? "background-color: " + this._palette.grid : ""
+        });
     }
 
     /* The day of the month, as something that can be clicked.

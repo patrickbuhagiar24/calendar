@@ -1,3 +1,18 @@
+cinnamon-applet-colcal (1.9.0) stable; urgency=medium
+
+  * The day names and the day numbers now sit in the middle of their cell and
+    in a column of their own.  They are one grid of equal columns and equal
+    rows instead of a row of boxes that gave every cell its own text width, so
+    a one digit day no longer pulls the columns out of line and every number
+    stands under the name above it.
+  * The month shows the days it has.  The cells before the first day and after
+    the last one are empty, so nothing in the grid belongs to the month before
+    or after and a month of thirty days looks like a month of thirty days.
+  * A day cell no longer carries a corner radius of its own: the window has the
+    radius, the cells have none to show.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Thu, 03 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.8.0) stable; urgency=medium
 
   * Every day number of the calendar window is drawn in the colour of the day

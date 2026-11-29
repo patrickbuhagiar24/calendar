@@ -40,30 +40,23 @@
     background-color: rgba(255, 255, 255, 0.22);
 }
 
-.cc-weekdays {
-    padding: 2px 0;
-}
-
-.cc-week {
-    spacing: 0;
+/* The month is one grid of equal columns: the width below is the width every
+ * column of the month gets, names and numbers alike. */
+.cc-month {
+    min-width: 196px;
 }
 
 .cc-cell {
-    min-width: 32px;
+    min-width: 28px;
     min-height: 26px;
 }
 
 .cc-cell-label {
-    text-align: center;
     padding: 0 2px;
 }
 
-.cc-week-number-cell {
-    min-width: 26px;
-}
-
 .cc-weekday-cell .cc-cell-label {
-    padding: 0 4px;
+    padding: 0 3px;
 }
 
 .cc-today .cc-cell-label {

@@ -55,7 +55,7 @@ const WIDGET_PROPERTIES = {
     Label: new Set(["clutter_text"]),
     Button: new Set([]),
     Bin: new Set([]),
-    Widget: new Set([]),
+    Widget: new Set(["layout_manager"]),
     Icon: new Set(["icon_name", "gicon", "icon_size", "icon_type"])
 };
 
@@ -233,6 +233,9 @@ class FakeWidget extends FakeActor {
     constructor(props) {
         checkProperties("Widget", props);
         super(props);
+        props = props || {};
+        this.layout_manager = props.layout_manager || null;
+        if (this.layout_manager) this.layout_manager.owner = this;
     }
 }
 
@@ -258,8 +261,34 @@ const St = {
     Align: { START: 0, MIDDLE: 1, END: 2, CENTER: 3, FILL: 4 }
 };
 
+class FakeGridLayout {
+    constructor(props) {
+        props = props || {};
+        this.column_homogeneous = !!props.column_homogeneous;
+        this.row_homogeneous = !!props.row_homogeneous;
+        this.cells = [];
+        this.owner = null;
+    }
+
+    attach(child, column, row, width, height) {
+        this.cells.push({
+            child: child,
+            column: column,
+            row: row,
+            width: width,
+            height: height
+        });
+        if (this.owner) {
+            child.parent = this.owner;
+            this.owner.children.push(child);
+        }
+        return child;
+    }
+}
+
 const Clutter = {
     ActorAlign: { START: 0, CENTER: 1, END: 2, FILL: 3 },
+    GridLayout: FakeGridLayout,
     EVENT_PROPAGATE: false,
     EVENT_STOP: true
 };
@@ -915,7 +944,7 @@ check(calendarColumn !== undefined, "the calendar takes the remaining width");
 equal(popupBody.get_children()[0], eventsBox, "the events box sits on the left");
 equal(eventsBox.get_children()[0].text, "Events", "the events box has a title");
 equal(eventsBox.get_children()[1].text, "No events", "the events box says so when the month is empty");
-check(calendarColumn.get_children().length >= 3, "the calendar column renders header, weekdays and grid");
+equal(calendarColumn.get_children().length, 2, "the calendar column holds the header and the month");
 
 let menuTexts = labelTexts(applet._menuContent);
 check(menuTexts.indexOf("November") !== -1, "popup header shows the month");
@@ -977,6 +1006,19 @@ function collectDayCells() {
     return cells;
 }
 
+/* The one grid that holds the names and the days of the month. */
+function findMonthGrid() {
+    return (function find(actor) {
+        if (actor.style_class && actor.style_class.indexOf("cc-month") !== -1) return actor;
+        const children = actor.get_children ? actor.get_children() : [];
+        for (let i = 0; i < children.length; i++) {
+            const found = find(children[i]);
+            if (found) return found;
+        }
+        return null;
+    })(applet._menuContent);
+}
+
 /* The names of the days take the colour of the weekday piece of the panel. */
 function weekdayNameLabels() {
     const labels = [];
@@ -1018,13 +1060,29 @@ applet._renderPopup();
 
 const dayCells = collectDayCells();
 
-equal(dayCells.length, 42, "November 2026 renders six weeks when the week starts on Monday");
+/* Only the days the month really has are drawn, and they are all there. */
+equal(dayCells.length, 30, "November 2026 draws its thirty days and no other month's");
+equal(dayCells.map((cell) => cell.get_child().text).join(","),
+    Array.from({ length: 30 }, (item, index) => String(index + 1)).join(","),
+    "the numbers of the grid are the first to the last day of the month");
+
+/* The empty cells keep their place, so the days stay under their weekdays. */
+const monthGrid = findMonthGrid();
+check(monthGrid !== null, "the days and the names sit in one grid");
+check(monthGrid.layout_manager.column_homogeneous === true,
+    "every column of the grid is the same width, so the numbers line up under the names");
+check(monthGrid.layout_manager.row_homogeneous === true, "every row of the grid is the same height");
+
+const firstDay = monthGrid.layout_manager.cells.find((cell) =>
+    cell.child.style_class && cell.child.style_class.indexOf("cc-day-cell") !== -1);
+equal(firstDay.column, 6, "1 November 2026 is a Sunday, so it sits in the seventh column");
+equal(firstDay.row, 1, "the first day of the month comes directly under the row of names");
 const todayCells = dayCells.filter((cell) => cell.style_class.indexOf("cc-today") !== -1);
 equal(todayCells.length, 1, "exactly one cell is marked as today");
 check(todayCells[0].get_child().text === "28", "today cell shows the 28th");
 
 /* Every number of the grid is drawn in the colour of the day piece of the
- * panel: this month, another month, weekend, weekday and today alike. */
+ * panel, the day of today included. */
 setPanelRows([
     { piece: "{weekday-short}", colour: "#ffffff" },
     { piece: ", ", colour: "#ffffff" },
@@ -1034,7 +1092,7 @@ setPanelRows([
 ]);
 applet._renderPopup();
 let numbers = collectDayCells().map((cell) => cell.get_child());
-equal(numbers.length, 42, "the grid still has forty two numbers");
+equal(numbers.length, 30, "the grid still has the thirty numbers of November");
 check(numbers.every((label) => label.style.indexOf("#ff8a00") !== -1),
     "every day number is drawn in the colour of the day piece");
 check(collectDayCells().every((cell) => cell.style.indexOf("background-color") === -1),
@@ -1066,10 +1124,18 @@ function collectWeekNumberCells() {
 }
 const weekCells = collectWeekNumberCells();
 check(weekCells.length >= 6, "every week of the grid has a week number");
-check(weekCells.every((cell) => cell.x_expand === false),
-    "the week number column keeps the width of its text");
-check(collectDayCells().every((cell) => cell.x_expand === true),
-    "the day cells share the width that is left");
+
+const weekGrid = findMonthGrid();
+const weekNumberColumns = weekGrid.layout_manager.cells
+    .filter((cell) => cell.child.style_class && cell.child.style_class.indexOf("cc-week-number-cell") !== -1)
+    .map((cell) => cell.column);
+check(weekNumberColumns.every((column) => column === 0),
+    "the week numbers keep the first column");
+const dayColumns = weekGrid.layout_manager.cells
+    .filter((cell) => cell.child.style_class && cell.child.style_class.indexOf("cc-day-cell") !== -1)
+    .map((cell) => cell.column);
+check(dayColumns.every((column) => column >= 1) && dayColumns.every((column) => column <= 7),
+    "the days keep the seven columns to the right of the week numbers");
 
 /* The panel date format list from the settings window. */
 applet._settings.setValue("panel-format-parts", [

@@ -22,10 +22,13 @@ repository, so the applet is installed and updated with `apt` only.
 - **Every piece is configured where it is listed.** A row of the format list carries the piece,
   its colour, its size and its weight together, so `{weekday-short}` can stay small and grey while
   `{day}` is big and bold, and a comma can borrow any colour of the panel.
-- **The grid is drawn in the colours of the panel.** Every day number - this month or another,
-  today or not - takes the colour of the day piece of the panel, and every day name takes the
-  colour of the weekday piece, both centred in their cell, so the window and the panel never
-  disagree.
+- **The grid is drawn in the colours of the panel.** Every day number takes the colour of the day
+  piece of the panel and every day name the colour of the weekday piece, so the window and the
+  panel never disagree.
+- **One month at a time, in straight columns.** The grid holds the days of the month being shown
+  and nothing else: a day of the month before or after leaves an empty cell, so the month looks
+  the length it really is. Names and numbers sit in one grid of equal columns, centred in their
+  cell, so every number stands under the name above it.
 - **Nothing is coloured twice.** The window background, its arrows, the row of day names, the
   events box, the week number column and the grid lines are the only things the window colours
   on its own.
@@ -315,6 +318,11 @@ day piece is not there when the panel has none: `{day}`, `{day-2}` and `{day-of-
 tried, and a panel without any of them leaves the numbers in the colour the day role starts with.
 The numbers sit in the middle of their cell, as do the day names. The only mark the current day
 keeps is the weight of its number, because the grid has no background of its own.
+
+The month shows the days it has: the cells before the first day and after the last one are empty,
+so nothing in the grid belongs to another month. The row of names and the weeks are one
+`Clutter.GridLayout` with equal columns and equal rows, which is what keeps a number under the
+name above it when the days of the month have one or two digits.
 
 ### Colour roles
 

@@ -722,6 +722,24 @@ equal(storedRows[2].colour, "", "a line break keeps no colour either");
 equal(storedRows[2].size, "", "a line break keeps no size");
 check(storedRows[3].size === "0", "a piece that says nothing about its size keeps it at nothing");
 check(applet.panelFormatParts[3].colour === "", "an empty colour stays empty");
+
+/* A piece of an older list that wrote a character and a space together is read
+ * as the two pieces it is, so the space can be seen and coloured apart. */
+setPanelRows([
+    { piece: "{weekday-short}", colour: "", size: "", weight: "" },
+    { piece: ", ", colour: "#ff0000", size: "60", weight: "bold" },
+    { piece: "{day}", colour: "", size: "", weight: "" }
+]);
+storedRows = applet.panelFormatParts;
+equal(storedRows.length, 4, "the pair becomes two rows");
+equal(storedRows[1].piece, ",", "the character keeps its place");
+equal(storedRows[1].colour, "#ff0000", "the character keeps its colour");
+equal(storedRows[1].size, "60", "the character keeps its size");
+equal(storedRows[1].weight, "bold", "the character keeps its weight");
+equal(storedRows[2].piece, " ", "the space becomes a piece of its own");
+equal(storedRows[2].colour, "", "and carries no colour");
+equal(labelTexts(applet.actor).join(""), "Sat, 28", "the panel still reads the same");
+
 setPanelFormat( "{weekday-short}, {day} {month-short}");
 
 /* There is no icon in the panel any more. */

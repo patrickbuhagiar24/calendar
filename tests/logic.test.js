@@ -375,9 +375,16 @@ Calendar.TOKEN_NAMES.forEach((token) => {
 });
 equal(pieceOptions["space"], " ", "the space piece is named, because a space cannot be seen");
 equal(pieceOptions["newline"], "{newline}", "a line break is named, because a break cannot be seen");
-equal(pieceOptions["comma and space"], ", ", "a piece of two characters is named");
-equal(pieceOptions["full stop and space"], ". ", "a full stop and a space are named");
-equal(pieceOptions["slash and space"], "/ ", "a slash and a space are named");
+/* A space is a piece of its own, so no piece is a character and a space
+ * written together: such a pair hid its space and read as a duplicate. */
+["comma and space", "full stop and space", "slash and space"].forEach((name) => {
+    check(!Object.prototype.hasOwnProperty.call(pieceOptions, name),
+        "the list offers no " + name + " piece");
+});
+[", ", ". ", "/ "].forEach((value) => {
+    check(Object.values(pieceOptions).indexOf(value) === -1,
+        "no piece is the text " + JSON.stringify(value));
+});
 /* Two pieces that look the same in a drop down read as duplicates, so a name
  * that hides a space never sits next to the character it hides. */
 const labels = Object.keys(pieceOptions);
@@ -391,6 +398,10 @@ equal(new Set(visible).size, visible.length, "no two labels look the same either
 
 equal(formatList.default.map((row) => row.piece).join(""), "{weekday-short}, {day} {month-short}",
     "the list default is the default panel format");
+formatList.default.forEach((row) => {
+    check(Object.values(pieceOptions).indexOf(row.piece) !== -1,
+        "the default row " + describePiece(row.piece) + " is a piece the list can show");
+});
 check(formatList.default.every((row) => typeof row.piece === "string"), "every default row is a piece");
 check(Array.isArray(formatList.default), "the list default is a list of rows");
 

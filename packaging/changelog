@@ -1,3 +1,16 @@
+cinnamon-applet-colcal (1.20.0) stable; urgency=medium
+
+  * The list no longer offers a piece that is a character and a space written
+    together: a space is a piece of its own, and a pair that hid its space read
+    as a duplicate of the character beside it.  Only *space* and *newline* keep a
+    name now, because both draw nothing; every other piece is its character.
+  * A format saved by an older version, with a comma and a space in one piece,
+    is read as the two pieces it is: the character keeps its look and the space
+    becomes a row of its own, so the panel reads exactly the same.
+  * The default format is stored as six pieces instead of five.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Mon, 14 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.19.0) stable; urgency=medium
 
   * The space piece and the line break keep their names in the format list, and

@@ -1,3 +1,22 @@
+cinnamon-applet-colcal (1.12.0) stable; urgency=medium
+
+  * The Grid lines setting is gone, with the lines it drew and the colour it
+    kept. The month is read by the space between its rows and columns, not by a
+    frame drawn through it, and the window no longer carries a border at all.
+  * Every column of the month is five pixels wider, and the calendar column
+    keeps a margin on the right that matches the gap beside the events box, so
+    the month is no longer pinned to the edge of the window.
+  * A week number is centred. It used to be a label, and a label grows to the
+    width of its column and holds its text at the left edge; it is now the same
+    fixed box a day number sits in, so it lands in the middle of its column and
+    under the Wk above it. The day names are drawn the same way.
+  * Today is marked with a ring one pixel thick and nothing inside it, in the
+    colour the numbers already have, instead of the weight of its number.
+  * The name of the weekday that holds the clicked date gets a square mark
+    instead of a round one, so a name never looks like another date.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 06 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.11.0) stable; urgency=medium
 
   * A line of the window is a strip of colour one pixel thick, not a border.

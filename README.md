@@ -3,7 +3,7 @@
 A calendar applet for the Cinnamon desktop of Linux Mint where **every part of the date format
 has its own colour, and the calendar window is drawn in those same colours**: the weekday, the
 day, the month and the year of the panel are the weekday names and the day numbers of the grid,
-and the week number, the grid lines and the window background have a colour of their own.
+and the week number, the events box and the window background have a colour of their own.
 
 The project is written in English, packaged as a Debian package and published from a signed APT
 repository, so the applet is installed and updated with `apt` only.
@@ -29,14 +29,13 @@ repository, so the applet is installed and updated with `apt` only.
   and nothing else: a day of the month before or after leaves an empty cell, so the month looks
   the length it really is. Names and numbers sit in one grid of equal columns, each in a cell of
   its own size, so every number stands under the name above it and both sit in the middle.
-- **Click a date.** Every number answers a click: the date and the name of its weekday get the
-  same round box, so a glance at the top of the column tells which day of the week the date falls
-  on.
-- **Nothing is coloured twice.** The window background, its arrows, the row of day names, the
-  events box, the week number column and the grid lines are the only things the window colours
-  on its own.
+- **Click a date.** Every number answers a click: the date keeps a round mark and the name of its
+  weekday a square one, so a glance at the top of the column tells which day of the week the date
+  falls on. Today is ringed rather than filled, in the colour the numbers already have.
+- **Nothing is coloured twice.** The window background, its arrows, the events box and the week
+  numbers are the only things the window colours on its own.
 - **Every colour is yours to pick.** One colour setting per part of the applet, from the panel
-  text down to the grid lines, and no scheme standing between you and them.
+  text down to the week numbers, and no scheme standing between you and them.
 - **Build the format with a list, not text.** *Panel date format* in the settings window is a list
   of pieces: add a row, pick a token or a symbol, move the rows with the arrows, delete with the
   minus button, and the panel follows as you go.
@@ -176,8 +175,8 @@ The **panel** has no colour group of its own: every piece of the format names it
 that holds it, and there is no "default" colour to fall back on, so what a piece looks like is
 always written next to it.
 
-The **calendar window** is coloured in two groups, *Calendar window colours* and *Day grid
-colours*: the window background, the arrows, the events box, the week numbers and the grid lines.
+The **calendar window** is coloured in *Calendar window colours*: the window background, the
+arrows, the events box and the week numbers.
 The day names and the day numbers are not in those groups: they are drawn in the colours of the
 panel. Each group is a list of colour buttons: click one, pick a colour, done.
 
@@ -318,8 +317,9 @@ time, and with the outer arrows, one year at a time.
 Every day number of the grid uses the colour of the day piece of the panel in the same way, and a
 day piece is not there when the panel has none: `{day}`, `{day-2}` and `{day-of-year}` are all
 tried, and a panel without any of them leaves the numbers in the colour the day role starts with.
-The numbers sit in the middle of their cell, as do the day names. The only mark the current day
-keeps is the weight of its number, because the grid has no background of its own.
+The numbers sit in the middle of their cell, as do the day names. The day of today is marked with
+a ring one pixel thick and nothing inside it, drawn in the colour the numbers already have, so the
+date reads as the same date the panel shows without a background hiding a colour.
 
 The month shows the days it has: the cells before the first day and after the last one are empty,
 so nothing in the grid belongs to another month. The row of names and the weeks are one
@@ -327,15 +327,15 @@ so nothing in the grid belongs to another month. The row of names and the weeks 
 own with the text centred inside it, which is what keeps a number under the name above it and both
 of them in the middle of their cell.
 
-A day is a button. Click it and the date is selected: the cell and the name of that date's weekday
-at the top of the column wear the same round box, so the column and the click are one thing.
-Walking to another month drops the selection, because the date then belongs to a month that is no
-longer on screen.
+A day is a button. Click it and the date is selected: the cell keeps a round mark and the name of
+that date's weekday at the top of the column gets a square one, so the column and the click are one
+thing without the name looking like another date. Walking to another month drops the selection,
+because the date then belongs to a month that is no longer on screen.
 
-The rows and the columns of the month keep a few pixels between them, so the numbers do not touch
-the lines of the grid or each other. Every line of the window - under the header, under the row of
-day names, under every week and between the events box and the month - is a strip one pixel thick
-painted in the grid colour, which is why the setting shows up everywhere at once.
+The rows and the columns of the month keep four pixels between them, and every column is five
+pixels wider than its number needs, so the numbers do not touch each other and the window's right
+edge keeps its distance. There are no lines in the window: the month is read by the space between
+its columns and rows, not by a frame drawn through it.
 
 ### Colour roles
 
@@ -346,7 +346,6 @@ painted in the grid colour, which is why the setting shows up everywhere at once
 | Window background | The whole calendar window |
 | Previous and next arrows | The navigation buttons |
 | Week number text | The ISO week column |
-| Grid lines | The line under the header, the line under the row of day names, the line under every week, and the line between the events box and the month |
 | Event date / Event name | A row of the events box |
 
 The panel roles have no settings of their own: they are the colours a colour name is compared

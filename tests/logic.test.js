@@ -364,20 +364,26 @@ const pieceOptions = formatList.columns[0].options;
 Calendar.TOKEN_NAMES.forEach((token) => {
     check(Object.values(pieceOptions).indexOf("{" + token + "}") !== -1,
         "the list can add the " + token + " token");
-    if (token === "newline") return;
     equal(pieceOptions[token], "{" + token + "}", "the list labels " + token + " by name");
 });
 
-/* A symbol is shown as the character it is, not as the name of the character. */
-equal(pieceOptions["\\n"], "{newline}", "a line break is shown as the break it is");
-[",", ".", "-", "/", ":", " ", "?", "!", "|", "%"].forEach((symbol) => {
+/* A single symbol is shown as the character it is, not as the name of the
+ * character; the pieces that have no character of their own keep a name. */
+[",", ".", "-", "/", ":", "?", "!", "|", "%", "[", "]", "_", "+", "*"].forEach((symbol) => {
     check(Object.prototype.hasOwnProperty.call(pieceOptions, symbol),
         "the symbol " + JSON.stringify(symbol) + " is shown as itself");
 });
-check(!Object.prototype.hasOwnProperty.call(pieceOptions, "comma") &&
-    !Object.prototype.hasOwnProperty.call(pieceOptions, "space") &&
-    !Object.prototype.hasOwnProperty.call(pieceOptions, "full stop"),
-    "no symbol is named by a word any more");
+equal(pieceOptions["space"], " ", "the space piece is named, because a space cannot be seen");
+equal(pieceOptions["newline"], "{newline}", "a line break is named, because a break cannot be seen");
+equal(pieceOptions["comma and space"], ", ", "a piece of two characters is named");
+equal(pieceOptions["full stop and space"], ". ", "a full stop and a space are named");
+equal(pieceOptions["slash and space"], "/ ", "a slash and a space are named");
+/* Two pieces that look the same in a drop down read as duplicates, so a name
+ * that hides a space never sits next to the character it hides. */
+const labels = Object.keys(pieceOptions);
+equal(new Set(labels).size, labels.length, "no two pieces share a label");
+const visible = labels.map((label) => label.trim());
+equal(new Set(visible).size, visible.length, "no two labels look the same either");
 
 [",", ".", "-", "/", ":", " ", "?", "!", "\\", "[", "]", "_", "+", "*", "|", "%"].forEach((symbol) => {
     check(Object.values(pieceOptions).indexOf(symbol) !== -1, "the list can add the symbol " + symbol);

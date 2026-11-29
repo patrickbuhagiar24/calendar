@@ -1,3 +1,16 @@
+cinnamon-applet-colcal (1.19.0) stable; urgency=medium
+
+  * The space piece and the line break keep their names in the format list, and
+    so do the three pieces that are a character and a space together: a name
+    that hides a space looked exactly like the character beside it in the drop
+    down, so a comma seemed to be offered twice.
+  * A single symbol is still shown as the character it is.
+  * The mark of a clicked date belongs to one visit.  Closing the calendar
+    window forgets it, so the window opens on the month of today with no date
+    marked instead of remembering the click of the visit before.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sun, 13 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.18.0) stable; urgency=medium
 
   * Every symbol of the format list is shown as the character it is - a comma, a

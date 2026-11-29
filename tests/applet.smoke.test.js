@@ -1304,6 +1304,18 @@ markedNames = weekdayNameLabels().filter((cell) =>
     cell.style_class.indexOf("cc-weekday-selected") !== -1);
 equal(markedNames[0].text, "Sat", "14 November 2026 is a Saturday");
 
+/* The mark belongs to one visit: closing the window forgets it. */
+clickDay(11);
+check(applet._selectedKey === "2026-11-11", "a click marks the date while the window is open");
+applet.menu.emit("open-state-changed", false);
+equal(applet._selectedKey, null, "closing the window forgets the marked date");
+applet.menu.emit("open-state-changed", true);
+equal(collectDayCells().filter((cell) => cell.style_class.indexOf("cc-selected") !== -1).length, 0,
+    "the next visit opens with no date marked");
+equal(weekdayNameLabels().filter((cell) =>
+    cell.style_class.indexOf("cc-weekday-selected") !== -1).length, 0,
+    "and no weekday name marked either");
+
 /* The selection belongs to the month it was made in. */
 nextButton.click();
 equal(applet._selectedKey, null, "walking to another month drops the selection");

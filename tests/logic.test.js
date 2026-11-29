@@ -50,7 +50,7 @@ function throwsNot(fn, message) {
 
 /* ------------------------------------------------------------------ module */
 
-["pad2", "isoWeekNumber", "sameDay", "dateKey", "parseHolidays", "findHoliday",
+["pad2", "isoWeekNumber", "sameDay", "dateKey",
  "buildMonth", "parseFormat", "normalizeColour", "withAlpha"].forEach((name) => {
     check(typeof Calendar[name] === "function", "calendar.js exports " + name + "()");
 });
@@ -78,7 +78,7 @@ equal(Calendar.isoWeekNumber(new Date(2026, 10, 28)), 48, "2026-11-28 is ISO wee
 /* -------------------------------------------------------------- month grid */
 
 // November 2026 starts on a Sunday and has 30 days.
-let november = Calendar.buildMonth(2026, 10, 0, [6, 0], []);
+let november = Calendar.buildMonth(2026, 10, 0, [6, 0]);
 equal(november.length, 5, "November 2026 needs five rows when weeks start on Sunday");
 equal(november[0][0].day, 1, "November 2026 grid starts on the 1st");
 equal(november[0][0].inMonth, true, "1 November 2026 is in the displayed month");
@@ -96,58 +96,26 @@ november.forEach((week) => {
 equal(inMonth, 30, "November 2026 has 30 in-month days");
 
 // February 2026 starts on a Sunday; Monday-first grids need the previous week.
-let february = Calendar.buildMonth(2026, 1, 1, [6, 0], []);
+let february = Calendar.buildMonth(2026, 1, 1, [6, 0]);
 equal(february[0][0].day, 26, "Monday-first February 2026 starts on 26 January");
 equal(february[0][0].inMonth, false, "26 January 2026 is outside February");
 equal(february.length, 5, "February 2026 needs five rows when weeks start on Monday");
 
 // Leap year: February 2024 has 29 days.
-let leap = Calendar.buildMonth(2024, 1, 0, [6, 0], []);
+let leap = Calendar.buildMonth(2024, 1, 0, [6, 0]);
 let leapDays = 0;
 leap.forEach((week) => week.forEach((day) => { if (day.inMonth) leapDays++; }));
 equal(leapDays, 29, "February 2024 has 29 days");
 
 // Week numbers are consistent with isoWeekNumber for every cell.
-let july = Calendar.buildMonth(2026, 6, 1, [6, 0], []);
+let july = Calendar.buildMonth(2026, 6, 1, [6, 0]);
 july.forEach((week) => week.forEach((day) => {
     equal(day.weekNumber, Calendar.isoWeekNumber(day.date), "grid week number matches ISO week for " + day.date.toDateString());
 }));
 
 // Math sanity for a six row month (August 2026 starts on Saturday, 31 days).
-let august = Calendar.buildMonth(2026, 7, 0, [6, 0], []);
+let august = Calendar.buildMonth(2026, 7, 0, [6, 0]);
 equal(august.length, 6, "August 2026 needs six rows");
-
-/* ---------------------------------------------------------------- holidays */
-
-let holidays = Calendar.parseHolidays("12-25:Christmas Day\n2026-08-17:Independence Day, 01-01");
-equal(holidays.length, 3, "three holidays parsed");
-equal(holidays[0].month, 12, "Christmas month parsed");
-equal(holidays[0].day, 25, "Christmas day parsed");
-equal(holidays[0].year, null, "Christmas repeats every year");
-equal(holidays[0].name, "Christmas Day", "Christmas name parsed");
-equal(holidays[1].year, 2026, "one off holiday keeps its year");
-equal(holidays[2].name, "", "unnamed holiday is allowed");
-
-equal(Calendar.parseHolidays("13-40").length, 0, "invalid month/day is ignored");
-equal(Calendar.parseHolidays("nonsense").length, 0, "nonsense is ignored");
-equal(Calendar.parseHolidays("").length, 0, "empty list is empty");
-equal(Calendar.parseHolidays("02-29").length, 1, "29 February is accepted as a recurring date");
-
-let christmas = Calendar.findHoliday(holidays, new Date(2026, 11, 25));
-equal(christmas && christmas.name, "Christmas Day", "findHoliday finds recurring holidays");
-equal(Calendar.findHoliday(holidays, new Date(2026, 7, 17)).name, "Independence Day", "findHoliday finds one off holidays");
-equal(Calendar.findHoliday(holidays, new Date(2026, 7, 18)), null, "findHoliday returns null for normal days");
-
-let oneOff = Calendar.parseHolidays("2026-12-25:Only 2026");
-equal(Calendar.findHoliday(oneOff, new Date(2026, 11, 25)).name, "Only 2026", "one off holiday matches its year");
-equal(Calendar.findHoliday(oneOff, new Date(2027, 11, 25)), null, "one off holiday does not repeat");
-
-let december = Calendar.buildMonth(2026, 11, 0, [6, 0], holidays);
-let christmasCell = null;
-december.forEach((week) => week.forEach((day) => {
-    if (day.inMonth && day.day === 25) christmasCell = day;
-}));
-check(christmasCell !== null && christmasCell.holiday !== null, "buildMonth attaches holidays to cells");
 
 /* ---------------------------------------------------------------- colours */
 

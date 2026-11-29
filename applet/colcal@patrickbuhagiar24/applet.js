@@ -96,7 +96,26 @@ const SEPARATOR_ROLES = {
 };
 
 /* The calendar window draws its header with the colours of the panel: a token
- * that is in the panel format uses the colour of its row there. */
+ * that is in the panel format uses the colour of its row there.  The header
+ * itself is the month and the year of the month that is being looked at. */
+const HEADER_FORMAT = "{month} {year}";
+
+/* When the panel holds more than one token of the same role, the fuller one
+ * wins: a panel with both {weekday} and {weekday-short} colours the weekday
+ * names of the window like {weekday} does. */
+const TOKEN_PREFERENCE = {
+    panelText: ["locale-date", "locale-datetime", "timezone", "percent"],
+    panelWeekday: ["weekday", "weekday-short", "weekday-num"],
+    panelDay: ["day", "day-2", "day-of-year"],
+    panelMonth: ["month", "month-short", "month-num", "month-num-2"],
+    panelYear: ["year", "year-2"],
+    panelWeek: ["week", "week-sun", "week-mon"],
+    panelTime: ["time", "locale-time"],
+    panelHour: ["hour-24", "hour-12", "hour-12-unpadded"],
+    panelMinute: ["minute"],
+    panelSecond: ["second", "nanoseconds"],
+    panelAmpm: ["ampm", "ampm-lower"]
+};
 
 /* "{month-short}" -> "month-short", anything else -> null. */
 function tokenNameOf(piece) {
@@ -186,13 +205,11 @@ class ColcalApplet extends Applet.Applet {
             settings.bind(key, "custom_" + role, () => this._refreshPalette());
         }
 
-        settings.bind("header-format", "headerFormat", () => this._onCalendarChanged());
         settings.bind("show-week-numbers", "showWeekNumbers", () => this._onCalendarChanged());
         settings.bind("week-start", "weekStart", () => this._onCalendarChanged());
         settings.bind("weekend-days", "weekendDays", () => this._onCalendarChanged());
         settings.bind("popup-radius", "popupRadius", () => this._onCalendarChanged());
         settings.bind("popup-font-size", "popupFontSize", () => this._onCalendarChanged());
-        settings.bind("holiday-dates", "holidayDates", () => this._onCalendarChanged());
     }
 
     _customColourValues() {
@@ -504,6 +521,27 @@ class ColcalApplet extends Applet.Applet {
         return this._palette[fallbackRole];
     }
 
+    /* The colour of the panel piece of a role: the fuller token first, then any
+     * token of the same role, then the colour the role starts with. */
+    _panelRoleColour(role) {
+        let order = TOKEN_PREFERENCE[role] || [];
+        let pieces = this._panelPieces();
+
+        for (let i = 0; i < order.length; i++) {
+            let wanted = "{" + order[i] + "}";
+            for (let p = 0; p < pieces.length; p++) {
+                if (pieces[p].piece === wanted) return this._pieceColour(pieces[p].colour, role);
+            }
+        }
+
+        for (let i = 0; i < pieces.length; i++) {
+            let name = tokenNameOf(pieces[i].piece);
+            if (name && TOKEN_ROLES[name] === role) return this._pieceColour(pieces[i].colour, role);
+        }
+
+        return this._palette[role];
+    }
+
     /* The colour of the panel piece that uses this token.
      *
      * A header of "{month} {year}" and a panel of "{month-short}" are talking
@@ -521,13 +559,7 @@ class ColcalApplet extends Applet.Applet {
             if (pieces[i].piece === wanted) return this._pieceColour(pieces[i].colour, role);
         }
 
-        for (let i = 0; i < pieces.length; i++) {
-            let name = tokenNameOf(pieces[i].piece);
-            if (!name || TOKEN_ROLES[name] !== role) continue;
-            return this._pieceColour(pieces[i].colour, role);
-        }
-
-        return this._palette[role];
+        return this._panelRoleColour(role);
     }
 
     /* The colour of the plain text of the panel: the first piece of the format
@@ -624,8 +656,15 @@ class ColcalApplet extends Applet.Applet {
         }
     }
 
+    /* Today, at local midnight, from the same clock Cinnamon hands the panel
+     * date: a calendar that says "today" must not disagree with the clock. */
+    _today() {
+        let now = GLib.DateTime.new_now_local();
+        return new Date(now.get_year(), now.get_month() - 1, now.get_day_of_month());
+    }
+
     _updateClock() {
-        let now = new Date();
+        let now = this._today();
         let dateTime = GLib.DateTime.new_now_local();
 
         for (let i = 0; i < this._tokenLabels.length; i++) {
@@ -716,20 +755,18 @@ class ColcalApplet extends Applet.Applet {
         let size = Number(this.popupFontSize);
         this._menuContent.set_style(size > 0 ? "font-size: " + size + "px;" : "");
 
-        let today = new Date();
+        let today = this._today();
         if (!this._viewMonth) {
             this._viewMonth = new Date(today.getFullYear(), today.getMonth(), 1);
         } else {
             this._viewMonth = new Date(this._viewMonth.getFullYear(), this._viewMonth.getMonth(), 1);
         }
 
-        let holidays = Calendar.parseHolidays(this.holidayDates);
         let weeks = Calendar.buildMonth(
             this._viewMonth.getFullYear(),
             this._viewMonth.getMonth(),
             this._weekStartIndex(),
-            this._weekendDayNumbers(),
-            holidays
+            this._weekendDayNumbers()
         );
 
         let body = new St.BoxLayout({
@@ -737,7 +774,7 @@ class ColcalApplet extends Applet.Applet {
             style_class: "cc-body",
             x_expand: true
         });
-        body.add(this._buildEvents(weeks), { y_fill: true });
+        body.add(this._buildEvents(), { y_fill: true });
 
         let calendar = new St.BoxLayout({
             vertical: true,
@@ -748,42 +785,19 @@ class ColcalApplet extends Applet.Applet {
         calendar.add(this._buildWeekdayRow(), { x_expand: true });
         calendar.add(this._buildGrid(weeks, today), { x_expand: true });
 
-        let footer = this._buildFooter(weeks);
-        if (footer) calendar.add(footer, { x_expand: true });
-
         body.add(calendar, { x_expand: true, y_fill: true });
         this._menuContent.add(body, { x_expand: true });
     }
 
-    /* Every event of the visible month, in date order. */
-    _monthEvents(weeks) {
-        let entries = [];
-        let seen = {};
-
-        for (let w = 0; w < weeks.length; w++) {
-            for (let d = 0; d < weeks[w].length; d++) {
-                let day = weeks[w][d];
-                if (!day.inMonth || !day.holiday) continue;
-
-                let key = day.month + "-" + day.day;
-                if (seen[key]) continue;
-                seen[key] = true;
-
-                let monthName = GLib.DateTime.new_local(day.year, day.month + 1, 1, 12, 0, 0).format("%b");
-                let name = day.holiday.name;
-
-                entries.push({
-                    day: day.day,
-                    month: monthName,
-                    name: name || ""
-                });
-            }
-        }
-
-        return entries;
+    /* The events of the visible month.
+     *
+     * There is no event source in the applet: the box is kept for the calendars
+     * of Online Accounts, and reads what a source hands over. */
+    _monthEvents() {
+        return this._events || [];
     }
 
-    _buildEvents(weeks) {
+    _buildEvents() {
         let palette = this._palette;
         let box = new St.BoxLayout({
             vertical: true,
@@ -797,11 +811,11 @@ class ColcalApplet extends Applet.Applet {
         box.add(new St.Label({
             text: "Events",
             style_class: "cc-events-title",
-            style: this._colourStyle("footer"),
+            style: this._colourStyle("events"),
             x_align: Clutter.ActorAlign.START
         }), { x_expand: true });
 
-        let entries = this._monthEvents(weeks);
+        let entries = this._monthEvents();
         if (!entries.length) {
             box.add(new St.Label({
                 text: "No events",
@@ -823,14 +837,14 @@ class ColcalApplet extends Applet.Applet {
             row.add(new St.Label({
                 text: String(entry.day) + " " + entry.month,
                 style_class: "cc-event-day",
-                style: this._colourStyle("footer")
+                style: this._colourStyle("events")
             }), { y_align: St.Align.START, y_fill: false });
 
             if (entry.name) {
                 row.add(new St.Label({
                     text: entry.name,
                     style_class: "cc-event-name",
-                    style: this._colourStyle("holidayCell"),
+                    style: this._colourStyle("events"),
                     x_expand: true
                 }), { x_expand: true, y_align: St.Align.START, y_fill: false });
             }
@@ -855,6 +869,10 @@ class ColcalApplet extends Applet.Applet {
             y_align: St.Align.MIDDLE,
             y_fill: false
         });
+        box.add(this._makeNavButton("go-first-symbolic", () => this._shiftMonth(-12)), {
+            y_align: St.Align.MIDDLE,
+            y_fill: false
+        });
 
         let title = new St.BoxLayout({
             vertical: false,
@@ -863,7 +881,7 @@ class ColcalApplet extends Applet.Applet {
             x_align: Clutter.ActorAlign.CENTER
         });
 
-        let tokens = Calendar.parseFormat(this.headerFormat);
+        let tokens = Calendar.parseFormat(HEADER_FORMAT);
         for (let i = 0; i < tokens.length; i++) {
             let piece = tokens[i];
             if (piece.type === "text") {
@@ -885,6 +903,10 @@ class ColcalApplet extends Applet.Applet {
         }
 
         box.add(title, { x_expand: true, x_fill: true });
+        box.add(this._makeNavButton("go-last-symbolic", () => this._shiftMonth(12)), {
+            y_align: St.Align.MIDDLE,
+            y_fill: false
+        });
         box.add(this._makeNavButton("go-next-symbolic", () => this._shiftMonth(1)), {
             y_align: St.Align.MIDDLE,
             y_fill: false
@@ -912,7 +934,7 @@ class ColcalApplet extends Applet.Applet {
     }
 
     _headerTokenText(token) {
-        let now = new Date();
+        let now = this._today();
         let view = this._viewMonth || now;
         let month = view.getMonth() + 1;
         let year = view.getFullYear();
@@ -970,12 +992,16 @@ class ColcalApplet extends Applet.Applet {
             }), { y_fill: true });
         }
 
+        /* The names of the days are coloured like the weekday piece of the
+         * panel, so the two never disagree. */
+        let nameColour = this._panelRoleColour("panelWeekday");
+
         let weekStart = this._weekStartIndex();
         for (let i = 0; i < 7; i++) {
             let weekday = (weekStart + i) % 7;
-            let role = this._isWeekend(weekday) ? "weekendCell" : "weekdayHeader";
             row.add(this._makeCell(this._weekdayName(weekday), {
-                colour: palette[role],
+                colour: nameColour,
+                background: this._isWeekend(weekday) ? palette.weekendCellBackground : null,
                 cellClass: "cc-cell cc-weekday-cell"
             }), { x_expand: true, y_fill: true });
         }
@@ -1025,20 +1051,17 @@ class ColcalApplet extends Applet.Applet {
     _buildDayCell(day, today) {
         let palette = this._palette;
         let isToday = Calendar.sameDay(day.date, today);
-        let holiday = day.holiday;
 
         let colour = palette.dayCell;
         let background = null;
 
         if (!day.inMonth && palette.otherMonthCell) colour = palette.otherMonthCell;
         if (day.isWeekend && palette.weekendCell) colour = palette.weekendCell;
-        if (holiday && palette.holidayCell) colour = palette.holidayCell;
         if (isToday && palette.todayCell) colour = palette.todayCell;
 
         if (day.isWeekend && palette.weekendCellBackground) {
             background = palette.weekendCellBackground;
         }
-        if (holiday && palette.holidayBackground) background = palette.holidayBackground;
         if (isToday && palette.todayBackground) background = palette.todayBackground;
 
         let cellStyles = [];
@@ -1069,38 +1092,6 @@ class ColcalApplet extends Applet.Applet {
         });
 
         return cell;
-    }
-
-    _buildFooter(weeks) {
-        let entries = [];
-        let seen = {};
-
-        for (let w = 0; w < weeks.length; w++) {
-            for (let d = 0; d < weeks[w].length; d++) {
-                let day = weeks[w][d];
-                if (!day.inMonth || !day.holiday) continue;
-
-                let key = day.month + "-" + day.day;
-                if (seen[key]) continue;
-                seen[key] = true;
-
-                let name = day.holiday.name;
-                let monthName = GLib.DateTime.new_local(day.year, day.month + 1, 1, 12, 0, 0).format("%b");
-
-                entries.push(name
-                    ? name + " (" + day.day + " " + monthName + ")"
-                    : day.day + " " + monthName);
-            }
-        }
-
-        if (!entries.length) return null;
-
-        return new St.Label({
-            text: entries.join("  |  "),
-            style_class: "cc-footer",
-            style: this._colourStyle("footer"),
-            x_align: Clutter.ActorAlign.CENTER
-        });
     }
 
     _makeCell(text, options) {
@@ -1161,7 +1152,7 @@ class ColcalApplet extends Applet.Applet {
     }
 
     _shiftMonth(delta) {
-        let view = this._viewMonth || new Date();
+        let view = this._viewMonth || this._today();
         this._viewMonth = new Date(view.getFullYear(), view.getMonth() + delta, 1);
         this._renderPopup();
     }

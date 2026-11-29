@@ -197,12 +197,6 @@
         "type": "section",
         "description": "Calendar window"
     },
-    "header-format": {
-        "type": "entry",
-        "default": "{month} {year}",
-        "description": "Header format",
-        "tooltip": "Tokens: {month} {month-short} {year} {year-2} and every token of the panel format, for example {weekday-short} {day} {month-short}. The month uses the header colour, the year uses the header year colour."
-    },
     "show-week-numbers": {
         "type": "switch",
         "default": false,
@@ -252,12 +246,6 @@
         "description": "Calendar font size",
         "tooltip": "Set to 0 to use the font size of the Cinnamon theme."
     },
-    "holiday-dates": {
-        "type": "textview",
-        "default": "",
-        "description": "Holidays",
-        "tooltip": "One entry per line, for example 12-25:Christmas Day for a date that repeats every year, or 2026-08-17:Independence Day for a single date. Holidays use the holiday colours."
-    },
     "section-custom-window": {
         "type": "section",
         "description": "Calendar window colours"
@@ -272,20 +260,15 @@
         "default": "#9aa0a6",
         "description": "Previous and next arrows"
     },
-    "custom-weekday-header-colour": {
-        "type": "colorchooser",
-        "default": "#9aa0a6",
-        "description": "Weekday headings"
-    },
     "custom-weekday-header-background-colour": {
         "type": "colorchooser",
         "default": "#34383c",
         "description": "Weekday heading background"
     },
-    "custom-footer-colour": {
+    "custom-events-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
-        "description": "Holiday list in the footer"
+        "description": "Events box"
     },
     "section-custom-grid": {
         "type": "section",
@@ -320,16 +303,6 @@
         "type": "colorchooser",
         "default": "#3f7a1f",
         "description": "Today background"
-    },
-    "custom-holiday-colour": {
-        "type": "colorchooser",
-        "default": "#ffd166",
-        "description": "Holiday text"
-    },
-    "custom-holiday-background-colour": {
-        "type": "colorchooser",
-        "default": "#3b352a",
-        "description": "Holiday background"
     },
     "custom-week-number-colour": {
         "type": "colorchooser",

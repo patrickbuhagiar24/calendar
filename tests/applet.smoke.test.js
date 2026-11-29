@@ -659,7 +659,7 @@ equal(secondsTimer.milliseconds, 1000, "seconds in the time format refresh every
 setPanelFormat( "{nonsense}");
 equal(labelTexts(applet.actor).join(""), "{nonsense}", "unknown tokens render literally");
 
-setPanelFormat( "{weekday-short}, {day} {month-short}");
+setPanelFormat("{weekday-short}, {day} {month-short}");
 equal(labelTexts(applet.actor).join(""), "Sat, 28 Nov", "format can be changed back");
 
 /* Icon support. */
@@ -932,12 +932,26 @@ function headerButtons() {
 }
 
 let navButtons = headerButtons();
-equal(navButtons.length, 2, "header has previous and next buttons");
+equal(navButtons.length, 4, "header has a month and a year button on each side");
 
 const nextButton = navButtons.find((button) => button.child && button.child.icon_name === "go-next-symbolic");
 const previousButton = navButtons.find((button) => button.child && button.child.icon_name === "go-previous-symbolic");
 
+const nextYearButton = navButtons.find((button) => button.child && button.child.icon_name === "go-last-symbolic");
+const previousYearButton = navButtons.find((button) => button.child && button.child.icon_name === "go-first-symbolic");
+
 check(nextButton !== undefined && previousButton !== undefined, "the header buttons are identifiable");
+check(nextYearButton !== undefined && previousYearButton !== undefined,
+    "the header can step a year at a time");
+
+nextYearButton.click();
+equal(applet._viewMonth.getFullYear(), 2027, "the year button moves a year forward");
+equal(applet._viewMonth.getMonth(), 10, "the year button keeps the month");
+check(labelTexts(applet._menuContent).indexOf("2027") !== -1, "the header shows the year ahead");
+
+previousYearButton.click();
+equal(applet._viewMonth.getFullYear(), 2026, "the year button moves a year back");
+equal(labelTexts(applet._menuContent).indexOf("2026") !== -1, true, "the header shows the year again");
 check(navButtons.every((button) => button.child instanceof FakeIcon), "the header holds icons only");
 
 nextButton.click();
@@ -960,6 +974,45 @@ function collectDayCells() {
     })(applet._menuContent);
     return cells;
 }
+
+/* The names of the days take the colour of the weekday piece of the panel. */
+function weekdayNameLabels() {
+    const labels = [];
+    (function collect(actor) {
+        (actor.get_children ? actor.get_children() : []).forEach((child) => {
+            if (child.style_class && child.style_class.indexOf("cc-weekday-cell") !== -1) labels.push(child);
+            collect(child);
+            if (child.child) collect(child.child);
+        });
+    })(applet._menuContent);
+    return labels;
+}
+
+setPanelRows([
+    { piece: "{weekday-short}", colour: "#ffd166" },
+    { piece: ", ", colour: "#ffffff" },
+    { piece: "{day}", colour: "#ffffff" }
+]);
+applet._renderPopup();
+let nameLabels = weekdayNameLabels();
+equal(nameLabels.length, 7, "the window draws seven weekday names");
+check(nameLabels.every((cell) => cell.get_child().style.indexOf("#ffd166") !== -1),
+    "the weekday names are drawn in the colour of the weekday piece");
+
+/* With both weekday pieces in the panel the fuller one wins. */
+setPanelRows([
+    { piece: "{weekday-short}", colour: "#ffd166" },
+    { piece: "{weekday}", colour: "#3b82f6" },
+    { piece: ", ", colour: "#ffffff" },
+    { piece: "{day}", colour: "#ffffff" }
+]);
+applet._renderPopup();
+nameLabels = weekdayNameLabels();
+check(nameLabels.every((cell) => cell.get_child().style.indexOf("#3b82f6") !== -1),
+    "with {weekday} and {weekday-short} both in the panel, {weekday} wins");
+
+setPanelFormat( "{weekday-short}, {day} {month-short}");
+applet._renderPopup();
 
 const dayCells = collectDayCells();
 
@@ -995,24 +1048,14 @@ setPanelFormat("Day {day} of {month}, says the panel");
 equal(labelTexts(applet.actor).join(""), "Day 28 of November, says the panel",
     "text between the tokens is drawn as it is written");
 
-/* Holidays. */
-applet._settings.setValue("holiday-dates", "12-25:Christmas Day, 2026-11-11:Test Holiday");
-check(labelTexts(applet._menuContent).join(" ").indexOf("Test Holiday") !== -1,
-    "holiday footer lists the holiday name");
-
+/* There is no holiday list any more: the events box is empty until a calendar
+ * hands it something, and no day is coloured as a holiday. */
 const eventsAfter = applet._menuContent.get_children()[0].get_children()[0];
 const eventRows = eventsAfter.get_children().filter((child) => child.styleClasses.has("cc-event"));
-equal(eventRows.length, 1, "the events box lists the one event of November");
-equal(eventRows[0].get_children()[0].text, "11 Nov", "the event row shows its date");
-equal(eventRows[0].get_children()[1].text, "Test Holiday", "the event row shows its name");
-
-const holidayCells = collectDayCells().filter((cell) => {
-    const label = cell.get_child();
-    return label && label.style.indexOf("#ffd166") !== -1;
-});
-check(holidayCells.length > 0, "holiday day uses the holiday colour");
-equal(holidayCells.length, 1, "only the holiday day uses the holiday colour");
-equal(holidayCells[0].get_child().text, "11", "the coloured holiday cell is 11 November");
+equal(eventRows.length, 0, "the events box lists no events");
+check(labelTexts(eventsAfter).indexOf("No events") !== -1, "the events box says there are no events");
+check(labelTexts(applet._menuContent).join(" ").indexOf("Test Holiday") === -1,
+    "no holiday name is drawn in the window");
 
 /* Week start and weekend configuration. */
 applet._settings.setValue("week-start", "sunday");
@@ -1030,12 +1073,10 @@ applet._settings.setValue("weekend-days", "none");
 check(!applet._isWeekend(0) && !applet._isWeekend(6), "weekend colouring can be disabled");
 applet._settings.setValue("weekend-days", "sat-sun");
 
-/* Header format tokens. */
-applet._settings.setValue("header-format", "{month-short} {year-2}");
+/* The header is the month and the year of the month being looked at. */
 menuTexts = labelTexts(applet._menuContent);
-check(menuTexts.indexOf("Nov") !== -1 && menuTexts.indexOf("26") !== -1,
-    "header format tokens render month and year");
-applet._settings.setValue("header-format", "{month} {year}");
+check(menuTexts.indexOf("November") !== -1 && menuTexts.indexOf("2026") !== -1,
+    "the header shows the month and the year");
 
 /* The header of the calendar window is drawn with the colours of the panel. */
 setPanelRows([

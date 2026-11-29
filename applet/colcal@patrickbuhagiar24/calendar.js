@@ -9,7 +9,7 @@
 
 const MSECS_IN_DAY = 24 * 60 * 60 * 1000;
 
-/* Every token understood in the panel format and in the popup header format. */
+/* Every token the panel format understands. */
 var TOKEN_NAMES = [
     "weekday", "weekday-short", "weekday-num",
     "day", "day-2", "day-of-year",
@@ -78,103 +78,21 @@ function isoWeekNumber(date) {
     return 1 + Math.round((target.getTime() - firstThursday.getTime()) / (7 * MSECS_IN_DAY));
 }
 
-function isValidDate(year, month, day) {
-    /* year may be null (recurring date); month is 1 based. */
-    if (!(month >= 1 && month <= 12)) return false;
-    if (!(day >= 1 && day <= 31)) return false;
-    let probe = year === null || year === undefined ? 2000 : year;
-    return day <= daysInMonth(probe, month - 1);
-}
-
-/* Parse the "holiday dates" text setting.
- *
- * Accepted entries (separated by commas, semicolons or new lines):
- *   12-25               recurring every 25 December
- *   12-25:Christmas     recurring with a name
- *   2026-08-17:Independence Day
- */
-function parseHolidays(text) {
-    let holidays = [];
-    if (text === null || text === undefined) return holidays;
-
-    let parts = String(text).split(/[\n,;]+/);
-    for (let i = 0; i < parts.length; i++) {
-        let entry = parts[i].trim();
-        if (!entry) continue;
-
-        let datePart = entry;
-        let name = "";
-        let colon = entry.indexOf(":");
-        if (colon !== -1) {
-            datePart = entry.slice(0, colon).trim();
-            name = entry.slice(colon + 1).trim();
-        }
-
-        let year = null;
-        let month = 0;
-        let day = 0;
-
-        let full = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(datePart);
-        if (full) {
-            year = parseInt(full[1], 10);
-            month = parseInt(full[2], 10);
-            day = parseInt(full[3], 10);
-        } else {
-            let recurring = /^(\d{1,2})-(\d{1,2})$/.exec(datePart);
-            if (!recurring) continue;
-            month = parseInt(recurring[1], 10);
-            day = parseInt(recurring[2], 10);
-        }
-
-        if (!isValidDate(year, month, day)) continue;
-
-        holidays.push({
-            year: year,
-            month: month,
-            day: day,
-            name: name
-        });
-    }
-
-    return holidays;
-}
-
-/* Returns the matching holiday entry or null. */
-function findHoliday(holidays, date) {
-    if (!holidays || !holidays.length) return null;
-
-    let month = date.getMonth() + 1;
-    let day = date.getDate();
-    let year = date.getFullYear();
-
-    let recurring = null;
-    for (let i = 0; i < holidays.length; i++) {
-        let holiday = holidays[i];
-        if (holiday.month !== month || holiday.day !== day) continue;
-        if (holiday.year === year) return holiday;
-        if (holiday.year === null) recurring = recurring || holiday;
-    }
-    return recurring;
-}
-
 /* Build the day grid for one month.
  *
  * weekStart    0 = Sunday ... 6 = Saturday
  * weekendDays  array of weekday numbers that count as weekend
- * holidays     array returned by parseHolidays()
  *
  * Returns an array of weeks, each an array of day objects:
- *   { date, day, month, year, weekday, inMonth, isWeekend,
- *     weekNumber, holiday }
+ *   { date, day, month, year, weekday, inMonth, isWeekend, weekNumber }
  */
-function buildMonth(year, month, weekStart, weekendDays, holidays) {
+function buildMonth(year, month, weekStart, weekendDays) {
     let first = new Date(year, month, 1);
     let offset = ((first.getDay() - weekStart) % 7 + 7) % 7;
     let total = offset + daysInMonth(year, month);
     let rows = Math.ceil(total / 7);
 
     let weekend = weekendDays || [];
-    let parsedHolidays = holidays || [];
     let weeks = [];
 
     for (let row = 0; row < rows; row++) {
@@ -189,8 +107,7 @@ function buildMonth(year, month, weekStart, weekendDays, holidays) {
                 weekday: date.getDay(),
                 inMonth: date.getMonth() === month && date.getFullYear() === year,
                 isWeekend: weekend.indexOf(date.getDay()) !== -1,
-                weekNumber: isoWeekNumber(date),
-                holiday: findHoliday(parsedHolidays, date)
+                weekNumber: isoWeekNumber(date)
             });
         }
         weeks.push(week);

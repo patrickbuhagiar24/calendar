@@ -70,11 +70,6 @@
     font-weight: bold;
 }
 
-.cc-footer {
-    padding-top: 6px;
-    font-size: 0.85em;
-}
-
 /* The events box on the left of the calendar window. */
 .cc-body {
     spacing: 8px;

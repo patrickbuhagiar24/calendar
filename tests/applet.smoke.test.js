@@ -706,6 +706,24 @@ equal(labelTexts(applet.actor).join(""), "{nonsense}", "unknown tokens render li
 setPanelFormat("{weekday-short}, {day} {month-short}");
 equal(labelTexts(applet.actor).join(""), "Sat, 28 Nov", "format can be changed back");
 
+/* The pieces that draw nothing carry no look at all, and the list is written
+ * back when a row tries to give them one. */
+setPanelRows([
+    { piece: "{weekday-short}", colour: "", size: "", weight: "" },
+    { piece: " ", colour: "#ff0000", size: "40", weight: "bold" },
+    { piece: "{newline}", colour: "#00ff00", size: "-20", weight: "light" },
+    { piece: "{day}", colour: "", size: "", weight: "" }
+]);
+let storedRows = applet.panelFormatParts;
+equal(storedRows[1].colour, "", "a space keeps no colour");
+equal(storedRows[1].size, "", "a space keeps no size");
+equal(storedRows[1].weight, "", "a space keeps no weight");
+equal(storedRows[2].colour, "", "a line break keeps no colour either");
+equal(storedRows[2].size, "", "a line break keeps no size");
+check(storedRows[3].size === "0", "a piece that says nothing about its size keeps it at nothing");
+check(applet.panelFormatParts[3].colour === "", "an empty colour stays empty");
+setPanelFormat( "{weekday-short}, {day} {month-short}");
+
 /* There is no icon in the panel any more. */
 check(!("showIcon" in applet), "the applet keeps no icon setting");
 check(!applet.actor.get_children()[0].get_children().some((child) => child instanceof FakeIcon),

@@ -180,6 +180,7 @@ class ColcalApplet extends Applet.Applet {
 
         this._settings = new Settings.AppletSettings(this, UUID, instanceId);
         this._bindSettings();
+        this._syncPieces();
 
         this._refreshPalette();
         this._initMenu();
@@ -338,11 +339,17 @@ class ColcalApplet extends Applet.Applet {
 
                 if (piece === undefined || piece === null || piece === "") continue;
 
+                /* A piece that draws nothing has nothing to colour, size or
+                 * weigh: whatever a settings file of an older version says, the
+                 * space between two things and the break of a row are drawn with
+                 * the look they would have without a row of their own. */
+                let blank = this._isBlankPiece(piece);
+
                 pieces.push({
                     piece: String(piece),
-                    colour: row.colour || LOOK_DEFAULTS.colour,
-                    size: Number(row.size) || LOOK_DEFAULTS.size,
-                    weight: row.weight || LOOK_DEFAULTS.weight
+                    colour: blank ? LOOK_DEFAULTS.colour : (row.colour || LOOK_DEFAULTS.colour),
+                    size: blank ? LOOK_DEFAULTS.size : (Number(row.size) || LOOK_DEFAULTS.size),
+                    weight: blank ? LOOK_DEFAULTS.weight : (row.weight || LOOK_DEFAULTS.weight)
                 });
             }
         }
@@ -567,7 +574,73 @@ class ColcalApplet extends Applet.Applet {
         return text || DEFAULT_PANEL_FORMAT;
     }
 
+    /* A piece that draws nothing: the space between two pieces and the break of
+     * a row.  These carry no colour, no size and no weight, and the settings list
+     * keeps those three empty for them. */
+    _isBlankPiece(piece) {
+        if (piece === undefined || piece === null) return true;
+        let text = String(piece);
+        if (text === "{newline}" || text === "\n") return true;
+        return text.trim() === "";
+    }
+
+    /* Every row of the settings list, in the shape the list expects.
+     *
+     * The three look columns are strings, so a row can hold no value at all, and
+     * a blank piece is given no value: the applet writes the list back whenever a
+     * row says otherwise, which is what keeps those menus from taking a value
+     * for a piece that has nothing to show. */
+    _normalisePieces(parts) {
+        let rows = [];
+        let changed = false;
+        let textOf = (value) => (value === undefined || value === null ? "" : String(value));
+
+        for (let i = 0; i < parts.length; i++) {
+            let row = parts[i] || {};
+            let piece = textOf(row.piece);
+            let colour = textOf(row.colour);
+            let size = textOf(row.size);
+            let weight = textOf(row.weight);
+
+            if (this._isBlankPiece(piece)) {
+                colour = "";
+                size = "";
+                weight = "";
+            } else if (size === "") {
+                size = String(LOOK_DEFAULTS.size);
+            }
+
+            if (colour !== textOf(row.colour) ||
+                size !== textOf(row.size) ||
+                weight !== textOf(row.weight)) {
+                changed = true;
+            }
+
+            rows.push({ piece: piece, colour: colour, size: size, weight: weight });
+        }
+
+        return { rows: rows, changed: changed };
+    }
+
+    /* Put the list right, once, and only when it is not right already. */
+    _syncPieces() {
+        let parts = this.panelFormatParts;
+        if (!parts || typeof parts.length !== "number" || !parts.length) return;
+        if (!this._settings || typeof this._settings.setValue !== "function") return;
+
+        let normalised = this._normalisePieces(parts);
+        if (!normalised.changed) return;
+
+        try {
+            this._settings.setValue("panel-format-parts", normalised.rows);
+        } catch (error) {
+            /* a settings backend that refuses the write leaves the pieces as
+             * they are: the list is then only read, never corrected */
+        }
+    }
+
     _onPanelChanged() {
+        this._syncPieces();
         this._rebuildPanelContent();
         this._updateClock();
         this._scheduleClock();

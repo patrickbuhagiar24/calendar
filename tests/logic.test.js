@@ -261,15 +261,18 @@ Calendar.TOKEN_NAMES.forEach((token) => {
 /* The colour column is a list of colours: every piece names its own, so there
  * is no "Default" to fall back on. */
 const colourValues = Object.values(rowColumns.colour.options);
-equal(colourValues.length, 12, "the column offers twelve named colours");
-equal(Object.keys(rowColumns.colour.options).join(","),
+const namedColours = colourValues.filter((value) => value !== "");
+equal(namedColours.length, 12, "the column offers twelve named colours");
+equal(Object.keys(rowColumns.colour.options).filter((name) => name !== "").join(","),
     "Red,Orange,Yellow,Green,Teal,Blue,Purple,Pink,Brown,Grey,White,Black",
     "the colours are named the way they are read");
+equal(Object.keys(rowColumns.colour.options)[0], "",
+    "the column can also hold no colour at all, which is what a space keeps");
 check(colourValues.indexOf("theme") === -1, "the column offers no default colour");
 check(Calendar.normalizeColour(rowColumns.colour.default) !== null,
     "the colour of a new row is a real colour");
 
-colourValues.forEach((value) => {
+namedColours.forEach((value) => {
     check(Calendar.normalizeColour(value) !== null, "the named colour " + value + " is a valid colour");
 });
 equal(new Set(colourValues).size, colourValues.length, "no two named colours share a value");
@@ -286,11 +289,12 @@ function describePiece(piece) {
 
 /* The size is a percentage of the panel font, the weight the same four values
  * the panel font weight has. */
-equal(rowColumns.size.type, "integer", "the size is a whole number");
-equal(rowColumns.size.default, 0, "a new row keeps the panel font size");
-check(rowColumns.size.min < 0 && rowColumns.size.max > 0, "the size can grow and shrink");
-equal(Object.keys(rowColumns.weight.options).join(","), "Theme default,Normal,Bold,Light",
-    "the weight column offers the four weights");
+equal(rowColumns.size.type, "string", "the size is a number written in the row, so it can be empty too");
+equal(Number(rowColumns.size.default), 0, "a new row keeps the panel font size");
+equal(Object.keys(rowColumns.weight.options).filter((name) => name !== "").join(","),
+    "Theme default,Normal,Bold,Light", "the weight column offers the four weights");
+equal(Object.keys(rowColumns.weight.options)[0], "",
+    "the weight column can hold no weight at all either");
 equal(rowColumns.weight.default, "theme", "a new row uses the panel weight");
 
 /* Panel text position. */
@@ -358,9 +362,22 @@ equal(formatList.columns[0].type, "string", "a piece is a string");
 
 const pieceOptions = formatList.columns[0].options;
 Calendar.TOKEN_NAMES.forEach((token) => {
-    equal(pieceOptions[token], "{" + token + "}", "the list can add the " + token + " token");
-    check(!(("{" + token + "}") in pieceOptions), "the list labels " + token + " by name");
+    check(Object.values(pieceOptions).indexOf("{" + token + "}") !== -1,
+        "the list can add the " + token + " token");
+    if (token === "newline") return;
+    equal(pieceOptions[token], "{" + token + "}", "the list labels " + token + " by name");
 });
+
+/* A symbol is shown as the character it is, not as the name of the character. */
+equal(pieceOptions["\\n"], "{newline}", "a line break is shown as the break it is");
+[",", ".", "-", "/", ":", " ", "?", "!", "|", "%"].forEach((symbol) => {
+    check(Object.prototype.hasOwnProperty.call(pieceOptions, symbol),
+        "the symbol " + JSON.stringify(symbol) + " is shown as itself");
+});
+check(!Object.prototype.hasOwnProperty.call(pieceOptions, "comma") &&
+    !Object.prototype.hasOwnProperty.call(pieceOptions, "space") &&
+    !Object.prototype.hasOwnProperty.call(pieceOptions, "full stop"),
+    "no symbol is named by a word any more");
 
 [",", ".", "-", "/", ":", " ", "?", "!", "\\", "[", "]", "_", "+", "*", "|", "%"].forEach((symbol) => {
     check(Object.values(pieceOptions).indexOf(symbol) !== -1, "the list can add the symbol " + symbol);

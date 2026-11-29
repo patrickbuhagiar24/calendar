@@ -53,7 +53,7 @@ const ACTOR_PROPERTIES = new Set([
 const WIDGET_PROPERTIES = {
     BoxLayout: new Set(["vertical"]),
     Label: new Set(["clutter_text"]),
-    Button: new Set([]),
+    Button: new Set(["label"]),
     Bin: new Set([]),
     Widget: new Set(["layout_manager"]),
     Icon: new Set(["icon_name", "gicon", "icon_size", "icon_type"])
@@ -216,7 +216,16 @@ class FakeButton extends FakeActor {
         checkProperties("Button", props);
         super(props);
         if (props && props.child) this.child = props.child;
+        if (props && props.label !== undefined) this.text = String(props.label);
         this.can_focus = true;
+    }
+
+    set_label(text) {
+        this.text = String(text);
+    }
+
+    get_label() {
+        return this.text;
     }
 
     set_child(child) {
@@ -614,7 +623,9 @@ function createApplet(orientation) {
 
 function allLabels(actor, found) {
     found = found || [];
-    if (actor instanceof FakeLabel) found.push(actor);
+    /* A button draws the text it is given as well, and the day numbers of the
+     * calendar are buttons, because they answer a click. */
+    if (actor instanceof FakeLabel || actor instanceof FakeButton) found.push(actor);
     const children = actor.get_children ? actor.get_children() : [];
     children.forEach((child) => allLabels(child, found));
     if (actor.child) allLabels(actor.child, found);
@@ -1040,7 +1051,7 @@ setPanelRows([
 applet._renderPopup();
 let nameLabels = weekdayNameLabels();
 equal(nameLabels.length, 7, "the window draws seven weekday names");
-check(nameLabels.every((cell) => cell.get_child().style.indexOf("#ffd166") !== -1),
+check(nameLabels.every((cell) => cell.style.indexOf("#ffd166") !== -1),
     "the weekday names are drawn in the colour of the weekday piece");
 
 /* With both weekday pieces in the panel the fuller one wins. */
@@ -1052,7 +1063,7 @@ setPanelRows([
 ]);
 applet._renderPopup();
 nameLabels = weekdayNameLabels();
-check(nameLabels.every((cell) => cell.get_child().style.indexOf("#3b82f6") !== -1),
+check(nameLabels.every((cell) => cell.style.indexOf("#3b82f6") !== -1),
     "with {weekday} and {weekday-short} both in the panel, {weekday} wins");
 
 setPanelFormat( "{weekday-short}, {day} {month-short}");
@@ -1062,7 +1073,7 @@ const dayCells = collectDayCells();
 
 /* Only the days the month really has are drawn, and they are all there. */
 equal(dayCells.length, 30, "November 2026 draws its thirty days and no other month's");
-equal(dayCells.map((cell) => cell.get_child().text).join(","),
+equal(dayCells.map((cell) => cell.text).join(","),
     Array.from({ length: 30 }, (item, index) => String(index + 1)).join(","),
     "the numbers of the grid are the first to the last day of the month");
 
@@ -1079,7 +1090,8 @@ equal(firstDay.column, 6, "1 November 2026 is a Sunday, so it sits in the sevent
 equal(firstDay.row, 1, "the first day of the month comes directly under the row of names");
 const todayCells = dayCells.filter((cell) => cell.style_class.indexOf("cc-today") !== -1);
 equal(todayCells.length, 1, "exactly one cell is marked as today");
-check(todayCells[0].get_child().text === "28", "today cell shows the 28th");
+check(todayCells[0].text === "28", "today cell shows the 28th");
+check(todayCells[0].style.indexOf("font-weight: bold") !== -1, "today keeps the weight of its number");
 
 /* Every number of the grid is drawn in the colour of the day piece of the
  * panel, the day of today included. */
@@ -1091,21 +1103,54 @@ setPanelRows([
     { piece: "{month-short}", colour: "#ffffff" }
 ]);
 applet._renderPopup();
-let numbers = collectDayCells().map((cell) => cell.get_child());
+let numbers = collectDayCells();
 equal(numbers.length, 30, "the grid still has the thirty numbers of November");
-check(numbers.every((label) => label.style.indexOf("#ff8a00") !== -1),
+check(numbers.every((cell) => cell.style.indexOf("#ff8a00") !== -1),
     "every day number is drawn in the colour of the day piece");
-check(collectDayCells().every((cell) => cell.style.indexOf("background-color") === -1),
+check(numbers.every((cell) => cell.style.indexOf("background-color") === -1),
     "no day cell carries a background of its own");
 
-/* The text of a cell sits in the middle of it, not at its left edge. */
-check(collectDayCells().every((cell) => cell.get_child().x_align === Clutter.ActorAlign.CENTER),
-    "day numbers are centred inside their cell");
+/* A day is a button, so the number can be clicked. */
+check(collectDayCells().every((cell) => cell instanceof FakeButton),
+    "every day number is a button");
+check(weekdayNameLabels().every((cell) => cell instanceof FakeLabel),
+    "the day names are labels, not buttons");
 setPanelFormat( "{weekday-short}, {day} {month-short}");
 applet._renderPopup();
-numbers = weekdayNameLabels().map((cell) => cell.get_child());
-check(numbers.length === 7 && numbers.every((label) => label.x_align === Clutter.ActorAlign.CENTER),
-    "the day names are centred inside their cell");
+
+/* A click on a number selects the date and marks the name of its weekday. */
+function clickDay(dayNumber) {
+    const cell = collectDayCells().find((item) => item.text === String(dayNumber));
+    check(cell !== undefined, "day " + dayNumber + " is in the grid");
+    cell.click();
+    return cell;
+}
+
+clickDay(11);
+let selected = collectDayCells().filter((cell) => cell.style_class.indexOf("cc-selected") !== -1);
+equal(selected.length, 1, "clicking a day selects exactly one day");
+equal(selected[0].text, "11", "the selected day is the one that was clicked");
+equal(applet._selectedKey, "2026-11-11", "the selected date is remembered");
+
+let markedNames = weekdayNameLabels().filter((cell) =>
+    cell.style_class.indexOf("cc-weekday-selected") !== -1);
+equal(markedNames.length, 1, "the name of one weekday is marked");
+equal(markedNames[0].text, "Wed", "11 November 2026 is a Wednesday, so Wednesday is marked");
+
+clickDay(14);
+selected = collectDayCells().filter((cell) => cell.style_class.indexOf("cc-selected") !== -1);
+equal(selected.length, 1, "a second click moves the selection instead of adding one");
+equal(selected[0].text, "14", "the new day is the selected one");
+markedNames = weekdayNameLabels().filter((cell) =>
+    cell.style_class.indexOf("cc-weekday-selected") !== -1);
+equal(markedNames[0].text, "Sat", "14 November 2026 is a Saturday");
+
+/* The selection belongs to the month it was made in. */
+nextButton.click();
+equal(applet._selectedKey, null, "walking to another month drops the selection");
+previousButton.click();
+equal(collectDayCells().filter((cell) => cell.style_class.indexOf("cc-selected") !== -1).length, 0,
+    "no day is marked after the selection is dropped");
 
 /* Week numbers. */
 applet._settings.setValue("show-week-numbers", true);

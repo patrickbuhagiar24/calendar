@@ -28,9 +28,7 @@ var ROLES = [
     "panelOtherSeparator",
     "popupBackground",
     "nav",
-    "weekdayHeaderBackground",
     "weekNumber",
-    "weekNumberBackground",
     "grid",
     "events"
 ];
@@ -46,9 +44,7 @@ var ROLES = [
 var CUSTOM_COLOUR_KEYS = {
     popupBackground: "custom-popup-background-colour",
     nav: "custom-nav-colour",
-    weekdayHeaderBackground: "custom-weekday-header-background-colour",
     weekNumber: "custom-week-number-colour",
-    weekNumberBackground: "custom-week-number-background-colour",
     grid: "custom-grid-colour",
     events: "custom-events-colour"
 };
@@ -81,9 +77,7 @@ var DEFAULTS = withTimeRoles({
     panelOtherSeparator: "#e8eaed",
     popupBackground: "#2b2e31",
     nav: "#9aa0a6",
-    weekdayHeaderBackground: "#34383c",
     weekNumber: "#7f858b",
-    weekNumberBackground: "#34383c",
     grid: "#3b3f43",
     events: "#9aa0a6"
 });

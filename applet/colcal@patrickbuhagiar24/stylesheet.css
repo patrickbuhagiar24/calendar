@@ -40,26 +40,34 @@
     background-color: rgba(255, 255, 255, 0.22);
 }
 
-/* The month is one grid of equal columns: the width below is the width every
- * column of the month gets, names and numbers alike. */
+/* The month is one grid of equal columns.  A cell has a size of its own and
+ * centres what it says inside that box, names and numbers alike: the number of
+ * a day is far shorter than a cell, and a box that grew with its text could
+ * never line up with the name above it. */
 .cc-month {
     min-width: 196px;
 }
 
 .cc-cell {
-    min-width: 28px;
-    min-height: 26px;
+    text-align: center;
+    width: 1.9em;
+    height: 1.9em;
 }
 
-.cc-cell-label {
-    padding: 0 2px;
+.cc-day-cell {
+    border-radius: 9999px;
 }
 
-.cc-weekday-cell .cc-cell-label {
-    padding: 0 3px;
+.cc-day-cell:hover {
+    background-color: rgba(255, 255, 255, 0.12);
 }
 
-.cc-today .cc-cell-label {
+.cc-selected {
+    background-color: rgba(255, 255, 255, 0.22);
+    font-weight: bold;
+}
+
+.cc-weekday-selected {
     font-weight: bold;
 }
 

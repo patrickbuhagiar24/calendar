@@ -246,11 +246,6 @@
         "default": "#9aa0a6",
         "description": "Previous and next arrows"
     },
-    "custom-weekday-header-background-colour": {
-        "type": "colorchooser",
-        "default": "#34383c",
-        "description": "Weekday heading background"
-    },
     "custom-events-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",
@@ -264,11 +259,6 @@
         "type": "colorchooser",
         "default": "#7f858b",
         "description": "Week number text"
-    },
-    "custom-week-number-background-colour": {
-        "type": "colorchooser",
-        "default": "#34383c",
-        "description": "Week number background"
     },
     "custom-grid-colour": {
         "type": "colorchooser",

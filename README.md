@@ -27,8 +27,11 @@ repository, so the applet is installed and updated with `apt` only.
   panel never disagree.
 - **One month at a time, in straight columns.** The grid holds the days of the month being shown
   and nothing else: a day of the month before or after leaves an empty cell, so the month looks
-  the length it really is. Names and numbers sit in one grid of equal columns, centred in their
-  cell, so every number stands under the name above it.
+  the length it really is. Names and numbers sit in one grid of equal columns, each in a cell of
+  its own size, so every number stands under the name above it and both sit in the middle.
+- **Click a date.** Every number answers a click: the date is selected, and the name of its
+  weekday is marked with it, so a glance at the top of the column tells which day of the week the
+  date falls on.
 - **Nothing is coloured twice.** The window background, its arrows, the row of day names, the
   events box, the week number column and the grid lines are the only things the window colours
   on its own.
@@ -174,10 +177,9 @@ that holds it, and there is no "default" colour to fall back on, so what a piece
 always written next to it.
 
 The **calendar window** is coloured in two groups, *Calendar window colours* and *Day grid
-colours*: the window background, the arrows, the background of the row of day names, the events
-box, the week numbers and the grid lines. The day names and the day numbers are not in those
-groups: they are drawn in the colours of the panel. Each group is a list of colour buttons: click
-one, pick a colour, done.
+colours*: the window background, the arrows, the events box, the week numbers and the grid lines.
+The day names and the day numbers are not in those groups: they are drawn in the colours of the
+panel. Each group is a list of colour buttons: click one, pick a colour, done.
 
 ### Panel formats
 
@@ -321,8 +323,14 @@ keeps is the weight of its number, because the grid has no background of its own
 
 The month shows the days it has: the cells before the first day and after the last one are empty,
 so nothing in the grid belongs to another month. The row of names and the weeks are one
-`Clutter.GridLayout` with equal columns and equal rows, which is what keeps a number under the
-name above it when the days of the month have one or two digits.
+`Clutter.GridLayout` with equal columns and equal rows, and a cell has a width and a height of its
+own with the text centred inside it, which is what keeps a number under the name above it and both
+of them in the middle of their cell.
+
+A day is a button. Click it and the date is selected - the cell keeps a soft mark - and the name of
+that date's weekday at the top of the column is drawn bold, so the column and the click are one
+thing. Walking to another month drops the selection, because the date then belongs to a month that
+is no longer on screen.
 
 ### Colour roles
 
@@ -332,9 +340,8 @@ name above it when the days of the month have one or two digits.
 | Comma, full stop, dash, slash, colon, other | The separator groups of the panel format |
 | Window background | The whole calendar window |
 | Previous and next arrows | The navigation buttons |
-| Weekday heading background | The row of `Mon` to `Sun`; the names themselves are drawn in the weekday colour of the panel |
-| Week number text / background | The ISO week column |
-| Grid lines | Separators and the outline of the header |
+| Week number text | The ISO week column |
+| Grid lines | The line under the header, the line under the row of day names, the line under every week, the line between the week numbers and the days, and the edge of the events box |
 | Event date / Event name | A row of the events box |
 
 The panel roles have no settings of their own: they are the colours a colour name is compared

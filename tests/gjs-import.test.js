@@ -52,12 +52,12 @@ check(Calendar.isoWeekNumber(new Date(2026, 10, 28)) === 48, "ISO week of 28 Nov
 
 let palette = Palettes.resolve({});
 check(palette.panelDay === "#ffffff", "the default colour of the day piece");
-check(Calendar.normalizeColour(palette.weekNumber) === "#7f858b", "the default week number colour");
+check(Calendar.normalizeColour(palette.events) === "#9aa0a6", "the default colour of the events box");
 check(Calendar.normalizeColour("not a colour") === null, "invalid colours are rejected");
 
 let chosen = Palettes.resolve({ panelDay: "#123456" });
 check(chosen.panelDay === "#123456", "a colour setting is used");
-check(chosen.weekNumber === Palettes.DEFAULTS.weekNumber, "the other roles keep their defaults");
+check(chosen.events === Palettes.DEFAULTS.events, "the other roles keep their defaults");
 
 let time = GLib.DateTime.new_local(2026, 11, 28, 9, 30, 0);
 check(time.format("%A") === "Saturday", "GLib formats the weekday");

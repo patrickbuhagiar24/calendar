@@ -197,11 +197,6 @@
         "type": "section",
         "description": "Calendar window"
     },
-    "show-week-numbers": {
-        "type": "switch",
-        "default": false,
-        "description": "Show ISO week numbers"
-    },
     "week-start": {
         "type": "combobox",
         "default": "locale",
@@ -250,10 +245,5 @@
         "type": "colorchooser",
         "default": "#9aa0a6",
         "description": "Events box"
-    },
-    "custom-week-number-colour": {
-        "type": "colorchooser",
-        "default": "#7f858b",
-        "description": "Week number text"
     }
 }

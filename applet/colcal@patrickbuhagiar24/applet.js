@@ -201,7 +201,6 @@ class ColcalApplet extends Applet.Applet {
             settings.bind(key, "custom_" + role, () => this._refreshPalette());
         }
 
-        settings.bind("show-week-numbers", "showWeekNumbers", () => this._onCalendarChanged());
         settings.bind("week-start", "weekStart", () => this._onCalendarChanged());
         settings.bind("popup-radius", "popupRadius", () => this._onCalendarChanged());
         settings.bind("popup-font-size", "popupFontSize", () => this._onCalendarChanged());
@@ -966,8 +965,6 @@ class ColcalApplet extends Applet.Applet {
      * place, so the days of the month stay under their weekdays, but the cell
      * is empty: the month shows the days the month really has. */
     _buildCalendar(weeks, today) {
-        let palette = this._palette;
-        let columns = this.showWeekNumbers ? 8 : 7;
         let layout = new Clutter.GridLayout({
             column_homogeneous: true,
             column_spacing: GRID_COLUMN_SPACING,
@@ -978,15 +975,6 @@ class ColcalApplet extends Applet.Applet {
             layout_manager: layout,
             x_expand: true
         });
-
-        let first = 0;
-        if (this.showWeekNumbers) {
-            layout.attach(this._nameCell("Wk", {
-                colour: palette.weekNumber,
-                cellClass: "cc-cell cc-week-number-cell"
-            }), 0, 0, 1, 1);
-            first = 1;
-        }
 
         /* The names of the days are coloured like the weekday piece of the
          * panel, and the name of the day that holds the selected date is marked,
@@ -1002,23 +990,16 @@ class ColcalApplet extends Applet.Applet {
             layout.attach(this._nameCell(this._weekdayName(weekday), {
                 colour: nameColour,
                 cellClass: cellClass
-            }), first + i, 0, 1, 1);
+            }), i, 0, 1, 1);
         }
 
         for (let w = 0; w < weeks.length; w++) {
             let row = w + 1;
 
-            if (this.showWeekNumbers) {
-                layout.attach(this._nameCell(Calendar.pad2(weeks[w][0].weekNumber), {
-                    colour: palette.weekNumber,
-                    cellClass: "cc-cell cc-week-number-cell"
-                }), 0, row, 1, 1);
-            }
-
             for (let d = 0; d < 7; d++) {
                 let day = weeks[w][d];
                 if (!day.inMonth) continue;
-                layout.attach(this._buildDayCell(day, today), first + d, row, 1, 1);
+                layout.attach(this._buildDayCell(day, today), d, row, 1, 1);
             }
         }
 
@@ -1068,14 +1049,14 @@ class ColcalApplet extends Applet.Applet {
         return button;
     }
 
-    /* A cell that is not a day: a day name or a week number.
+    /* A cell that is not a day: the name of a weekday.
      *
      * It is a button that never reacts, because a button is the only thing this
      * applet has ever centred properly: a label grows to the width of its column
      * and holds its text at the left edge, however the stylesheet asks, while a
      * box of a fixed size centres what it says - the same box a day number sits
-     * in, which is what keeps a name over the numbers of its own column and a
-     * week number in the middle of its column. */
+     * in, which is what keeps the name of a weekday over the numbers of its own
+     * column. */
     _nameCell(text, options) {
         return new St.Button({
             label: text,

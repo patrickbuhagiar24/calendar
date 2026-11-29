@@ -45,8 +45,9 @@
  * a day is far shorter than a cell, and a box that grew with its text could
  * never line up with the name above it.
  *
- * The padding is the width of a column: a day cell is 1.9em of box and 6px of
- * air, so two numbers never stand closer than six pixels. */
+ * A cell is a minimum, not a width and a height: the box grows with what stands
+ * in it, so a name like "Mon" can never be cut off, and the padding adds seven
+ * pixels of air to the column - three on the left, four on the right. */
 .cc-month {
     min-width: 196px;
     padding-right: 4px;
@@ -54,9 +55,9 @@
 
 .cc-cell {
     text-align: center;
-    width: 1.9em;
-    height: 1.9em;
-    padding: 0 3px;
+    min-width: 1.9em;
+    min-height: 1.9em;
+    padding: 0 3px 0 4px;
 }
 
 .cc-day-cell {
@@ -94,7 +95,7 @@
     spacing: 3px;
     padding-left: 4px;
     padding-right: 8px;
-    min-width: 10em;
+    min-width: 12em;
 }
 
 .cc-events-title {

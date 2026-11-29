@@ -80,19 +80,17 @@ function isoWeekNumber(date) {
 
 /* Build the day grid for one month.
  *
- * weekStart    0 = Sunday ... 6 = Saturday
- * weekendDays  array of weekday numbers that count as weekend
+ * weekStart  0 = Sunday ... 6 = Saturday
  *
  * Returns an array of weeks, each an array of day objects:
- *   { date, day, month, year, weekday, inMonth, isWeekend, weekNumber }
+ *   { date, day, month, year, weekday, inMonth, weekNumber }
  */
-function buildMonth(year, month, weekStart, weekendDays) {
+function buildMonth(year, month, weekStart) {
     let first = new Date(year, month, 1);
     let offset = ((first.getDay() - weekStart) % 7 + 7) % 7;
     let total = offset + daysInMonth(year, month);
     let rows = Math.ceil(total / 7);
 
-    let weekend = weekendDays || [];
     let weeks = [];
 
     for (let row = 0; row < rows; row++) {
@@ -106,7 +104,6 @@ function buildMonth(year, month, weekStart, weekendDays) {
                 year: date.getFullYear(),
                 weekday: date.getDay(),
                 inMonth: date.getMonth() === month && date.getFullYear() === year,
-                isWeekend: weekend.indexOf(date.getDay()) !== -1,
                 weekNumber: isoWeekNumber(date)
             });
         }

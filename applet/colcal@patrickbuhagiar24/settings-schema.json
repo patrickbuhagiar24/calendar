@@ -213,20 +213,6 @@
             "Saturday": "saturday"
         }
     },
-    "weekend-days": {
-        "type": "combobox",
-        "default": "sat-sun",
-        "description": "Weekend days",
-        "tooltip": "Weekend days use the weekend colour instead of the normal day colour.",
-        "options": {
-            "Saturday and Sunday": "sat-sun",
-            "Friday and Saturday": "fri-sat",
-            "Sunday only": "sun",
-            "Friday only": "fri",
-            "Saturday only": "sat",
-            "No weekend colouring": "none"
-        }
-    },
     "popup-radius": {
         "type": "spinbutton",
         "default": 10,
@@ -273,36 +259,6 @@
     "section-custom-grid": {
         "type": "section",
         "description": "Day grid colours"
-    },
-    "custom-day-cell-colour": {
-        "type": "colorchooser",
-        "default": "#e8eaed",
-        "description": "Days of this month"
-    },
-    "custom-weekend-cell-colour": {
-        "type": "colorchooser",
-        "default": "#ff8a80",
-        "description": "Weekend days"
-    },
-    "custom-weekend-cell-background-colour": {
-        "type": "colorchooser",
-        "default": "#302c2c",
-        "description": "Weekend day background"
-    },
-    "custom-other-month-colour": {
-        "type": "colorchooser",
-        "default": "#6b7075",
-        "description": "Days of other months"
-    },
-    "custom-today-colour": {
-        "type": "colorchooser",
-        "default": "#ffffff",
-        "description": "Today text"
-    },
-    "custom-today-background-colour": {
-        "type": "colorchooser",
-        "default": "#3f7a1f",
-        "description": "Today background"
     },
     "custom-week-number-colour": {
         "type": "colorchooser",

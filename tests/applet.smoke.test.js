@@ -80,6 +80,8 @@ class FakeActor {
         this.child = props.child || null;
         this.x_expand = !!props.x_expand;
         this.y_expand = !!props.y_expand;
+        this.x_align = props.x_align !== undefined ? props.x_align : 0;
+        this.y_align = props.y_align !== undefined ? props.y_align : 0;
         this.reactive = !!props.reactive;
         this.visible = true;
     }
@@ -889,12 +891,12 @@ setPanelFormat( "{weekday-short}, {day} {month-short}");
 equal(Object.keys(applet._palette).length, Palettes.ROLES.length, "the palette is one colour per role");
 equal(applet._palette.panelText, Palettes.DEFAULTS.panelText,
     "a panel colour is the default of its role");
-equal(applet._palette.dayCell, "#e8eaed", "a role starts at its default colour");
-applet._settings.setValue("custom-day-cell-colour", "#123456");
-equal(applet._palette.dayCell, "#123456", "a colour change is picked up at once");
-applet._settings.setValue("custom-day-cell-colour", "not a colour");
-check(applet._palette.dayCell === null, "an invalid colour falls back to the theme");
-applet._settings.setValue("custom-day-cell-colour", "#e8eaed");
+equal(applet._palette.grid, "#3b3f43", "a role starts at its default colour");
+applet._settings.setValue("custom-grid-colour", "#123456");
+equal(applet._palette.grid, "#123456", "a colour change is picked up at once");
+applet._settings.setValue("custom-grid-colour", "not a colour");
+check(applet._palette.grid === null, "an invalid colour falls back to the theme");
+applet._settings.setValue("custom-grid-colour", "#3b3f43");
 check(applet._tokenLabels[0].label.style.indexOf(Palettes.DEFAULTS.panelWeekday) !== -1,
     "the panel labels are drawn in the default colours of their roles");
 
@@ -1020,13 +1022,54 @@ equal(dayCells.length, 42, "November 2026 renders six weeks when the week starts
 const todayCells = dayCells.filter((cell) => cell.style_class.indexOf("cc-today") !== -1);
 equal(todayCells.length, 1, "exactly one cell is marked as today");
 check(todayCells[0].get_child().text === "28", "today cell shows the 28th");
-check(todayCells[0].style.indexOf("#3f7a1f") !== -1, "today cell uses the today background colour");
+
+/* Every number of the grid is drawn in the colour of the day piece of the
+ * panel: this month, another month, weekend, weekday and today alike. */
+setPanelRows([
+    { piece: "{weekday-short}", colour: "#ffffff" },
+    { piece: ", ", colour: "#ffffff" },
+    { piece: "{day}", colour: "#ff8a00" },
+    { piece: " ", colour: "#ffffff" },
+    { piece: "{month-short}", colour: "#ffffff" }
+]);
+applet._renderPopup();
+let numbers = collectDayCells().map((cell) => cell.get_child());
+equal(numbers.length, 42, "the grid still has forty two numbers");
+check(numbers.every((label) => label.style.indexOf("#ff8a00") !== -1),
+    "every day number is drawn in the colour of the day piece");
+check(collectDayCells().every((cell) => cell.style.indexOf("background-color") === -1),
+    "no day cell carries a background of its own");
+
+/* The text of a cell sits in the middle of it, not at its left edge. */
+check(collectDayCells().every((cell) => cell.get_child().x_align === Clutter.ActorAlign.CENTER),
+    "day numbers are centred inside their cell");
+setPanelFormat( "{weekday-short}, {day} {month-short}");
+applet._renderPopup();
+numbers = weekdayNameLabels().map((cell) => cell.get_child());
+check(numbers.length === 7 && numbers.every((label) => label.x_align === Clutter.ActorAlign.CENTER),
+    "the day names are centred inside their cell");
 
 /* Week numbers. */
 applet._settings.setValue("show-week-numbers", true);
 menuTexts = labelTexts(applet._menuContent);
 check(menuTexts.indexOf("Wk") !== -1, "week number heading is shown");
 check(menuTexts.indexOf("48") !== -1, "week number 48 is shown");
+
+/* The week number keeps its narrow column; the days share the rest. */
+function collectWeekNumberCells() {
+    const cells = [];
+    (function collect(actor) {
+        if (actor.style_class && actor.style_class.indexOf("cc-week-number-cell") !== -1) cells.push(actor);
+        (actor.get_children ? actor.get_children() : []).forEach(collect);
+    })(applet._menuContent);
+    return cells;
+}
+const weekCells = collectWeekNumberCells();
+check(weekCells.length >= 6, "every week of the grid has a week number");
+check(weekCells.every((cell) => cell.x_expand === false),
+    "the week number column keeps the width of its text");
+check(collectDayCells().every((cell) => cell.x_expand === true),
+    "the day cells share the width that is left");
 
 /* The panel date format list from the settings window. */
 applet._settings.setValue("panel-format-parts", [
@@ -1057,7 +1100,7 @@ check(labelTexts(eventsAfter).indexOf("No events") !== -1, "the events box says 
 check(labelTexts(applet._menuContent).join(" ").indexOf("Test Holiday") === -1,
     "no holiday name is drawn in the window");
 
-/* Week start and weekend configuration. */
+/* Week start. */
 applet._settings.setValue("week-start", "sunday");
 applet._renderPopup();
 equal(applet._weekStartIndex(), 0, "Sunday can be the first day of the week");
@@ -1065,13 +1108,6 @@ applet._settings.setValue("week-start", "monday");
 equal(applet._weekStartIndex(), 1, "Monday can be the first day of the week");
 applet._settings.setValue("week-start", "locale");
 equal(applet._weekStartIndex(), 1, "locale week start is used");
-
-applet._settings.setValue("weekend-days", "fri-sat");
-check(applet._isWeekend(5) && applet._isWeekend(6) && !applet._isWeekend(0),
-    "Friday and Saturday can be the weekend");
-applet._settings.setValue("weekend-days", "none");
-check(!applet._isWeekend(0) && !applet._isWeekend(6), "weekend colouring can be disabled");
-applet._settings.setValue("weekend-days", "sat-sun");
 
 /* The header is the month and the year of the month being looked at. */
 menuTexts = labelTexts(applet._menuContent);

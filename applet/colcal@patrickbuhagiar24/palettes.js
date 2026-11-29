@@ -29,12 +29,6 @@ var ROLES = [
     "popupBackground",
     "nav",
     "weekdayHeaderBackground",
-    "dayCell",
-    "weekendCell",
-    "weekendCellBackground",
-    "otherMonthCell",
-    "todayCell",
-    "todayBackground",
     "weekNumber",
     "weekNumberBackground",
     "grid",
@@ -45,17 +39,14 @@ var ROLES = [
  *
  * The colours of the panel are not settings: every piece of the panel format
  * names its own colour, and the colours below are what a piece that names none
- * is drawn in.  The window and the day grid are coloured here. */
+ * is drawn in.  The day names and the day numbers of the window are drawn in
+ * those panel colours as well, so what is left here is the frame of the window:
+ * its background, its arrows, the row of day names, the events box, the week
+ * numbers and the grid lines. */
 var CUSTOM_COLOUR_KEYS = {
     popupBackground: "custom-popup-background-colour",
     nav: "custom-nav-colour",
     weekdayHeaderBackground: "custom-weekday-header-background-colour",
-    dayCell: "custom-day-cell-colour",
-    weekendCell: "custom-weekend-cell-colour",
-    weekendCellBackground: "custom-weekend-cell-background-colour",
-    otherMonthCell: "custom-other-month-colour",
-    todayCell: "custom-today-colour",
-    todayBackground: "custom-today-background-colour",
     weekNumber: "custom-week-number-colour",
     weekNumberBackground: "custom-week-number-background-colour",
     grid: "custom-grid-colour",
@@ -91,12 +82,6 @@ var DEFAULTS = withTimeRoles({
     popupBackground: "#2b2e31",
     nav: "#9aa0a6",
     weekdayHeaderBackground: "#34383c",
-    dayCell: "#e8eaed",
-    weekendCell: "#ff8a80",
-    weekendCellBackground: "#302c2c",
-    otherMonthCell: "#6b7075",
-    todayCell: "#ffffff",
-    todayBackground: "#3f7a1f",
     weekNumber: "#7f858b",
     weekNumberBackground: "#34383c",
     grid: "#3b3f43",

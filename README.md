@@ -244,8 +244,10 @@ from the rows as you go, and an empty list falls back to the default format abov
 
 The pieces are added in order, so `{day}`, `,`, ` `, `{month}` gives `{day}, {month}`: a comma is a
 comma, and there is a space piece (or a piece that is a comma and a space) when a space is wanted.
-Every symbol in the list is shown as itself - `,`, `.`, `-`, `/`, `\n` - and not by a name, so the
-row of the list reads the way the panel does.
+A single symbol in the list is shown as itself - `,`, `.`, `-`, `/`, `:` - and not by a name, so a
+row of the list reads the way the panel does. The pieces that have no character of their own keep a
+name: *space*, *newline*, and the pairs that are a character and a space together, *comma and space*
+and its two neighbours, because a name that hides a space would look like the character beside it.
 
 The row is the piece, so everything about one piece is set in one place. Select a row, press
 **Edit**, and the dialog shows the piece and the three things it carries:
@@ -347,8 +349,9 @@ pointer* button; click it and the date is selected: the cell keeps a round mark 
 *Selected date mark*, and the name of that date's weekday at the top of the column is ringed with
 an empty box whose border takes the colour of the names, so the column and the click are one thing
 without the name carrying a second colour. Every cell keeps a border of the same thickness,
-transparent until it is needed, so marking a name never moves the row. Walking to another month drops the selection,
-because the date then belongs to a month that is no longer on screen.
+transparent until it is needed, so marking a name never moves the row. Walking to another month
+drops the selection, because the date then belongs to a month that is no longer on screen, and so
+does closing the window: a mark belongs to one visit and is not kept.
 
 The rows and the columns of the month keep four pixels between them, and every column has seven
 pixels of air of its own. A cell is a minimum rather than a fixed size, so it grows with what

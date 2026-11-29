@@ -776,6 +776,11 @@ class ColcalApplet extends Applet.Applet {
         this.menu.addActor(this._menuContent);
 
         this.menu.connect("open-state-changed", (menu, isOpen) => {
+            /* The mark of a clicked date belongs to the visit and not to the
+             * applet: closing the window forgets it, so the next visit opens on
+             * the month of today with no date marked. */
+            this._selectedKey = null;
+
             if (!isOpen) return;
 
             this._viewMonth = null;

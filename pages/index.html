@@ -108,16 +108,14 @@ code { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
     padding: 4px 0;
     margin-bottom: 6px;
 }
-.cal-weekdays .wk { color: var(--red); }
+.cal-weekdays .wk { color: var(--muted); }
 .cal-cell {
     text-align: center;
     padding: 5px 0;
     font-size: 0.85rem;
     border-radius: 6px;
 }
-.cal-cell.out { color: #6b7075; }
-.cal-cell.wk { color: var(--red); }
-.cal-cell.today { color: #fff; background: var(--green); font-weight: 700; }
+.cal-cell.today { color: #fff; font-weight: 700; }
 .cal-window { display: flex; gap: 10px; align-items: stretch; }
 .cal-events {
     width: 92px;
@@ -220,8 +218,9 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
             </div>
             </div>
         </div>
-        <p style="margin-top:14px">Weekend days, today and days of other months each use their own
-            colour, and the arrows step a month (<code>&lt;</code> <code>&gt;</code>) or a year
+        <p style="margin-top:14px">Every day number is drawn in the colour of the day piece of the
+            panel and every day name in the colour of the weekday piece, and the arrows step a
+            month (<code>&lt;</code> <code>&gt;</code>) or a year
             (<code>&lt;&lt;</code> <code>&gt;&gt;</code>). The preview above uses the default
             colours.</p>
     </div>
@@ -242,10 +241,11 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
             its own size and weight in the row that holds it.</p>
     </div>
     <div class="feature">
-        <h3>Every day type has its own colour</h3>
-        <p>Weekend days, days of other months, today, week numbers, grid lines and the window
-            background all have their own colour setting, and the weekday names follow the weekday
-            piece of the panel.</p>
+        <h3>The grid speaks the panel</h3>
+        <p>Every day number of the window is drawn in the colour of the <code>{day}</code> piece of
+            the panel, and every day name in the colour of <code>{weekday}</code>, centred in its
+            cell. The week numbers, the grid lines and the window background have a colour
+            setting of their own.</p>
     </div>
     <div class="feature">
         <h3>Build the format with buttons</h3>

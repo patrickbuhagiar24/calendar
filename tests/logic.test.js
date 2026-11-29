@@ -78,15 +78,12 @@ equal(Calendar.isoWeekNumber(new Date(2026, 10, 28)), 48, "2026-11-28 is ISO wee
 /* -------------------------------------------------------------- month grid */
 
 // November 2026 starts on a Sunday and has 30 days.
-let november = Calendar.buildMonth(2026, 10, 0, [6, 0]);
+let november = Calendar.buildMonth(2026, 10, 0);
 equal(november.length, 5, "November 2026 needs five rows when weeks start on Sunday");
 equal(november[0][0].day, 1, "November 2026 grid starts on the 1st");
 equal(november[0][0].inMonth, true, "1 November 2026 is in the displayed month");
 equal(november[4][6].day, 5, "the last week of the November 2026 grid runs into December");
 equal(november[4][6].inMonth, false, "5 December 2026 is outside November");
-equal(november[0][0].isWeekend, true, "Sunday is a weekend day");
-equal(november[0][6].isWeekend, true, "Saturday is a weekend day");
-equal(november[0][1].isWeekend, false, "Monday is not a weekend day");
 
 let inMonth = 0;
 november.forEach((week) => {
@@ -96,25 +93,25 @@ november.forEach((week) => {
 equal(inMonth, 30, "November 2026 has 30 in-month days");
 
 // February 2026 starts on a Sunday; Monday-first grids need the previous week.
-let february = Calendar.buildMonth(2026, 1, 1, [6, 0]);
+let february = Calendar.buildMonth(2026, 1, 1);
 equal(february[0][0].day, 26, "Monday-first February 2026 starts on 26 January");
 equal(february[0][0].inMonth, false, "26 January 2026 is outside February");
 equal(february.length, 5, "February 2026 needs five rows when weeks start on Monday");
 
 // Leap year: February 2024 has 29 days.
-let leap = Calendar.buildMonth(2024, 1, 0, [6, 0]);
+let leap = Calendar.buildMonth(2024, 1, 0);
 let leapDays = 0;
 leap.forEach((week) => week.forEach((day) => { if (day.inMonth) leapDays++; }));
 equal(leapDays, 29, "February 2024 has 29 days");
 
 // Week numbers are consistent with isoWeekNumber for every cell.
-let july = Calendar.buildMonth(2026, 6, 1, [6, 0]);
+let july = Calendar.buildMonth(2026, 6, 1);
 july.forEach((week) => week.forEach((day) => {
     equal(day.weekNumber, Calendar.isoWeekNumber(day.date), "grid week number matches ISO week for " + day.date.toDateString());
 }));
 
 // Math sanity for a six row month (August 2026 starts on Saturday, 31 days).
-let august = Calendar.buildMonth(2026, 7, 0, [6, 0]);
+let august = Calendar.buildMonth(2026, 7, 0);
 equal(august.length, 6, "August 2026 needs six rows");
 
 /* ---------------------------------------------------------------- colours */

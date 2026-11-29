@@ -1,3 +1,22 @@
+cinnamon-applet-colcal (1.8.0) stable; urgency=medium
+
+  * Every day number of the calendar window is drawn in the colour of the day
+    piece of the panel, so the date in the panel and the same date in the grid
+    are one colour.  This month or another, weekend or weekday, today or not:
+    the number is one colour, and the panel decides it.
+  * The day numbers and the day names sit in the middle of their cell instead
+    of hugging its left edge, so the columns of a week line up with the names
+    above them.
+  * Removed the four day colours (Days of this month, Weekend days, Days of
+    other months, Today text) and the two backgrounds that went with them:
+    once the numbers follow the panel, a colour of their own would only be a
+    second answer to the same question.  The current day keeps the weight of
+    its number, the only mark a grid without backgrounds can give it.
+  * Removed Weekend days with them: weekends had no colour and no background
+    left to set, and a setting that changes nothing is a setting in the way.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Wed, 02 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.7.0) stable; urgency=medium
 
   * The weekday names of the calendar window are drawn in the colour of the

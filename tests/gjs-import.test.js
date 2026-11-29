@@ -45,14 +45,14 @@ check(segments[4].kind === "dot", "a full stop is its own separator");
 check(Calendar.separatorKind("|") === "other", "other punctuation is grouped");
 check(Calendar.separatorKind("a") === null, "letters are plain text");
 
-let weeks = Calendar.buildMonth(2026, 10, 0, [6, 0]);
+let weeks = Calendar.buildMonth(2026, 10, 0);
 check(weeks.length === 5, "November 2026 builds five weeks");
 check(weeks[0][0].day === 1, "November 2026 starts on the 1st");
 check(Calendar.isoWeekNumber(new Date(2026, 10, 28)) === 48, "ISO week of 28 November 2026");
 
 let palette = Palettes.resolve({});
-check(palette.dayCell === "#e8eaed", "the default day colour");
-check(Calendar.normalizeColour(palette.todayBackground) === "#3f7a1f", "today background colour");
+check(palette.panelDay === "#ffffff", "the default colour of the day piece");
+check(Calendar.normalizeColour(palette.grid) === "#3b3f43", "the default grid colour");
 check(Calendar.normalizeColour("not a colour") === null, "invalid colours are rejected");
 
 let chosen = Palettes.resolve({ panelDay: "#123456" });

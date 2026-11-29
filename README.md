@@ -1,9 +1,9 @@
 # Colcal
 
 A calendar applet for the Cinnamon desktop of Linux Mint where **every part of the date format
-and every part of the calendar window has its own colour**: weekday, day, month, year, week
-number, time, weekend days, days of other months, today, the week number column, the grid lines
-and the window background.
+has its own colour, and the calendar window is drawn in those same colours**: the weekday, the
+day, the month and the year of the panel are the weekday names and the day numbers of the grid,
+and the week number, the grid lines and the window background have a colour of their own.
 
 The project is written in English, packaged as a Debian package and published from a signed APT
 repository, so the applet is installed and updated with `apt` only.
@@ -22,9 +22,13 @@ repository, so the applet is installed and updated with `apt` only.
 - **Every piece is configured where it is listed.** A row of the format list carries the piece,
   its colour, its size and its weight together, so `{weekday-short}` can stay small and grey while
   `{day}` is big and bold, and a comma can borrow any colour of the panel.
-- **Every day type can be coloured separately.** Weekend days (and their background), days of the
-  previous and next month, today (text and background), the week number column and the grid lines
-  all have their own setting.
+- **The grid is drawn in the colours of the panel.** Every day number - this month or another,
+  today or not - takes the colour of the day piece of the panel, and every day name takes the
+  colour of the weekday piece, both centred in their cell, so the window and the panel never
+  disagree.
+- **Nothing is coloured twice.** The window background, its arrows, the row of day names, the
+  events box, the week number column and the grid lines are the only things the window colours
+  on its own.
 - **Every colour is yours to pick.** One colour setting per part of the applet, from the panel
   text down to the grid lines, and no scheme standing between you and them.
 - **Build the format with a list, not text.** *Panel date format* in the settings window is a list
@@ -38,9 +42,9 @@ repository, so the applet is installed and updated with `apt` only.
 - **Walk through months and years.** The window header is the month and the year of the month
   being shown, with two arrows on each side: the inner one steps a month, the outer one steps a
   year, so next January and last November are as close as the current month.
-- **The window speaks the panel language.** The weekday names of the window are drawn in the
-  colour of the weekday piece of the panel, and when the panel holds both `{weekday-short}` and
-  `{weekday}`, the fuller `{weekday}` decides the colour.
+- **The window speaks the panel language.** The weekday names and every day number of the window
+  are drawn in the colours of the weekday and day pieces of the panel, and when the panel holds
+  both `{weekday-short}` and `{weekday}`, the fuller `{weekday}` decides the colour of the names.
 - **Uses the locale.** Day and month names come from the system locale, ISO week numbers follow
   ISO 8601, and the first day of the week can follow the system setting or be forced to Sunday,
   Monday or Saturday.
@@ -167,9 +171,10 @@ that holds it, and there is no "default" colour to fall back on, so what a piece
 always written next to it.
 
 The **calendar window** is coloured in two groups, *Calendar window colours* and *Day grid
-colours*: the window background, the header, the arrows, the weekday headings, today, weekends,
-the week numbers and the grid lines. Each group is a list of colour buttons: click one, pick a
-colour, done.
+colours*: the window background, the arrows, the background of the row of day names, the events
+box, the week numbers and the grid lines. The day names and the day numbers are not in those
+groups: they are drawn in the colours of the panel. Each group is a list of colour buttons: click
+one, pick a colour, done.
 
 ### Panel formats
 
@@ -305,6 +310,12 @@ that holds both `{weekday-short}` and `{weekday}`, `{weekday}` decides the colou
 The month being shown can be changed with the arrows on both sides of the header, one month at a
 time, and with the outer arrows, one year at a time.
 
+Every day number of the grid uses the colour of the day piece of the panel in the same way, and a
+day piece is not there when the panel has none: `{day}`, `{day-2}` and `{day-of-year}` are all
+tried, and a panel without any of them leaves the numbers in the colour the day role starts with.
+The numbers sit in the middle of their cell, as do the day names. The only mark the current day
+keeps is the weight of its number, because the grid has no background of its own.
+
 ### Colour roles
 
 | Role | Where it is used |
@@ -314,10 +325,6 @@ time, and with the outer arrows, one year at a time.
 | Window background | The whole calendar window |
 | Previous and next arrows | The navigation buttons |
 | Weekday heading background | The row of `Mon` to `Sun`; the names themselves are drawn in the weekday colour of the panel |
-| Days of this month | Normal day numbers |
-| Weekend days (+ background) | Days that count as weekend |
-| Days of other months | Leading and trailing days |
-| Today text / Today background | The current day |
 | Week number text / background | The ISO week column |
 | Grid lines | Separators and the outline of the header |
 | Event date / Event name | A row of the events box |
@@ -326,7 +333,7 @@ The panel roles have no settings of their own: they are the colours a colour nam
 with, the colour a piece keeps when a settings file from an older version names a role, and the
 colour the header of the calendar window falls back to for a token the panel does not use.
 
-Weekend days, the first day of the week and the ISO week column are configured in the
+The first day of the week, the ISO week column and the size of the window are configured in the
 **Calendar window** section of the settings.
 
 ## Install a locally built package (still apt)

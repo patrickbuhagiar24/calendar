@@ -143,15 +143,6 @@ const FONT_WEIGHTS = {
     "light": "300"
 };
 
-const WEEKEND_DAYS = {
-    "sat-sun": [6, 0],
-    "fri-sat": [5, 6],
-    "sun": [0],
-    "fri": [5],
-    "sat": [6],
-    "none": []
-};
-
 class ColcalApplet extends Applet.Applet {
     constructor(orientation, panelHeight, instanceId) {
         super(orientation, panelHeight, instanceId);
@@ -207,7 +198,6 @@ class ColcalApplet extends Applet.Applet {
 
         settings.bind("show-week-numbers", "showWeekNumbers", () => this._onCalendarChanged());
         settings.bind("week-start", "weekStart", () => this._onCalendarChanged());
-        settings.bind("weekend-days", "weekendDays", () => this._onCalendarChanged());
         settings.bind("popup-radius", "popupRadius", () => this._onCalendarChanged());
         settings.bind("popup-font-size", "popupFontSize", () => this._onCalendarChanged());
     }
@@ -765,8 +755,7 @@ class ColcalApplet extends Applet.Applet {
         let weeks = Calendar.buildMonth(
             this._viewMonth.getFullYear(),
             this._viewMonth.getMonth(),
-            this._weekStartIndex(),
-            this._weekendDayNumbers()
+            this._weekStartIndex()
         );
 
         let body = new St.BoxLayout({
@@ -820,7 +809,7 @@ class ColcalApplet extends Applet.Applet {
             box.add(new St.Label({
                 text: "No events",
                 style_class: "cc-event-empty",
-                style: this._colourStyle("otherMonthCell"),
+                style: this._colourStyle("events"),
                 x_align: Clutter.ActorAlign.START
             }), { x_expand: true });
             return box;
@@ -1001,7 +990,6 @@ class ColcalApplet extends Applet.Applet {
             let weekday = (weekStart + i) % 7;
             row.add(this._makeCell(this._weekdayName(weekday), {
                 colour: nameColour,
-                background: this._isWeekend(weekday) ? palette.weekendCellBackground : null,
                 cellClass: "cc-cell cc-weekday-cell"
             }), { x_expand: true, y_fill: true });
         }
@@ -1048,57 +1036,44 @@ class ColcalApplet extends Applet.Applet {
         return container;
     }
 
+    /* Every day number, in this month or another one, weekend or not, is drawn
+     * in the colour of the day piece of the panel: the grid and the panel say
+     * the same thing in the same colour.  The day of today keeps the only mark
+     * a colourless grid can give it, the weight of its number. */
     _buildDayCell(day, today) {
-        let palette = this._palette;
         let isToday = Calendar.sameDay(day.date, today);
-
-        let colour = palette.dayCell;
-        let background = null;
-
-        if (!day.inMonth && palette.otherMonthCell) colour = palette.otherMonthCell;
-        if (day.isWeekend && palette.weekendCell) colour = palette.weekendCell;
-        if (isToday && palette.todayCell) colour = palette.todayCell;
-
-        if (day.isWeekend && palette.weekendCellBackground) {
-            background = palette.weekendCellBackground;
-        }
-        if (isToday && palette.todayBackground) background = palette.todayBackground;
-
-        let cellStyles = [];
-        if (background) cellStyles.push("background-color: " + background);
-
-        let radius = Math.min(Math.max(Number(this.popupRadius), 0), 8);
-        if (radius > 0) cellStyles.push("border-radius: " + radius + "px");
 
         let cellClass = "cc-cell cc-day-cell";
         if (isToday) cellClass += " cc-today";
 
-        let labelStyles = [];
-        if (colour) labelStyles.push("color: " + colour);
-
+        let colour = this._panelRoleColour("panelDay");
         let label = new St.Label({
             text: String(day.day),
             style_class: "cc-cell-label",
-            style: labelStyles.join("; ")
+            style: colour ? "color: " + colour + ";" : "",
+            x_align: Clutter.ActorAlign.CENTER,
+            x_expand: true
         });
 
-        let cell = new St.Bin({
+        return new St.Bin({
             style_class: cellClass,
-            style: cellStyles.join("; "),
             x_expand: true,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
             child: label
         });
-
-        return cell;
     }
 
+    /* A cell of the week number column or of the row of day names: the label
+     * fills the cell so its text sits in the middle of the cell, whatever the
+     * width the week happens to give it. */
     _makeCell(text, options) {
         let label = new St.Label({
             text: text,
             style_class: "cc-cell-label",
-            style: options.colour ? "color: " + options.colour + ";" : ""
+            style: options.colour ? "color: " + options.colour + ";" : "",
+            x_align: Clutter.ActorAlign.CENTER,
+            x_expand: true
         });
 
         let styles = [];
@@ -1108,7 +1083,6 @@ class ColcalApplet extends Applet.Applet {
         return new St.Bin({
             style_class: options.cellClass || "cc-cell",
             style: styles.join("; "),
-            x_expand: false,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
             child: label
@@ -1134,15 +1108,6 @@ class ColcalApplet extends Applet.Applet {
             }
             return 1;
         }
-    }
-
-    _weekendDayNumbers() {
-        let weekend = WEEKEND_DAYS[this.weekendDays];
-        return weekend ? weekend : WEEKEND_DAYS["sat-sun"];
-    }
-
-    _isWeekend(weekday) {
-        return this._weekendDayNumbers().indexOf(weekday) !== -1;
     }
 
     _weekdayName(weekday) {

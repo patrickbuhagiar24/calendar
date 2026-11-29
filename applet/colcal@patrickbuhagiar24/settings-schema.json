@@ -47,11 +47,8 @@
                     "space": " ",
                     ",": ",",
                     ".": ".",
-                    "comma and space": ", ",
-                    "full stop and space": ". ",
                     "-": "-",
                     "/": "/",
-                    "slash and space": "/ ",
                     ":": ":",
                     "?": "?",
                     "!": "!",
@@ -115,10 +112,16 @@
                 "weight": "theme"
             },
             {
-                "piece": ", ",
+                "piece": ",",
                 "colour": "#ffffff",
                 "size": "0",
                 "weight": "theme"
+            },
+            {
+                "piece": " ",
+                "colour": "",
+                "size": "",
+                "weight": ""
             },
             {
                 "piece": "{day}",

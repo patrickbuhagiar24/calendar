@@ -243,11 +243,12 @@ use the up and down arrows to order the rows and the minus button to delete one.
 from the rows as you go, and an empty list falls back to the default format above.
 
 The pieces are added in order, so `{day}`, `,`, ` `, `{month}` gives `{day}, {month}`: a comma is a
-comma, and there is a space piece (or a piece that is a comma and a space) when a space is wanted.
+comma and a space is a piece of its own, so nothing is ever a character and a space written together.
 A single symbol in the list is shown as itself - `,`, `.`, `-`, `/`, `:` - and not by a name, so a
-row of the list reads the way the panel does. The pieces that have no character of their own keep a
-name: *space*, *newline*, and the pairs that are a character and a space together, *comma and space*
-and its two neighbours, because a name that hides a space would look like the character beside it.
+row of the list reads the way the panel does. The two pieces that have no character of their own keep
+a name, *space* and *newline*, because both are invisible; a format saved by an older version with a
+comma and a space written together is read as those two pieces, and the space becomes a row of its
+own.
 
 The row is the piece, so everything about one piece is set in one place. Select a row, press
 **Edit**, and the dialog shows the piece and the three things it carries:

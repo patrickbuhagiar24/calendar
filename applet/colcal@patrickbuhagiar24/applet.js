@@ -590,6 +590,33 @@ class ColcalApplet extends Applet.Applet {
      * a blank piece is given no value: the applet writes the list back whenever a
      * row says otherwise, which is what keeps those menus from taking a value
      * for a piece that has nothing to show. */
+    /* A piece that was a character and a space written together is read as the
+     * two pieces it is: the space has a piece of its own, and a pair that hid its
+     * space in the list looked like the character beside it. */
+    _splitPiece(piece) {
+        switch (piece) {
+        case ", ":
+            return [",", " "];
+        case ". ":
+            return [".", " "];
+        case "/ ":
+            return ["/", " "];
+        default:
+            return null;
+        }
+    }
+
+    /* The look a piece can hold: nothing at all for a piece that draws nothing,
+     * the panel font size for a piece that draws and was left without one. */
+    _lookFor(piece, colour, size, weight) {
+        if (this._isBlankPiece(piece)) return { colour: "", size: "", weight: "" };
+        return {
+            colour: colour,
+            size: size === "" ? String(LOOK_DEFAULTS.size) : size,
+            weight: weight
+        };
+    }
+
     _normalisePieces(parts) {
         let rows = [];
         let changed = false;
@@ -602,21 +629,19 @@ class ColcalApplet extends Applet.Applet {
             let size = textOf(row.size);
             let weight = textOf(row.weight);
 
-            if (this._isBlankPiece(piece)) {
-                colour = "";
-                size = "";
-                weight = "";
-            } else if (size === "") {
-                size = String(LOOK_DEFAULTS.size);
-            }
-
-            if (colour !== textOf(row.colour) ||
-                size !== textOf(row.size) ||
-                weight !== textOf(row.weight)) {
+            let pair = this._splitPiece(piece);
+            if (pair) {
                 changed = true;
+                let look = this._lookFor(pair[0], colour, size, weight);
+                rows.push({ piece: pair[0], colour: look.colour, size: look.size, weight: look.weight });
+                rows.push({ piece: pair[1], colour: "", size: "", weight: "" });
+                continue;
             }
 
-            rows.push({ piece: piece, colour: colour, size: size, weight: weight });
+            let look = this._lookFor(piece, colour, size, weight);
+            if (look.colour !== colour || look.size !== size || look.weight !== weight) changed = true;
+
+            rows.push({ piece: piece, colour: look.colour, size: look.size, weight: look.weight });
         }
 
         return { rows: rows, changed: changed };

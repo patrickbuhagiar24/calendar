@@ -176,7 +176,8 @@ that holds it, and there is no "default" colour to fall back on, so what a piece
 always written next to it.
 
 The **calendar window** is coloured in *Calendar window colours*: the window background, the
-arrows, the mark of the selected date and the events box.
+arrows, the mark of the selected date, the mark under the pointer, the number of the month and the
+events box.
 The day names and the day numbers are not in those groups: they are drawn in the colours of the
 panel. Each group is a list of colour buttons: click one, pick a colour, done.
 
@@ -323,15 +324,19 @@ a ring one pixel thick and nothing inside it, drawn in the colour the numbers al
 date reads as the same date the panel shows without a background hiding a colour.
 
 The month shows the days it has: the cells before the first day and after the last one are empty,
-so nothing in the grid belongs to another month. The row of names and the weeks are one
+so nothing in the grid belongs to another month. A month always takes six rows of weeks: one that
+needs only five gets an empty sixth row, so the window keeps one height and nothing jumps while the
+months and the years are walked through. The row of names and the weeks are one
 `Clutter.GridLayout` with equal columns and equal rows, and a cell has a width and a height of its
 own with the text centred inside it, which is what keeps a number under the name above it and both
 of them in the middle of their cell.
 
-A day is a button. Click it and the date is selected: the cell keeps a round mark in the colour
-the settings give it, and the name of that date's weekday at the top of the column is ringed with
-an empty square box whose border takes the colour of the names, so the column and the click are one
-thing without the name carrying a second colour. Walking to another month drops the selection,
+A day is a button. While the pointer is over a number it wears the colour of the *Date under the
+pointer* button; click it and the date is selected: the cell keeps a round mark in the colour of
+*Selected date mark*, and the name of that date's weekday at the top of the column is ringed with
+an empty box whose border takes the colour of the names, so the column and the click are one thing
+without the name carrying a second colour. Every cell keeps a border of the same thickness,
+transparent until it is needed, so marking a name never moves the row. Walking to another month drops the selection,
 because the date then belongs to a month that is no longer on screen.
 
 The rows and the columns of the month keep four pixels between them, and every column has seven
@@ -351,6 +356,8 @@ gap in the middle gives it on the right, and it is wide enough for a date and a 
 | Window background | The whole calendar window |
 | Previous and next arrows | The navigation buttons |
 | Selected date mark | The box behind the number of the date that was clicked |
+| Date under the pointer | The box behind a number while the pointer is over it |
+| Month number in the header | The number in front of the month name, when the panel has no `{month-num}` |
 | Event date / Event name | A row of the events box |
 
 The panel roles have no settings of their own: they are the colours a colour name is compared

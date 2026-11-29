@@ -978,6 +978,49 @@ check(menuTexts.indexOf("2026") !== -1, "popup header shows the year");
 const titleTexts = labelTexts(calendarColumn.get_children()[0]);
 equal(titleTexts.join(" ").replace(/\s+/g, " ").trim(), "11 November 2026",
     "the header reads as the number of the month, its name and the year");
+
+/* The number of the month takes the colour this window keeps for it when the
+ * panel names no {month-num} piece ... */
+function headerPieces() {
+    const body = applet._menuContent.get_children()[0];
+    const column = body.get_children()
+        .find((child) => child.styleClasses && child.styleClasses.has("cc-calendar"));
+    const header = column.get_children()
+        .find((child) => child.styleClasses && child.styleClasses.has("cc-header"));
+    const title = header.get_children()
+        .find((child) => child.styleClasses && child.styleClasses.has("cc-title"));
+    return title.get_children();
+}
+check(headerPieces()[0].style.indexOf("#9aa0a6") !== -1,
+    "the month number is drawn in the colour the window keeps for it");
+applet._settings.setValue("custom-month-number-colour", "#ff8800");
+applet._renderPopup();
+check(headerPieces()[0].style.indexOf("#ff8800") !== -1,
+    "a new month number colour is used at once");
+
+/* ... and the colour of the panel row when the panel does hold one. */
+setPanelRows([
+    { piece: "{month-num}", colour: "#ff0000" },
+    { piece: " ", colour: "#ffffff" },
+    { piece: "{month}", colour: "#00ff00" },
+    { piece: " ", colour: "#ffffff" },
+    { piece: "{year}", colour: "#0000ff" }
+]);
+applet._renderPopup();
+const titled = headerPieces();
+equal(titled.filter((child) => child.text !== " ").length, 3,
+    "the header holds three words: the number, the month and the year");
+check(titled[0].style.indexOf("#ff0000") !== -1,
+    "a panel piece named {month-num} decides the colour of the number");
+setPanelRows([
+    { piece: "{weekday-short}", colour: "#ffffff" },
+    { piece: ", ", colour: "#ffffff" },
+    { piece: "{day}", colour: "#ffffff" },
+    { piece: " ", colour: "#ffffff" },
+    { piece: "{month-short}", colour: "#ffffff" }
+]);
+applet._settings.setValue("custom-month-number-colour", "#9aa0a6");
+applet._renderPopup();
 check(menuTexts.indexOf("Mon") !== -1 && menuTexts.indexOf("Sun") !== -1,
     "popup weekday row uses the locale day names");
 check(menuTexts.indexOf("28") !== -1, "popup grid contains today");
@@ -1109,6 +1152,25 @@ equal(monthGrid.layout_manager.cells.filter((cell) =>
     cell.child.style_class && cell.child.style_class.indexOf("cc-line") !== -1).length, 0,
     "the month draws no lines between its rows");
 
+/* The window keeps one height: a month of five weeks gets an empty sixth row. */
+function monthRows() {
+    const rows = findMonthGrid().layout_manager.cells.map((cell) => cell.row);
+    return Math.max.apply(null, rows);
+}
+function spacerRows() {
+    return findMonthGrid().layout_manager.cells
+        .filter((cell) => cell.child.style_class && cell.child.style_class.indexOf("cc-row-spacer") !== -1)
+        .map((cell) => cell.row);
+}
+equal(monthRows(), 6, "the month is six rows of weeks tall");
+
+applet._viewMonth = new Date(2027, 1, 1);
+applet._renderPopup();
+equal(spacerRows().length, 2, "February 2027 needs four rows, so two empty ones are added");
+equal(monthRows(), 6, "a short month keeps the same six rows, so the window does not move");
+applet._viewMonth = new Date(2026, 10, 1);
+applet._renderPopup();
+
 const firstDay = monthGrid.layout_manager.cells.find((cell) =>
     cell.child.style_class && cell.child.style_class.indexOf("cc-day-cell") !== -1);
 equal(firstDay.column, 6, "1 November 2026 is a Sunday, so it sits in the seventh column");
@@ -1116,7 +1178,7 @@ equal(firstDay.row, 1, "the first week of the month comes directly under the row
 const todayCells = dayCells.filter((cell) => cell.style_class.indexOf("cc-today") !== -1);
 equal(todayCells.length, 1, "exactly one cell is marked as today");
 check(todayCells[0].text === "28", "today cell shows the 28th");
-check(todayCells[0].style.indexOf("border: 1px solid #ffffff") !== -1,
+check(todayCells[0].style.indexOf("border-color: #ffffff") !== -1,
     "today wears a ring in the colour of the day piece, and no background");
 check(todayCells[0].style.indexOf("background-color") === -1,
     "the ring of today holds nothing inside it");
@@ -1169,6 +1231,21 @@ let markedNames = weekdayNameLabels().filter((cell) =>
 equal(markedNames.length, 1, "the name of one weekday is marked");
 equal(markedNames[0].text, "Wed", "11 November 2026 is a Wednesday, so Wednesday is marked");
 
+/* The mark under the pointer, before a date is clicked, is a colour too. */
+let hoverCell = collectDayCells().find((cell) => cell.text === "20");
+hoverCell.emit("enter-event");
+check(hoverCell.style.indexOf("background-color: #45484b") !== -1,
+    "the number under the pointer takes the colour of the hover mark");
+hoverCell.emit("leave-event");
+check(hoverCell.style.indexOf("background-color") === -1,
+    "the mark is gone when the pointer leaves");
+applet._settings.setValue("custom-hover-colour", "#00bcd4");
+hoverCell = collectDayCells().find((cell) => cell.text === "20");
+hoverCell.emit("enter-event");
+check(hoverCell.style.indexOf("background-color: #00bcd4") !== -1,
+    "a new hover colour is used at once");
+applet._settings.setValue("custom-hover-colour", "#45484b");
+
 /* The mark of the selected date is a colour of its own in the settings. */
 check(selected[0].style.indexOf("background-color: #43484d") !== -1,
     "the selected date is filled with the colour of the mark");
@@ -1180,12 +1257,13 @@ applet._settings.setValue("custom-selected-colour", "#43484d");
 
 /* The mark of a weekday name is an outline in the colour of the name, with no
  * background behind it. */
-check(markedNames[0].style.indexOf("border: 1px solid") !== -1,
-    "the marked weekday name is outlined");
+check(markedNames[0].style.indexOf("border-color: #9aa0a6") !== -1,
+    "the marked weekday name is outlined in the colour of the names");
 check(markedNames[0].style.indexOf("background-color") === -1,
     "the marked weekday name has no background");
-check(markedNames[0].style.indexOf("#9aa0a6") !== -1,
-    "the outline takes the colour the names are drawn in");
+check(markedNames[0].styleClasses.has("cc-weekday-selected") &&
+    markedNames[0].style.indexOf("font-weight") === -1,
+    "the mark is a box, not bold text");
 
 clickDay(14);
 selected = collectDayCells().filter((cell) => cell.style_class.indexOf("cc-selected") !== -1);

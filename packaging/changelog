@@ -1,3 +1,18 @@
+cinnamon-applet-colcal (1.15.0) stable; urgency=medium
+
+  * The mark of the weekday that holds the clicked date is an outline now, not a
+    filled box: the border is drawn in the colour the names already have, so the
+    mark and the words are one colour and the name carries no second colour.
+  * The mark of the selected date has a colour button of its own, Selected date
+    mark, under Calendar window colours, so the box behind the clicked number can
+    be as loud or as quiet as the rest of the window.
+  * The icon of the panel is gone, with the two settings that chose it.  The
+    applet is a date, not a date with a picture.
+  * The header of the calendar window names the month by number as well: it reads
+    11 November 2026, with the number drawn in the colour of the month.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Wed, 09 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.14.0) stable; urgency=medium
 
   * A cell of the month is a minimum size instead of a fixed one: the box grows

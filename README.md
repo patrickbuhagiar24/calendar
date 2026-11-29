@@ -44,17 +44,17 @@ repository, so the applet is installed and updated with `apt` only.
 - **An events box.** The calendar window lists the events of the visible month in a box on the
   left, with their date and name. The box is empty until a calendar of the desktop provides
   events.
-- **Walk through months and years.** The window header is the month and the year of the month
-  being shown, with two arrows on each side: the inner one steps a month, the outer one steps a
-  year, so next January and last November are as close as the current month.
+- **Walk through months and years.** The window header is the number of the month, its name and
+  the year - `11 November 2026` - with two arrows on each side: the inner one steps a month, the
+  outer one steps a year, so next January and last November are as close as the current month.
 - **The window speaks the panel language.** The weekday names and every day number of the window
   are drawn in the colours of the weekday and day pieces of the panel, and when the panel holds
   both `{weekday-short}` and `{weekday}`, the fuller `{weekday}` decides the colour of the names.
 - **Uses the locale.** Day and month names come from the system locale, week tokens of the panel
   follow ISO 8601, and the first day of the week can follow the system setting or be forced to
   Sunday, Monday or Saturday.
-- **Fits the panel.** Works in horizontal and vertical panels, with optional icon, font size and
-  font weight settings.
+- **Fits the panel.** Works in horizontal and vertical panels, with font size and font weight
+  settings.
 
 ## Requirements
 
@@ -176,7 +176,7 @@ that holds it, and there is no "default" colour to fall back on, so what a piece
 always written next to it.
 
 The **calendar window** is coloured in *Calendar window colours*: the window background, the
-arrows and the events box.
+arrows, the mark of the selected date and the events box.
 The day names and the day numbers are not in those groups: they are drawn in the colours of the
 panel. Each group is a list of colour buttons: click one, pick a colour, done.
 
@@ -305,10 +305,11 @@ and a weight. Rows that share a colour can still differ in font, so this is vali
 The panel wide *Panel font size* and *Panel font weight* settings still apply to everything that
 does not override them.
 
-The calendar window follows the panel. Its header is always `{month} {year}`, drawn with the
-colours of the panel: a token that the panel format holds uses the colour of that row, so `{month}`
-in the header takes the colour of the `{month-short}` row when that is the one the panel has, and
-the words around it take the colour of the plain text of the panel. The weekday names of the
+The calendar window follows the panel. Its header is always `{month-num} {month} {year}`, drawn
+with the colours of the panel: a token that the panel format holds uses the colour of that row, so
+`{month}` in the header takes the colour of the `{month-short}` row when that is the one the panel
+has, `{month-num}` the colour of the number row, and the words around them the colour of the plain
+text of the panel. The weekday names of the
 window take the colour of the weekday piece of the panel, and the fuller token wins: on a panel
 that holds both `{weekday-short}` and `{weekday}`, `{weekday}` decides the colour of every name.
 The month being shown can be changed with the arrows on both sides of the header, one month at a
@@ -327,9 +328,10 @@ so nothing in the grid belongs to another month. The row of names and the weeks 
 own with the text centred inside it, which is what keeps a number under the name above it and both
 of them in the middle of their cell.
 
-A day is a button. Click it and the date is selected: the cell keeps a round mark and the name of
-that date's weekday at the top of the column gets a square one with a small radius, so the column
-and the click are one thing without the name looking like another date. Walking to another month drops the selection,
+A day is a button. Click it and the date is selected: the cell keeps a round mark in the colour
+the settings give it, and the name of that date's weekday at the top of the column is ringed with
+an empty square box whose border takes the colour of the names, so the column and the click are one
+thing without the name carrying a second colour. Walking to another month drops the selection,
 because the date then belongs to a month that is no longer on screen.
 
 The rows and the columns of the month keep four pixels between them, and every column has seven
@@ -348,6 +350,7 @@ gap in the middle gives it on the right, and it is wide enough for a date and a 
 | Comma, full stop, dash, slash, colon, other | The separator groups of the panel format |
 | Window background | The whole calendar window |
 | Previous and next arrows | The navigation buttons |
+| Selected date mark | The box behind the number of the date that was clicked |
 | Event date / Event name | A row of the events box |
 
 The panel roles have no settings of their own: they are the colours a colour name is compared

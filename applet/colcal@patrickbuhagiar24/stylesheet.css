@@ -5,10 +5,6 @@
     spacing: 0.35em;
 }
 
-.cc-icon {
-    padding: 0 0.1em;
-}
-
 .cc-popup {
     padding: 10px 12px;
     min-width: 250px;
@@ -68,18 +64,18 @@
     background-color: rgba(255, 255, 255, 0.12);
 }
 
-/* The day that was clicked keeps a round mark; the name of its weekday gets a
- * square one, so the number and the column it belongs to still read as one
- * thing without the name looking like another date. */
+/* The day that was clicked keeps a round mark in the colour the settings give
+ * it; the name of its weekday keeps an empty box drawn round it, so the number
+ * and the column it belongs to still read as one thing without the name
+ * carrying a second colour. */
 .cc-selected {
-    background-color: rgba(255, 255, 255, 0.22);
     font-weight: bold;
 }
 
 /* A box, not a pill: a small radius takes the point off the corners while the
- * mark still reads as a square beside the round mark of the date. */
+ * mark still reads as a square beside the round mark of the date.  The border
+ * is drawn by the applet, in the colour of the name it surrounds. */
 .cc-weekday-selected {
-    background-color: rgba(255, 255, 255, 0.22);
     border-radius: 4px;
 }
 

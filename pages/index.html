@@ -96,6 +96,7 @@ code { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
     font-weight: 600;
 }
 .cal-head .year { color: var(--muted); font-weight: 400; }
+.cal-head .month-num { color: var(--muted); font-weight: 400; }
 .cal-nav { color: var(--muted); font-size: 1.1rem; user-select: none; }
 .cal-main { flex: 1; min-width: 0; }
 .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
@@ -117,8 +118,8 @@ code { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
     border-radius: 6px;
 }
 .cal-cell.today { color: #fff; box-shadow: inset 0 0 0 1px #fff; border-radius: 9999px; }
-.cal-cell.selected { background: rgba(255, 255, 255, 0.22); border-radius: 9999px; font-weight: 700; }
-.cal-weekdays .marked { background: rgba(255, 255, 255, 0.22); border-radius: 4px; }
+.cal-cell.selected { background: #43484d; border-radius: 9999px; font-weight: 700; }
+.cal-weekdays .marked { box-shadow: inset 0 0 0 1px var(--muted); border-radius: 4px; }
 .cal-window { display: flex; gap: 10px; align-items: stretch; }
 .cal-events {
     width: 92px;
@@ -195,7 +196,7 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
             <div class="cal-head">
                 <span class="cal-nav">&lt;&lt;</span>
                 <span class="cal-nav">&lt;</span>
-                <span>November <span class="year">2026</span></span>
+                <span><span class="month-num">11</span> November <span class="year">2026</span></span>
                 <span class="cal-nav">&gt;</span>
                 <span class="cal-nav">&gt;&gt;</span>
             </div>
@@ -253,8 +254,8 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
             the panel, and every day name in the colour of <code>{weekday}</code>. Names and
             numbers share one grid of equal columns, each in a cell of its own size with the text
             centred in it, and the month shows its own days only. Click a date and the name of its
-            weekday gets a square mark. The events box and the window background
-            have a colour setting of their own.</p>
+            weekday is ringed with a box in the colour of the names. The selected date, the events
+            box and the window background have a colour setting of their own.</p>
     </div>
     <div class="feature">
         <h3>Build the format with buttons</h3>

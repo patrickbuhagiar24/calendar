@@ -46,7 +46,9 @@ repository, so the applet is installed and updated with `apt` only.
   events.
 - **Walk through months and years.** The window header is the number of the month, its name and
   the year - `11 November 2026` - with two arrows on each side: the inner one steps a month, the
-  outer one steps a year, so next January and last November are as close as the current month.
+  outer one steps a year, so next January and last November are as close as the current month. A
+  calendar button at the left of the header brings the window back to the month of today from
+  wherever the arrows have taken it.
 - **The window speaks the panel language.** The weekday names and every day number of the window
   are drawn in the colours of the weekday and day pieces of the panel, and when the panel holds
   both `{weekday-short}` and `{weekday}`, the fuller `{weekday}` decides the colour of the names.
@@ -217,7 +219,7 @@ on a panel that has no room for a second digit.
 | `{nanoseconds}` | `%N` | 000000000 | Second |
 | `{ampm}` | `%p` | AM | AM and PM |
 | `{ampm-lower}` | `%P` | am | AM and PM |
-| `{time}` | Time format | 09:30 | Time |
+| `{time}` | `%H:%M` | 09:30 | Time |
 | `{locale-time}` | `%X` | 09:30:00 | Time |
 | `{locale-date}` | `%x` | 11/28/26 | Plain text |
 | `{locale-datetime}` | `%c` | Sat, 28 Nov 2026 09:30:00 | Plain text |
@@ -271,8 +273,9 @@ that moves.
 `{newline}` is a real line break: the panel becomes two rows, so a short weekday can sit above a
 large day number.
 
-The time itself is formatted with the *Time format* setting (any GLib `strftime` pattern, for
-example `%H:%M`, `%I:%M %p` or `%H:%M:%S`).
+`{time}` is the clock without seconds, hours and minutes on a 24 hour clock (`%H:%M`). A format
+that needs another shape builds it from `{hour-24}`, `{hour-12}`, `{minute}`, `{second}` and
+`{ampm}`, and a format that shows seconds refreshes every second instead of every ten.
 
 ### Separators
 
@@ -314,7 +317,8 @@ text of the panel. The weekday names of the
 window take the colour of the weekday piece of the panel, and the fuller token wins: on a panel
 that holds both `{weekday-short}` and `{weekday}`, `{weekday}` decides the colour of every name.
 The month being shown can be changed with the arrows on both sides of the header, one month at a
-time, and with the outer arrows, one year at a time.
+time, and with the outer arrows, one year at a time. The calendar button at the left of the header
+returns to the month of today, and drops a selection made in the month that was being looked at.
 
 Every day number of the grid uses the colour of the day piece of the panel in the same way, and a
 day piece is not there when the panel has none: `{day}`, `{day-2}` and `{day-of-year}` are all

@@ -689,15 +689,15 @@ equal(clock.timers[0].milliseconds, 30000, "date only format refreshes every 30 
 /* Every token can be rendered. */
 setPanelFormat(
     "{weekday} {weekday-short} {day} {day-2} {month} {month-short} {month-num} {month-num-2} {year} {year-2} {week} {time}");
-applet._settings.setValue("time-format", "%H:%M:%S");
 
 panelTexts = labelTexts(applet.actor).join("");
 equal(panelTexts,
-    "Saturday Sat 28 28 November Nov 11 11 2026 26 48 09:30:00",
-    "all format tokens render");
+    "Saturday Sat 28 28 November Nov 11 11 2026 26 48 09:30",
+    "all format tokens render, and {time} is hours and minutes");
 
-const secondsTimer = clock.timers[clock.timers.length - 1];
-equal(secondsTimer.milliseconds, 1000, "seconds in the time format refresh every second");
+check(!("timeFormat" in applet), "the applet keeps no time format setting");
+const timeTimer = clock.timers[clock.timers.length - 1];
+equal(timeTimer.milliseconds, 10000, "{time} without seconds refreshes every ten seconds");
 
 /* Unknown tokens are shown verbatim instead of breaking the format. */
 setPanelFormat( "{nonsense}");
@@ -897,11 +897,9 @@ setPanelFormat( "{minute}:{second}");
 const secondTimer = clock.timers[clock.timers.length - 1];
 check(clock.timers.length > 0, "a clock timer is registered for the new tokens");
 equal(secondTimer.milliseconds, 1000, "a seconds token refreshes every second");
-applet._settings.setValue("time-format", "%H:%M");
 setPanelFormat( "{hour-24}:{minute}");
 equal(clock.timers[clock.timers.length - 1].milliseconds, 10000,
     "an hour and minute format refreshes every ten seconds");
-applet._settings.setValue("time-format", "%H:%M:%S");
 check(clockBefore >= 0, "clock timers are replaced, not stacked");
 
 /* Hour, minute, second and AM/PM have their own colour roles. */
@@ -1035,7 +1033,7 @@ function headerButtons() {
 }
 
 let navButtons = headerButtons();
-equal(navButtons.length, 4, "header has a month and a year button on each side");
+equal(navButtons.length, 5, "header has a month and a year button on each side, and the way home");
 
 const nextButton = navButtons.find((button) => button.child && button.child.icon_name === "go-next-symbolic");
 const previousButton = navButtons.find((button) => button.child && button.child.icon_name === "go-previous-symbolic");
@@ -1064,6 +1062,21 @@ check(menuTexts.indexOf("December") !== -1, "popup header updates after navigati
 
 previousButton.click();
 equal(applet._viewMonth.getMonth(), 10, "previous button moves back to November");
+
+/* The calendar can be brought back to the month of today. */
+const todayButton = navButtons.find((button) =>
+    button.child && button.child.icon_name === "x-office-calendar-symbolic");
+check(todayButton !== undefined, "the header holds a button back to today");
+nextYearButton.click();
+nextButton.click();
+clickDay(9);
+check(applet._viewMonth.getFullYear() !== 2026, "the window is showing another year");
+todayButton.click();
+equal(applet._viewMonth.getFullYear(), 2026, "the button brings the year back to today");
+equal(applet._viewMonth.getMonth(), 10, "the button brings the month back to today");
+equal(applet._selectedKey, null, "coming back to today drops the selection of another month");
+check(labelTexts(applet._menuContent).indexOf("November") !== -1,
+    "the header shows the month of today again");
 
 /* Today highlight and other month days. */
 function collectDayCells() {

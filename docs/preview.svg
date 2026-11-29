@@ -6,8 +6,8 @@
 <g font-family="Ubuntu, DejaVu Sans, sans-serif" font-size="15"><text x="30" y="29" fill="#cfd3d6">Applications</text><text x="170" y="29" fill="#cfd3d6">Places</text><text x="712" y="29" fill="#9aa0a6">Sat</text><text x="741" y="29" fill="#ffffff">,</text><text x="749" y="29" fill="#ffffff">28</text><text x="777" y="29" fill="#9aa0a6">Nov</text></g>
 <rect x="232" y="56" width="600" height="320" rx="10" fill="#2b2e31" stroke="#3b3f43" filter="url(#shadow)"/>
 <g font-family="Ubuntu, DejaVu Sans, sans-serif">
-<text x="246" y="84" font-size="13" fill="#9aa0a6">&#171;</text>
-<text x="272" y="84" font-size="16" fill="#9aa0a6">&#8249;</text>
+<g stroke="#9aa0a6" fill="none" stroke-width="1.2"><rect x="244" y="72" width="12" height="12" rx="2"/><line x1="244" y1="76" x2="256" y2="76"/><line x1="247" y1="70.5" x2="247" y2="73.5"/><line x1="253" y1="70.5" x2="253" y2="73.5"/></g><text x="262" y="84" font-size="13" fill="#9aa0a6">&#171;</text>
+<text x="288" y="84" font-size="16" fill="#9aa0a6">&#8249;</text>
 <text x="532.0" y="85" font-size="16" text-anchor="middle"><tspan fill="#9aa0a6">11 </tspan><tspan fill="#9aa0a6" font-weight="600">November </tspan><tspan fill="#ffffff" font-weight="600">2026</tspan></text>
 <text x="788" y="84" font-size="16" fill="#9aa0a6">&#8250;</text>
 <text x="812" y="84" font-size="13" fill="#9aa0a6">&#187;</text>

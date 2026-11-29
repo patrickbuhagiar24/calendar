@@ -160,18 +160,6 @@
         "description": "Time format",
         "tooltip": "Used by the {time} token. Any GLib strftime pattern works, for example %H:%M or %I:%M %p."
     },
-    "show-icon": {
-        "type": "switch",
-        "default": false,
-        "description": "Show an icon next to the date"
-    },
-    "icon-name": {
-        "type": "iconfilechooser",
-        "default": "x-office-calendar-symbolic",
-        "description": "Icon",
-        "dependency": "show-icon",
-        "tooltip": "Pick an icon name from the list, or type the path of an icon file."
-    },
     "panel-font-size": {
         "type": "spinbutton",
         "default": 0,
@@ -240,6 +228,12 @@
         "type": "colorchooser",
         "default": "#9aa0a6",
         "description": "Previous and next arrows"
+    },
+    "custom-selected-colour": {
+        "type": "colorchooser",
+        "default": "#43484d",
+        "description": "Selected date mark",
+        "tooltip": "The box behind the number of the date that was clicked."
     },
     "custom-events-colour": {
         "type": "colorchooser",

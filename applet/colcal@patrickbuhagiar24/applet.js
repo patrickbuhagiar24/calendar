@@ -11,7 +11,6 @@ const Applet = imports.ui.applet;
 const PopupMenu = imports.ui.popupMenu;
 const Settings = imports.ui.settings;
 const St = imports.gi.St;
-const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
 const Clutter = imports.gi.Clutter;
 const Pango = imports.gi.Pango;
@@ -98,7 +97,7 @@ const SEPARATOR_ROLES = {
 /* The calendar window draws its header with the colours of the panel: a token
  * that is in the panel format uses the colour of its row there.  The header
  * itself is the month and the year of the month that is being looked at. */
-const HEADER_FORMAT = "{month} {year}";
+const HEADER_FORMAT = "{month-num} {month} {year}";
 
 /* When the panel holds more than one token of the same role, the fuller one
  * wins: a panel with both {weekday} and {weekday-short} colours the weekday
@@ -186,8 +185,6 @@ class ColcalApplet extends Applet.Applet {
 
         settings.bind("panel-format-parts", "panelFormatParts", () => this._onPanelChanged());
         settings.bind("time-format", "timeFormat", () => this._onPanelChanged());
-        settings.bind("show-icon", "showIcon", () => this._onPanelChanged());
-        settings.bind("icon-name", "iconName", () => this._onPanelChanged());
         settings.bind("panel-font-size", "panelFontSize", () => this._applyPanelStyle());
         settings.bind("panel-font-weight", "panelFontWeight", () => this._applyPanelStyle());
         settings.bind("panel-text-align", "panelTextAlign", () => this._onPanelChanged());
@@ -239,11 +236,6 @@ class ColcalApplet extends Applet.Applet {
         return this._orientation === St.Side.LEFT || this._orientation === St.Side.RIGHT;
     }
 
-    _iconSize() {
-        let size = Math.round((this._panelHeightPx || 40) * 0.55);
-        return Math.max(16, Math.min(28, size));
-    }
-
     _buildPanel() {
         if (this._panelBox) {
             this._panelBox.destroy();
@@ -267,8 +259,6 @@ class ColcalApplet extends Applet.Applet {
         this._tokenLabels = [];
         this._usesTime = false;
         this._usesSeconds = false;
-
-        if (this.showIcon) this._addIcon();
 
         /* One row of the settings list is one piece: the piece itself and how
          * it looks.  A {newline} piece ends a panel row. */
@@ -422,32 +412,6 @@ class ColcalApplet extends Applet.Applet {
         (container || this._panelBox).add(label, { y_align: St.Align.MIDDLE, y_fill: false });
     }
 
-    _addIcon() {
-        let name = (this.iconName || "").trim();
-        if (!name) return;
-
-        let icon = null;
-        try {
-            if (name.charAt(0) === "/") {
-                icon = new St.Icon({
-                    gicon: Gio.icon_new_for_string(name),
-                    icon_size: this._iconSize(),
-                    style_class: "cc-icon"
-                });
-            } else {
-                icon = new St.Icon({
-                    icon_name: name,
-                    icon_size: this._iconSize(),
-                    style_class: "cc-icon"
-                });
-            }
-        } catch (error) {
-            icon = null;
-        }
-
-        if (icon) this._panelBox.add(icon, { y_align: St.Align.MIDDLE, y_fill: false });
-    }
-
     _applyPanelStyle() {
         if (!this._panelBox) return;
 
@@ -460,14 +424,6 @@ class ColcalApplet extends Applet.Applet {
         if (weight) styles.push("font-weight: " + weight);
 
         this._panelBox.set_style(styles.join("; "));
-
-        let iconColour = this._palette.panelText;
-        let children = this._panelBox.get_children();
-        for (let i = 0; i < children.length; i++) {
-            let child = children[i];
-            if (!(child instanceof St.Icon)) continue;
-            child.set_style(iconColour ? "color: " + iconColour + ";" : "");
-        }
     }
 
     /* Every label of the panel carries the appearance of its own row: the
@@ -929,6 +885,10 @@ class ColcalApplet extends Applet.Applet {
             return dateTime.format("%B");
         case "month-short":
             return dateTime.format("%b");
+        case "month-num":
+            return String(month);
+        case "month-num-2":
+            return Calendar.pad2(month);
         case "year":
             return String(year);
         case "year-2":
@@ -985,11 +945,13 @@ class ColcalApplet extends Applet.Applet {
         for (let i = 0; i < 7; i++) {
             let weekday = (weekStart + i) % 7;
             let cellClass = "cc-cell cc-weekday-cell";
-            if (selectedWeekday === weekday) cellClass += " cc-weekday-selected";
+            let isSelectedName = selectedWeekday === weekday;
+            if (isSelectedName) cellClass += " cc-weekday-selected";
 
             layout.attach(this._nameCell(this._weekdayName(weekday), {
                 colour: nameColour,
-                cellClass: cellClass
+                cellClass: cellClass,
+                outline: isSelectedName
             }), i, 0, 1, 1);
         }
 
@@ -1032,6 +994,13 @@ class ColcalApplet extends Applet.Applet {
             if (!colour) styles.push("font-weight: bold");
         }
 
+        /* The mark of the clicked date has a colour of its own in the settings,
+         * so the day it falls on can be as loud or as quiet as the rest of the
+         * window. */
+        if (isSelected && this._palette.selected) {
+            styles.push("background-color: " + this._palette.selected);
+        }
+
         let cellClass = "cc-cell cc-day-cell";
         if (isToday) cellClass += " cc-today";
         if (isSelected) cellClass += " cc-selected";
@@ -1058,10 +1027,21 @@ class ColcalApplet extends Applet.Applet {
      * in, which is what keeps the name of a weekday over the numbers of its own
      * column. */
     _nameCell(text, options) {
+        let styles = [];
+
+        /* An outlined name draws its border in the colour the name itself has,
+         * so the mark and the words are always one colour. */
+        if (options.colour) {
+            styles.push("color: " + options.colour);
+            if (options.outline) styles.push("border: 1px solid " + options.colour);
+        } else if (options.outline) {
+            styles.push("border: 1px solid");
+        }
+
         return new St.Button({
             label: text,
             style_class: options.cellClass || "cc-cell",
-            style: options.colour ? "color: " + options.colour + ";" : "",
+            style: styles.join("; "),
             reactive: false,
             can_focus: false,
             track_hover: false

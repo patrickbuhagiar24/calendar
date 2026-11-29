@@ -28,6 +28,7 @@ var ROLES = [
     "panelOtherSeparator",
     "popupBackground",
     "nav",
+    "selected",
     "events"
 ];
 
@@ -37,10 +38,12 @@ var ROLES = [
  * names its own colour, and the colours below are what a piece that names none
  * is drawn in.  The day names and the day numbers of the window are drawn in
  * those panel colours as well, so what is left here is the frame of the window:
- * its background, its arrows and the events box. */
+ * its background, its arrows, the mark of the selected date and the events
+ * box. */
 var CUSTOM_COLOUR_KEYS = {
     popupBackground: "custom-popup-background-colour",
     nav: "custom-nav-colour",
+    selected: "custom-selected-colour",
     events: "custom-events-colour"
 };
 /* Hour, minute, second and AM/PM default to the time and week colours, so the
@@ -72,6 +75,7 @@ var DEFAULTS = withTimeRoles({
     panelOtherSeparator: "#e8eaed",
     popupBackground: "#2b2e31",
     nav: "#9aa0a6",
+    selected: "#43484d",
     events: "#9aa0a6"
 });
 

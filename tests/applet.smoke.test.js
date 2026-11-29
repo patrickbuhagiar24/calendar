@@ -706,11 +706,10 @@ equal(labelTexts(applet.actor).join(""), "{nonsense}", "unknown tokens render li
 setPanelFormat("{weekday-short}, {day} {month-short}");
 equal(labelTexts(applet.actor).join(""), "Sat, 28 Nov", "format can be changed back");
 
-/* Icon support. */
-applet._settings.setValue("show-icon", true);
-check(applet.actor.get_children()[0].get_children().some((child) => child instanceof FakeIcon),
-    "icon is added when show-icon is enabled");
-applet._settings.setValue("show-icon", false);
+/* There is no icon in the panel any more. */
+check(!("showIcon" in applet), "the applet keeps no icon setting");
+check(!applet.actor.get_children()[0].get_children().some((child) => child instanceof FakeIcon),
+    "no icon is drawn beside the date");
 
 /* Font controls. */
 applet._settings.setValue("panel-font-size", 14);
@@ -974,6 +973,11 @@ equal(windowLines.length, 0, "the window draws no lines at all");
 let menuTexts = labelTexts(applet._menuContent);
 check(menuTexts.indexOf("November") !== -1, "popup header shows the month");
 check(menuTexts.indexOf("2026") !== -1, "popup header shows the year");
+
+/* The month number stands in front of the month name. */
+const titleTexts = labelTexts(calendarColumn.get_children()[0]);
+equal(titleTexts.join(" ").replace(/\s+/g, " ").trim(), "11 November 2026",
+    "the header reads as the number of the month, its name and the year");
 check(menuTexts.indexOf("Mon") !== -1 && menuTexts.indexOf("Sun") !== -1,
     "popup weekday row uses the locale day names");
 check(menuTexts.indexOf("28") !== -1, "popup grid contains today");
@@ -1164,6 +1168,24 @@ let markedNames = weekdayNameLabels().filter((cell) =>
     cell.style_class.indexOf("cc-weekday-selected") !== -1);
 equal(markedNames.length, 1, "the name of one weekday is marked");
 equal(markedNames[0].text, "Wed", "11 November 2026 is a Wednesday, so Wednesday is marked");
+
+/* The mark of the selected date is a colour of its own in the settings. */
+check(selected[0].style.indexOf("background-color: #43484d") !== -1,
+    "the selected date is filled with the colour of the mark");
+applet._settings.setValue("custom-selected-colour", "#12ab34");
+selected = collectDayCells().filter((cell) => cell.style_class.indexOf("cc-selected") !== -1);
+check(selected[0].style.indexOf("background-color: #12ab34") !== -1,
+    "a new mark colour reaches the selected date at once");
+applet._settings.setValue("custom-selected-colour", "#43484d");
+
+/* The mark of a weekday name is an outline in the colour of the name, with no
+ * background behind it. */
+check(markedNames[0].style.indexOf("border: 1px solid") !== -1,
+    "the marked weekday name is outlined");
+check(markedNames[0].style.indexOf("background-color") === -1,
+    "the marked weekday name has no background");
+check(markedNames[0].style.indexOf("#9aa0a6") !== -1,
+    "the outline takes the colour the names are drawn in");
 
 clickDay(14);
 selected = collectDayCells().filter((cell) => cell.style_class.indexOf("cc-selected") !== -1);

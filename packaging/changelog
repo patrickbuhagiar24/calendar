@@ -1,3 +1,18 @@
+cinnamon-applet-colcal (1.14.0) stable; urgency=medium
+
+  * A cell of the month is a minimum size instead of a fixed one: the box grows
+    with what stands in it, so a name like Mon is never cut off, while the
+    columns still share one width and the numbers stay under their names. Each
+    column has seven pixels of air of its own now.
+  * The events box is wider, twelve em instead of ten, so a long date and the
+    name of an event still fit on one row.
+  * The week numbers of the calendar window are gone, with the setting that
+    showed them and the colour that drew them: the window is seven columns of
+    days and nothing in front of them. The week tokens of the panel format are
+    untouched.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Tue, 08 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.13.0) stable; urgency=medium
 
   * Every column of the month is six pixels wider than the box its number needs

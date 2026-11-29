@@ -11,7 +11,7 @@ Description: fully colourable calendar applet for Cinnamon
  Colcal is a Cinnamon panel applet for Linux Mint. Everything it draws can be
  coloured on its own: every date token in the panel format, every separator
  (comma, full stop, dash, slash, colon and other punctuation), and every part
- of the calendar window (week numbers, the events box and the window background).
+ of the calendar window (the events box and the window background).
  Every day number of the window takes the colour of the day piece of the panel
  and every day name the colour of the weekday piece.
  .

@@ -1142,8 +1142,6 @@ check(weekdayNameLabels().every((cell) => cell.reactive === false),
 check(weekdayNameLabels().every((cell) => cell.styleClasses.has("cc-cell")),
     "every name sits in a cell of the same size as a day");
 
-/* A week number is a box of the same size as a day, which is what centres it in
- * its column instead of leaving it at the left edge. */
 check(weekdayNameLabels().length === 7, "the names are still seven after a re-render");
 setPanelFormat( "{weekday-short}, {day} {month-short}");
 applet._renderPopup();
@@ -1182,39 +1180,16 @@ previousButton.click();
 equal(collectDayCells().filter((cell) => cell.style_class.indexOf("cc-selected") !== -1).length, 0,
     "no day is marked after the selection is dropped");
 
-/* Week numbers. */
-applet._settings.setValue("show-week-numbers", true);
+/* There are no week numbers any more: seven columns of days and nothing in
+ * front of them. */
 menuTexts = labelTexts(applet._menuContent);
-check(menuTexts.indexOf("Wk") !== -1, "week number heading is shown");
-check(menuTexts.indexOf("48") !== -1, "week number 48 is shown");
+check(menuTexts.indexOf("Wk") === -1, "no week number heading is drawn");
+check(!("showWeekNumbers" in applet), "the applet keeps no week number setting");
 
-/* The week number keeps its narrow column; the days share the rest. */
-function collectWeekNumberCells() {
-    const cells = [];
-    (function collect(actor) {
-        if (actor.style_class && actor.style_class.indexOf("cc-week-number-cell") !== -1) cells.push(actor);
-        (actor.get_children ? actor.get_children() : []).forEach(collect);
-    })(applet._menuContent);
-    return cells;
-}
-const weekCells = collectWeekNumberCells();
-check(weekCells.length >= 6, "every week of the grid has a week number");
-check(weekCells.every((cell) => cell.styleClasses.has("cc-cell")),
-    "every week number sits in a cell of the same size as a day, so it is centred");
-check(weekCells.every((cell) => cell.reactive === false),
-    "a week number is not something to click");
-
-const weekGrid = findMonthGrid();
-const weekNumberColumns = weekGrid.layout_manager.cells
-    .filter((cell) => cell.child.style_class && cell.child.style_class.indexOf("cc-week-number-cell") !== -1)
-    .map((cell) => cell.column);
-check(weekNumberColumns.every((column) => column === 0),
-    "the week numbers keep the first column");
-const dayColumns = weekGrid.layout_manager.cells
-    .filter((cell) => cell.child.style_class && cell.child.style_class.indexOf("cc-day-cell") !== -1)
-    .map((cell) => cell.column);
-check(dayColumns.every((column) => column >= 1) && dayColumns.every((column) => column <= 7),
-    "the days keep the seven columns to the right of the week numbers");
+const plainGrid = findMonthGrid();
+const usedColumns = plainGrid.layout_manager.cells.map((cell) => cell.column);
+equal(Math.min.apply(null, usedColumns), 0, "the first column of the month holds a day");
+equal(Math.max.apply(null, usedColumns), 6, "the month is seven columns wide");
 
 /* The panel date format list from the settings window. */
 applet._settings.setValue("panel-format-parts", [

@@ -229,9 +229,9 @@ Palettes.ROLES.forEach((role) => {
     check(colour !== null, "the default colour of " + role + " is valid (" + defaultPalette[role] + ")");
 });
 
-let settingPalette = Palettes.resolve({ panelDay: "#123456", weekNumber: "red" });
+let settingPalette = Palettes.resolve({ panelDay: "#123456", events: "red" });
 equal(settingPalette.panelDay, "#123456", "a colour setting is used as it is set");
-equal(settingPalette.weekNumber, "red", "a colour setting can be any value the applet accepts");
+equal(settingPalette.events, "red", "a colour setting can be any value the applet accepts");
 equal(settingPalette.panelText, Palettes.DEFAULTS.panelText,
     "a role that is not in the settings keeps its default");
 

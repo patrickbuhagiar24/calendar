@@ -3,7 +3,7 @@
 A calendar applet for the Cinnamon desktop of Linux Mint where **every part of the date format
 has its own colour, and the calendar window is drawn in those same colours**: the weekday, the
 day, the month and the year of the panel are the weekday names and the day numbers of the grid,
-and the week number, the events box and the window background have a colour of their own.
+and the events box and the window background have a colour of their own.
 
 The project is written in English, packaged as a Debian package and published from a signed APT
 repository, so the applet is installed and updated with `apt` only.
@@ -35,7 +35,7 @@ repository, so the applet is installed and updated with `apt` only.
 - **Nothing is coloured twice.** The window background, its arrows, the events box and the week
   numbers are the only things the window colours on its own.
 - **Every colour is yours to pick.** One colour setting per part of the applet, from the panel
-  text down to the week numbers, and no scheme standing between you and them.
+  text down to the events box, and no scheme standing between you and them.
 - **Build the format with a list, not text.** *Panel date format* in the settings window is a list
   of pieces: add a row, pick a token or a symbol, move the rows with the arrows, delete with the
   minus button, and the panel follows as you go.
@@ -50,9 +50,9 @@ repository, so the applet is installed and updated with `apt` only.
 - **The window speaks the panel language.** The weekday names and every day number of the window
   are drawn in the colours of the weekday and day pieces of the panel, and when the panel holds
   both `{weekday-short}` and `{weekday}`, the fuller `{weekday}` decides the colour of the names.
-- **Uses the locale.** Day and month names come from the system locale, ISO week numbers follow
-  ISO 8601, and the first day of the week can follow the system setting or be forced to Sunday,
-  Monday or Saturday.
+- **Uses the locale.** Day and month names come from the system locale, week tokens of the panel
+  follow ISO 8601, and the first day of the week can follow the system setting or be forced to
+  Sunday, Monday or Saturday.
 - **Fits the panel.** Works in horizontal and vertical panels, with optional icon, font size and
   font weight settings.
 
@@ -176,7 +176,7 @@ that holds it, and there is no "default" colour to fall back on, so what a piece
 always written next to it.
 
 The **calendar window** is coloured in *Calendar window colours*: the window background, the
-arrows, the events box and the week numbers.
+arrows and the events box.
 The day names and the day numbers are not in those groups: they are drawn in the colours of the
 panel. Each group is a list of colour buttons: click one, pick a colour, done.
 
@@ -332,8 +332,9 @@ that date's weekday at the top of the column gets a square one with a small radi
 and the click are one thing without the name looking like another date. Walking to another month drops the selection,
 because the date then belongs to a month that is no longer on screen.
 
-The rows and the columns of the month keep four pixels between them, and every column is six
-pixels wider than its number needs, so the numbers do not touch each other.
+The rows and the columns of the month keep four pixels between them, and every column has seven
+pixels of air of its own. A cell is a minimum rather than a fixed size, so it grows with what
+stands in it: a name like *Mon* is never cut off, and the columns still share one width.
 
 There are no lines in the window: the month is read by the space between its columns and rows, not
 by a frame drawn through it. The events box gets the same air on the left of the window that the
@@ -347,15 +348,14 @@ gap in the middle gives it on the right, and it is wide enough for a date and a 
 | Comma, full stop, dash, slash, colon, other | The separator groups of the panel format |
 | Window background | The whole calendar window |
 | Previous and next arrows | The navigation buttons |
-| Week number text | The ISO week column |
 | Event date / Event name | A row of the events box |
 
 The panel roles have no settings of their own: they are the colours a colour name is compared
 with, the colour a piece keeps when a settings file from an older version names a role, and the
 colour the header of the calendar window falls back to for a token the panel does not use.
 
-The first day of the week, the ISO week column and the size of the window are configured in the
-**Calendar window** section of the settings.
+The first day of the week and the size of the window are configured in the **Calendar window**
+section of the settings.
 
 ## Install a locally built package (still apt)
 

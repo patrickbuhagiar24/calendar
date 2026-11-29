@@ -45,8 +45,8 @@
  * a day is far shorter than a cell, and a box that grew with its text could
  * never line up with the name above it.
  *
- * The padding is the width of a column: a day cell is 1.9em of box and 5px of
- * air, so two numbers never stand closer than five pixels. */
+ * The padding is the width of a column: a day cell is 1.9em of box and 6px of
+ * air, so two numbers never stand closer than six pixels. */
 .cc-month {
     min-width: 196px;
     padding-right: 4px;
@@ -56,7 +56,7 @@
     text-align: center;
     width: 1.9em;
     height: 1.9em;
-    padding: 0 2.5px;
+    padding: 0 3px;
 }
 
 .cc-day-cell {
@@ -75,9 +75,11 @@
     font-weight: bold;
 }
 
-/* A square, not a pill: no radius here, the box is a box. */
+/* A box, not a pill: a small radius takes the point off the corners while the
+ * mark still reads as a square beside the round mark of the date. */
 .cc-weekday-selected {
     background-color: rgba(255, 255, 255, 0.22);
+    border-radius: 4px;
 }
 
 /* The events box on the left of the calendar window. */
@@ -85,10 +87,14 @@
     spacing: 8px;
 }
 
+/* The events box keeps the same air on its left that the gap in the middle of
+ * the window gives it on its right: the 12px of the window plus these 4px make
+ * the 16px that separate the box from the month. */
 .cc-events {
     spacing: 3px;
+    padding-left: 4px;
     padding-right: 8px;
-    min-width: 8em;
+    min-width: 10em;
 }
 
 .cc-events-title {

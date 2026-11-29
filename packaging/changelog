@@ -1,3 +1,15 @@
+cinnamon-applet-colcal (1.21.0) stable; urgency=medium
+
+  * Every printable symbol can now be added to the format: the list used to
+    offer only the sixteen punctuation marks a format tends to need, and now
+    offers all thirty-two, from ! to ~, so a quote, a bracket, an at sign, a
+    hash, a tilde or a brace can be a piece of the panel date.
+  * A brace on its own is drawn as a brace: only text in braces that names a
+    token is read as a token, and a token the applet does not know is drawn the
+    way it was written.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Tue, 15 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.20.0) stable; urgency=medium
 
   * The list no longer offers a piece that is a character and a space written

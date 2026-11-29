@@ -1,3 +1,16 @@
+cinnamon-applet-colcal (1.13.0) stable; urgency=medium
+
+  * Every column of the month is six pixels wider than the box its number needs
+    instead of five, so the numbers stand further apart.
+  * The events box keeps the air the middle of the window has: four pixels of its
+    own on the left, which with the window padding makes sixteen on both sides.
+  * The events box is wider, ten em instead of eight, so a date and the name of
+    an event fit beside each other.
+  * The square mark of the weekday that holds the clicked date takes a small
+    radius, so its corners are not sharp while it still reads as a square.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Mon, 07 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.12.0) stable; urgency=medium
 
   * The Grid lines setting is gone, with the lines it drew and the colour it

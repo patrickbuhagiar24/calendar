@@ -248,7 +248,7 @@ The row is the piece, so everything about one piece is set in one place. Select 
 | Column | What it does |
 | --- | --- |
 | Piece | The token or the symbol itself |
-| Colour | The theme colour, any of the panel colour roles, or one of six custom colours |
+| Colour | The theme colour, any of the panel colour roles, or one of twelve named colours |
 | Size (%) | A percentage of the panel font: `0` keeps it, `60` makes the piece 60 per cent larger |
 | Weight | Theme default, normal, bold or light |
 
@@ -328,14 +328,16 @@ own with the text centred inside it, which is what keeps a number under the name
 of them in the middle of their cell.
 
 A day is a button. Click it and the date is selected: the cell keeps a round mark and the name of
-that date's weekday at the top of the column gets a square one, so the column and the click are one
-thing without the name looking like another date. Walking to another month drops the selection,
+that date's weekday at the top of the column gets a square one with a small radius, so the column
+and the click are one thing without the name looking like another date. Walking to another month drops the selection,
 because the date then belongs to a month that is no longer on screen.
 
-The rows and the columns of the month keep four pixels between them, and every column is five
-pixels wider than its number needs, so the numbers do not touch each other and the window's right
-edge keeps its distance. There are no lines in the window: the month is read by the space between
-its columns and rows, not by a frame drawn through it.
+The rows and the columns of the month keep four pixels between them, and every column is six
+pixels wider than its number needs, so the numbers do not touch each other.
+
+There are no lines in the window: the month is read by the space between its columns and rows, not
+by a frame drawn through it. The events box gets the same air on the left of the window that the
+gap in the middle gives it on the right, and it is wide enough for a date and a name side by side.
 
 ### Colour roles
 

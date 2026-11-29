@@ -23,7 +23,6 @@ function check(condition, message) {
 
 check(typeof Calendar.buildMonth === "function", "calendar.js exports buildMonth");
 check(typeof Calendar.isoWeekNumber === "function", "calendar.js exports isoWeekNumber");
-check(typeof Calendar.parseHolidays === "function", "calendar.js exports parseHolidays");
 check(typeof Calendar.parseFormat === "function", "calendar.js exports parseFormat");
 check(typeof Calendar.parseSegments === "function", "calendar.js exports parseSegments");
 check(typeof Calendar.separatorKind === "function", "calendar.js exports separatorKind");
@@ -46,15 +45,10 @@ check(segments[4].kind === "dot", "a full stop is its own separator");
 check(Calendar.separatorKind("|") === "other", "other punctuation is grouped");
 check(Calendar.separatorKind("a") === null, "letters are plain text");
 
-let weeks = Calendar.buildMonth(2026, 10, 0, [6, 0], []);
+let weeks = Calendar.buildMonth(2026, 10, 0, [6, 0]);
 check(weeks.length === 5, "November 2026 builds five weeks");
 check(weeks[0][0].day === 1, "November 2026 starts on the 1st");
 check(Calendar.isoWeekNumber(new Date(2026, 10, 28)) === 48, "ISO week of 28 November 2026");
-
-let holidays = Calendar.parseHolidays("12-25:Christmas Day\n2026-11-28:Today");
-check(holidays.length === 2, "two holidays parsed");
-check(Calendar.findHoliday(holidays, new Date(2026, 11, 25)).name === "Christmas Day",
-    "recurring holiday found");
 
 let palette = Palettes.resolve({});
 check(palette.dayCell === "#e8eaed", "the default day colour");

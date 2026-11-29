@@ -28,7 +28,6 @@ var ROLES = [
     "panelOtherSeparator",
     "popupBackground",
     "nav",
-    "weekdayHeader",
     "weekdayHeaderBackground",
     "dayCell",
     "weekendCell",
@@ -36,12 +35,10 @@ var ROLES = [
     "otherMonthCell",
     "todayCell",
     "todayBackground",
-    "holidayCell",
-    "holidayBackground",
     "weekNumber",
     "weekNumberBackground",
     "grid",
-    "footer"
+    "events"
 ];
 
 /* Settings key of each role that has a colour setting.
@@ -52,7 +49,6 @@ var ROLES = [
 var CUSTOM_COLOUR_KEYS = {
     popupBackground: "custom-popup-background-colour",
     nav: "custom-nav-colour",
-    weekdayHeader: "custom-weekday-header-colour",
     weekdayHeaderBackground: "custom-weekday-header-background-colour",
     dayCell: "custom-day-cell-colour",
     weekendCell: "custom-weekend-cell-colour",
@@ -60,12 +56,10 @@ var CUSTOM_COLOUR_KEYS = {
     otherMonthCell: "custom-other-month-colour",
     todayCell: "custom-today-colour",
     todayBackground: "custom-today-background-colour",
-    holidayCell: "custom-holiday-colour",
-    holidayBackground: "custom-holiday-background-colour",
     weekNumber: "custom-week-number-colour",
     weekNumberBackground: "custom-week-number-background-colour",
     grid: "custom-grid-colour",
-    footer: "custom-footer-colour"
+    events: "custom-events-colour"
 };
 /* Hour, minute, second and AM/PM default to the time and week colours, so the
  * table above only lists the colours it really needs. */
@@ -96,7 +90,6 @@ var DEFAULTS = withTimeRoles({
     panelOtherSeparator: "#e8eaed",
     popupBackground: "#2b2e31",
     nav: "#9aa0a6",
-    weekdayHeader: "#9aa0a6",
     weekdayHeaderBackground: "#34383c",
     dayCell: "#e8eaed",
     weekendCell: "#ff8a80",
@@ -104,12 +97,10 @@ var DEFAULTS = withTimeRoles({
     otherMonthCell: "#6b7075",
     todayCell: "#ffffff",
     todayBackground: "#3f7a1f",
-    holidayCell: "#ffd166",
-    holidayBackground: "#3b352a",
     weekNumber: "#7f858b",
     weekNumberBackground: "#34383c",
     grid: "#3b3f43",
-    footer: "#9aa0a6"
+    events: "#9aa0a6"
 });
 
 /* Resolve role -> colour from the settings.

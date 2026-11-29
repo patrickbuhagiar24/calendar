@@ -1,3 +1,24 @@
+cinnamon-applet-colcal (1.7.0) stable; urgency=medium
+
+  * The weekday names of the calendar window are drawn in the colour of the
+    weekday piece of the panel, so the row of names at the top of the grid and
+    the weekday in the panel are the same colour.  When the panel holds both
+    {weekday-short} and {weekday}, the fuller {weekday} decides, because the
+    longer token is the one that says the most about the weekday.
+  * The header of the calendar window is always the month and the year of the
+    month being shown, and that month can be walked forward and back: an arrow
+    on each side of the header steps one month, an outer arrow steps one year,
+    so next January and last November are a click away instead of out of reach.
+  * Removed the Header format setting.  The header is the month and the year,
+    drawn with the colours of the panel, so a separate format for it was a
+    second way to say the same thing.
+  * Removed the Holidays setting with everything that hung from it: the holiday
+    list, the holiday colours in the grid, the holiday rows of the events box
+    and the summary line under the calendar.  The events box now shows what a
+    calendar of the desktop hands to it, and says so when there is nothing.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Tue, 01 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.6.0) stable; urgency=medium
 
   * The colour column of the panel date format has no Default any more.  Every

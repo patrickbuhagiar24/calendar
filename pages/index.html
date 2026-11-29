@@ -79,7 +79,7 @@ code { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 /* Calendar preview, drawn with the Mint dark palette of the applet. */
 .calendar {
     width: 100%;
-    max-width: 360px;
+    max-width: 420px;
     margin: 0 auto;
     background: var(--card-soft);
     border-radius: 12px;
@@ -97,6 +97,7 @@ code { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 }
 .cal-head .year { color: var(--muted); font-weight: 400; }
 .cal-nav { color: var(--muted); font-size: 1.1rem; user-select: none; }
+.cal-main { flex: 1; min-width: 0; }
 .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
 .cal-weekdays {
     background: #34383c;
@@ -116,16 +117,19 @@ code { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
 }
 .cal-cell.out { color: #6b7075; }
 .cal-cell.wk { color: var(--red); }
-.cal-cell.holiday { color: var(--yellow); background: #3b352a; }
 .cal-cell.today { color: #fff; background: var(--green); font-weight: 700; }
-.cal-footer {
-    margin-top: 10px;
-    padding-top: 8px;
-    border-top: 1px solid var(--line);
+.cal-window { display: flex; gap: 10px; align-items: stretch; }
+.cal-events {
+    width: 92px;
+    flex: none;
+    border-right: 1px solid var(--line);
+    padding-right: 10px;
+    font-size: 0.7rem;
     color: var(--muted);
-    font-size: 0.72rem;
-    text-align: center;
 }
+.cal-events .title { color: var(--text); font-weight: 600; display: block; margin-bottom: 6px; }
+.cal-events .event { display: block; margin-bottom: 4px; }
+.cal-events .event .date { color: var(--muted); }
 
 .features { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
 @media (max-width: 760px) { .features { grid-template-columns: 1fr; } }
@@ -188,25 +192,38 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
         <h2>What it looks like</h2>
         <div class="calendar">
             <div class="cal-head">
+                <span class="cal-nav">&lt;&lt;</span>
                 <span class="cal-nav">&lt;</span>
                 <span>November <span class="year">2026</span></span>
                 <span class="cal-nav">&gt;</span>
+                <span class="cal-nav">&gt;&gt;</span>
             </div>
+            <div class="cal-window">
+            <div class="cal-events">
+                <span class="title">Events</span>
+                <span class="event"><span class="date">3 Nov</span> Pay the rent</span>
+                <span class="event"><span class="date">11 Nov</span> Remembrance Day</span>
+                <span class="event"><span class="date">25 Nov</span> Dentist</span>
+            </div>
+            <div class="cal-main">
             <div class="cal-weekdays">
                 <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span class="wk">Sat</span><span class="wk">Sun</span>
             </div>
             <div class="cal-grid">
                 <span class="cal-cell out">26</span><span class="cal-cell out">27</span><span class="cal-cell out">28</span><span class="cal-cell out">29</span><span class="cal-cell out">30</span><span class="cal-cell out wk">31</span><span class="cal-cell wk">1</span>
                 <span class="cal-cell">2</span><span class="cal-cell">3</span><span class="cal-cell">4</span><span class="cal-cell">5</span><span class="cal-cell">6</span><span class="cal-cell wk">7</span><span class="cal-cell wk">8</span>
-                <span class="cal-cell">9</span><span class="cal-cell">10</span><span class="cal-cell holiday">11</span><span class="cal-cell">12</span><span class="cal-cell">13</span><span class="cal-cell wk">14</span><span class="cal-cell wk">15</span>
+                <span class="cal-cell">9</span><span class="cal-cell">10</span><span class="cal-cell">11</span><span class="cal-cell">12</span><span class="cal-cell">13</span><span class="cal-cell wk">14</span><span class="cal-cell wk">15</span>
                 <span class="cal-cell">16</span><span class="cal-cell">17</span><span class="cal-cell">18</span><span class="cal-cell">19</span><span class="cal-cell">20</span><span class="cal-cell wk">21</span><span class="cal-cell wk">22</span>
                 <span class="cal-cell">23</span><span class="cal-cell">24</span><span class="cal-cell">25</span><span class="cal-cell">26</span><span class="cal-cell">27</span><span class="cal-cell wk">28</span><span class="cal-cell wk">29</span>
                 <span class="cal-cell">30</span><span class="cal-cell out">1</span><span class="cal-cell out">2</span><span class="cal-cell out">3</span><span class="cal-cell out">4</span><span class="cal-cell out wk">5</span><span class="cal-cell out wk">6</span>
             </div>
-            <div class="cal-footer">Remembrance Day (11 Nov)</div>
+            </div>
+            </div>
         </div>
-        <p style="margin-top:14px">Weekend days, holidays, today and days of other months each use their
-            own colour. The preview above uses the default colours.</p>
+        <p style="margin-top:14px">Weekend days, today and days of other months each use their own
+            colour, and the arrows step a month (<code>&lt;</code> <code>&gt;</code>) or a year
+            (<code>&lt;&lt;</code> <code>&gt;&gt;</code>). The preview above uses the default
+            colours.</p>
     </div>
 </div>
 
@@ -226,8 +243,9 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
     </div>
     <div class="feature">
         <h3>Every day type has its own colour</h3>
-        <p>Weekend days, days of other months, today, holidays, week numbers, grid lines and the
-            window background all have their own colour setting.</p>
+        <p>Weekend days, days of other months, today, week numbers, grid lines and the window
+            background all have their own colour setting, and the weekday names follow the weekday
+            piece of the panel.</p>
     </div>
     <div class="feature">
         <h3>Build the format with buttons</h3>
@@ -242,13 +260,13 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
     <div class="feature">
         <h3>An events box</h3>
         <p>The calendar window lists the events of the visible month in a box on the left, each with
-            its date and name.</p>
+            its date and name. The box stays empty until a calendar of the desktop provides events.</p>
     </div>
     <div class="feature">
-        <h3>Holidays from a simple list</h3>
-        <p>Add entries such as <code>12-25:Christmas Day</code> or
-            <code>2026-08-17:Independence Day</code> and they are highlighted in the grid and listed
-            in the footer.</p>
+        <h3>Months and years, forward and back</h3>
+        <p>The header is always the month and the year of the month being shown, and both can be
+            changed: an inner arrow steps a month, an outer arrow steps a year, so next January or
+            last November is one click away.</p>
     </div>
     <div class="feature">
         <h3>No scheme in the way</h3>

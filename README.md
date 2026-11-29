@@ -2,8 +2,8 @@
 
 A calendar applet for the Cinnamon desktop of Linux Mint where **every part of the date format
 and every part of the calendar window has its own colour**: weekday, day, month, year, week
-number, time, weekend days, days of other months, today, holidays, the week number column, the
-grid lines and the window background.
+number, time, weekend days, days of other months, today, the week number column, the grid lines
+and the window background.
 
 The project is written in English, packaged as a Debian package and published from a signed APT
 repository, so the applet is installed and updated with `apt` only.
@@ -23,8 +23,8 @@ repository, so the applet is installed and updated with `apt` only.
   its colour, its size and its weight together, so `{weekday-short}` can stay small and grey while
   `{day}` is big and bold, and a comma can borrow any colour of the panel.
 - **Every day type can be coloured separately.** Weekend days (and their background), days of the
-  previous and next month, today (text and background), holidays (text and background), the week
-  number column and the grid lines all have their own setting.
+  previous and next month, today (text and background), the week number column and the grid lines
+  all have their own setting.
 - **Every colour is yours to pick.** One colour setting per part of the applet, from the panel
   text down to the grid lines, and no scheme standing between you and them.
 - **Build the format with a list, not text.** *Panel date format* in the settings window is a list
@@ -33,10 +33,14 @@ repository, so the applet is installed and updated with `apt` only.
 - **Panel text position.** The panel date can sit on the left, in the middle or on the right of
   the applet, which lines up the rows of a two row format.
 - **An events box.** The calendar window lists the events of the visible month in a box on the
-  left, with their date and name.
-- **Holidays from a plain text list.** `12-25:Christmas Day` repeats every year,
-  `2026-08-17:Independence Day` happens once. Holidays are coloured in the grid and listed under
-  the calendar.
+  left, with their date and name. The box is empty until a calendar of the desktop provides
+  events.
+- **Walk through months and years.** The window header is the month and the year of the month
+  being shown, with two arrows on each side: the inner one steps a month, the outer one steps a
+  year, so next January and last November are as close as the current month.
+- **The window speaks the panel language.** The weekday names of the window are drawn in the
+  colour of the weekday piece of the panel, and when the panel holds both `{weekday-short}` and
+  `{weekday}`, the fuller `{weekday}` decides the colour.
 - **Uses the locale.** Day and month names come from the system locale, ISO week numbers follow
   ISO 8601, and the first day of the week can follow the system setting or be forced to Sunday,
   Monday or Saturday.
@@ -164,8 +168,8 @@ always written next to it.
 
 The **calendar window** is coloured in two groups, *Calendar window colours* and *Day grid
 colours*: the window background, the header, the arrows, the weekday headings, today, weekends,
-holidays, the week numbers and the grid lines. Each group is a list of colour buttons: click one,
-pick a colour, done.
+the week numbers and the grid lines. Each group is a list of colour buttons: click one, pick a
+colour, done.
 
 ### Panel formats
 
@@ -292,11 +296,14 @@ and a weight. Rows that share a colour can still differ in font, so this is vali
 The panel wide *Panel font size* and *Panel font weight* settings still apply to everything that
 does not override them.
 
-The calendar header has its own small format: `{month} {year}`, `{month-short} {year-2}`, and so
-on. The header is drawn with the colours of the panel: a token that the panel format holds uses the
-colour of that row, so `{month}` in the header takes the colour of the `{month-short}` row when
-that is the one the panel has, and the words around it take the colour of the plain text of the
-panel.
+The calendar window follows the panel. Its header is always `{month} {year}`, drawn with the
+colours of the panel: a token that the panel format holds uses the colour of that row, so `{month}`
+in the header takes the colour of the `{month-short}` row when that is the one the panel has, and
+the words around it take the colour of the plain text of the panel. The weekday names of the
+window take the colour of the weekday piece of the panel, and the fuller token wins: on a panel
+that holds both `{weekday-short}` and `{weekday}`, `{weekday}` decides the colour of every name.
+The month being shown can be changed with the arrows on both sides of the header, one month at a
+time, and with the outer arrows, one year at a time.
 
 ### Colour roles
 
@@ -304,42 +311,23 @@ panel.
 | --- | --- |
 | Plain text | Words and spaces in the panel format |
 | Comma, full stop, dash, slash, colon, other | The separator groups of the panel format |
-
-The panel roles have no settings of their own: they are the colours a colour name is compared
-with, the colour a piece keeps when a settings file from an older version names a role, and the
-colour the header of the calendar window falls back to for a token the panel does not use.
 | Window background | The whole calendar window |
 | Previous and next arrows | The navigation buttons |
-| Weekday headings (+ background) | The `Mon` to `Sun` row |
+| Weekday heading background | The row of `Mon` to `Sun`; the names themselves are drawn in the weekday colour of the panel |
 | Days of this month | Normal day numbers |
 | Weekend days (+ background) | Days that count as weekend |
 | Days of other months | Leading and trailing days |
 | Today text / Today background | The current day |
-| Holiday text / Holiday background | Holidays from the holiday list |
 | Week number text / background | The ISO week column |
 | Grid lines | Separators and the outline of the header |
-| Footer | The dates in the events box and the holiday summary line |
+| Event date / Event name | A row of the events box |
+
+The panel roles have no settings of their own: they are the colours a colour name is compared
+with, the colour a piece keeps when a settings file from an older version names a role, and the
+colour the header of the calendar window falls back to for a token the panel does not use.
 
 Weekend days, the first day of the week and the ISO week column are configured in the
 **Calendar window** section of the settings.
-
-### Holidays
-
-The *Holidays* setting takes one entry per line (commas and semicolons work too):
-
-```text
-12-25:Christmas Day
-01-01:New Year
-2026-08-17:Independence Day
-```
-
-- `MM-DD` entries repeat every year.
-- `YYYY-MM-DD` entries happen once.
-- The name after the colon is optional; it is used in the events box and in the summary line under
-  the calendar.
-
-Holiday colours are applied on top of weekend and other-month colours, but today always keeps its
-own colour so the current day stays visible.
 
 ## Install a locally built package (still apt)
 
@@ -395,14 +383,14 @@ See [docs/PACKAGING.md](docs/PACKAGING.md) for the publishing pipeline and the G
 ## Development and tests
 
 ```bash
-node tests/logic.test.js         # date math, holidays, colour parsing, palettes
+node tests/logic.test.js         # date math, colour parsing, palettes
 node tests/applet.smoke.test.js  # runs applet.js against a fake Cinnamon runtime
 python3 tests/validate-applet.py # settings/metadata/palette consistency, JS syntax, English only
 gjs tests/gjs-import.test.js     # loads the modules the way Cinnamon does (needs gjs)
 ```
 
 The smoke test exercises the real `applet.js` with a small fake of `St`, `GLib`, the applet base
-class and the settings backend, so panel formats, palette changes, navigation, holidays and
+class and the settings backend, so panel formats, palette changes, navigation and
 teardown are all covered without a running desktop. `tests/gjs-import.test.js` runs under `gjs`
 and checks the module exports and `GLib` formatting in the same interpreter Cinnamon uses.
 

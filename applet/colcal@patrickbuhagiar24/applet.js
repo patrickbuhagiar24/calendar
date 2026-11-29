@@ -771,8 +771,7 @@ class ColcalApplet extends Applet.Applet {
             x_expand: true
         });
         calendar.add(this._buildHeader(), { x_expand: true });
-        calendar.add(this._buildWeekdayRow(), { x_expand: true });
-        calendar.add(this._buildGrid(weeks, today), { x_expand: true });
+        calendar.add(this._buildCalendar(weeks, today), { x_expand: true });
 
         body.add(calendar, { x_expand: true, y_fill: true });
         this._menuContent.add(body, { x_expand: true });
@@ -957,89 +956,101 @@ class ColcalApplet extends Applet.Applet {
         }
     }
 
-    _buildWeekdayRow() {
+    /* The calendar: the row of day names and the weeks under it.
+     *
+     * One Clutter.GridLayout with homogeneous columns and rows, because equal
+     * columns are the only way a number can sit under the name above it: a box
+     * layout gives every cell its own text width plus an equal share of what is
+     * left, so a one digit day and a two digit day end up in columns of
+     * different widths and the two halves of the window drift apart.
+     *
+     * A day that belongs to another month is left out.  Its cell keeps its
+     * place, so the days of the month stay under their weekdays, but the cell
+     * is empty: the month shows the days the month really has. */
+    _buildCalendar(weeks, today) {
         let palette = this._palette;
-        let row = new St.BoxLayout({
-            vertical: false,
-            style_class: "cc-weekdays",
+        let columns = this.showWeekNumbers ? 8 : 7;
+        let layout = new Clutter.GridLayout({
+            column_homogeneous: true,
+            row_homogeneous: true
+        });
+        let grid = new St.Widget({
+            style_class: "cc-month",
+            layout_manager: layout,
             x_expand: true
         });
 
-        let styles = [];
+        /* The band behind the names and the line behind every week are widgets
+         * of their own, attached first, so they run under the empty cells too
+         * and stay behind what the cells say. */
+        let bandStyles = [];
         if (palette.weekdayHeaderBackground) {
-            styles.push("background-color: " + palette.weekdayHeaderBackground);
+            bandStyles.push("background-color: " + palette.weekdayHeaderBackground);
         }
-        if (palette.grid) styles.push("border-bottom: 1px solid " + palette.grid);
-        if (styles.length) row.set_style(styles.join("; "));
+        if (palette.grid) bandStyles.push("border-bottom: 1px solid " + palette.grid);
+        layout.attach(new St.Widget({
+            style_class: "cc-heading-band",
+            style: bandStyles.join("; ")
+        }), 0, 0, columns, 1);
 
+        let first = 0;
         if (this.showWeekNumbers) {
-            row.add(this._makeCell("Wk", {
+            layout.attach(this._makeCell("Wk", {
                 colour: palette.weekNumber,
                 background: palette.weekNumberBackground,
                 cellClass: "cc-cell cc-week-number-cell",
                 extraStyle: palette.grid ? "border-right: 1px solid " + palette.grid + ";" : ""
-            }), { y_fill: true });
+            }), 0, 0, 1, 1);
+            first = 1;
         }
 
         /* The names of the days are coloured like the weekday piece of the
          * panel, so the two never disagree. */
         let nameColour = this._panelRoleColour("panelWeekday");
-
         let weekStart = this._weekStartIndex();
         for (let i = 0; i < 7; i++) {
             let weekday = (weekStart + i) % 7;
-            row.add(this._makeCell(this._weekdayName(weekday), {
+            layout.attach(this._makeCell(this._weekdayName(weekday), {
                 colour: nameColour,
                 cellClass: "cc-cell cc-weekday-cell"
-            }), { x_expand: true, y_fill: true });
+            }), first + i, 0, 1, 1);
         }
 
-        return row;
-    }
-
-    _buildGrid(weeks, today) {
-        let palette = this._palette;
-        let container = new St.BoxLayout({
-            vertical: true,
-            style_class: "cc-grid",
-            x_expand: true
-        });
-
         for (let w = 0; w < weeks.length; w++) {
-            let week = weeks[w];
-            let row = new St.BoxLayout({
-                vertical: false,
-                style_class: "cc-week",
-                x_expand: true
-            });
+            let row = w + 1;
 
+            let lineStyles = [];
             if (palette.grid && w < weeks.length - 1) {
-                row.set_style("border-bottom: 1px solid " + palette.grid + ";");
+                lineStyles.push("border-bottom: 1px solid " + palette.grid);
             }
+            layout.attach(new St.Widget({
+                style_class: "cc-week-line",
+                style: lineStyles.join("; ")
+            }), 0, row, columns, 1);
 
             if (this.showWeekNumbers) {
-                row.add(this._makeCell(Calendar.pad2(week[0].weekNumber), {
+                layout.attach(this._makeCell(Calendar.pad2(weeks[w][0].weekNumber), {
                     colour: palette.weekNumber,
                     background: palette.weekNumberBackground,
                     cellClass: "cc-cell cc-week-number-cell",
                     extraStyle: palette.grid ? "border-right: 1px solid " + palette.grid + ";" : ""
-                }), { y_fill: true });
+                }), 0, row, 1, 1);
             }
 
             for (let d = 0; d < 7; d++) {
-                row.add(this._buildDayCell(week[d], today), { x_expand: true, y_fill: true });
+                let day = weeks[w][d];
+                if (!day.inMonth) continue;
+                layout.attach(this._buildDayCell(day, today), first + d, row, 1, 1);
             }
-
-            container.add(row, { x_expand: true });
         }
 
-        return container;
+        return grid;
     }
 
-    /* Every day number, in this month or another one, weekend or not, is drawn
-     * in the colour of the day piece of the panel: the grid and the panel say
-     * the same thing in the same colour.  The day of today keeps the only mark
-     * a colourless grid can give it, the weight of its number. */
+    /* One day of the month.  Its number is drawn in the colour of the day piece
+     * of the panel, so the grid and the panel say the same thing in the same
+     * colour, and the day of today keeps the only mark a colourless grid can
+     * give it: the weight of its number. */
     _buildDayCell(day, today) {
         let isToday = Calendar.sameDay(day.date, today);
 
@@ -1058,6 +1069,7 @@ class ColcalApplet extends Applet.Applet {
         return new St.Bin({
             style_class: cellClass,
             x_expand: true,
+            y_expand: true,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
             child: label
@@ -1083,6 +1095,8 @@ class ColcalApplet extends Applet.Applet {
         return new St.Bin({
             style_class: options.cellClass || "cc-cell",
             style: styles.join("; "),
+            x_expand: true,
+            y_expand: true,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
             child: label

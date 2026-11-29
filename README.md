@@ -244,11 +244,12 @@ from the rows as you go, and an empty list falls back to the default format abov
 
 The pieces are added in order, so `{day}`, `,`, ` `, `{month}` gives `{day}, {month}`: a comma is a
 comma and a space is a piece of its own, so nothing is ever a character and a space written together.
-A single symbol in the list is shown as itself - `,`, `.`, `-`, `/`, `:` - and not by a name, so a
-row of the list reads the way the panel does. The two pieces that have no character of their own keep
-a name, *space* and *newline*, because both are invisible; a format saved by an older version with a
-comma and a space written together is read as those two pieces, and the space becomes a row of its
-own.
+A single symbol in the list is shown as itself - `,`, `.`, `-`, `/`, `:`, `#`, `@`, `~` - and not by
+a name, so a row of the list reads the way the panel does. Every printable symbol is there, the
+braces `{` `}` included: a brace on its own has nothing to close, so it is drawn as a brace. The two
+pieces that have no character of their own keep a name, *space* and *newline*, because both are
+invisible; a format saved by an older version with a comma and a space written together is read as
+those two pieces, and the space becomes a row of its own.
 
 The row is the piece, so everything about one piece is set in one place. Select a row, press
 **Edit**, and the dialog shows the piece and the three things it carries:

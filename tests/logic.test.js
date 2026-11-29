@@ -385,6 +385,14 @@ equal(pieceOptions["newline"], "{newline}", "a line break is named, because a br
     check(Object.values(pieceOptions).indexOf(value) === -1,
         "no piece is the text " + JSON.stringify(value));
 });
+/* Every symbol there is can be added, not only the ones a format happens to
+ * use: the list is the alphabet of a format. */
+const everySymbol = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
+Array.from(everySymbol).forEach((symbol) => {
+    equal(pieceOptions[symbol], symbol,
+        "the list offers the symbol " + JSON.stringify(symbol) + " as itself");
+});
+
 /* Two pieces that look the same in a drop down read as duplicates, so a name
  * that hides a space never sits next to the character it hides. */
 const labels = Object.keys(pieceOptions);

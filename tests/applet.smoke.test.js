@@ -706,6 +706,18 @@ equal(labelTexts(applet.actor).join(""), "{nonsense}", "unknown tokens render li
 setPanelFormat("{weekday-short}, {day} {month-short}");
 equal(labelTexts(applet.actor).join(""), "Sat, 28 Nov", "format can be changed back");
 
+/* Every symbol of the list draws itself and nothing else, braces included. */
+const symbolOptions = SCHEMA["panel-format-parts"].columns[0].options;
+const symbols = Object.keys(symbolOptions).filter(
+    (label) => label.length === 1 && label !== " " && !/[A-Za-z0-9]/.test(label));
+equal(symbols.length, 32, "the list offers every printable symbol");
+symbols.forEach((symbol) => {
+    setPanelRows([{ piece: symbolOptions[symbol], colour: "", size: "", weight: "" }]);
+    equal(labelTexts(applet.actor).join(""), symbol,
+        "the panel draws the symbol " + JSON.stringify(symbol) + " as itself");
+});
+setPanelFormat("{weekday-short}, {day} {month-short}");
+
 /* The pieces that draw nothing carry no look at all, and the list is written
  * back when a row tries to give them one. */
 setPanelRows([

@@ -29,4 +29,5 @@ Description: fully colourable calendar applet for Cinnamon
  The calendar window walks through months and years: the header is always the
  month and the year of the month being shown, and an arrow on each side steps a
  month while an outer arrow steps a year.  The month shows its own days only:
- the cells of the month before and after stay empty.
+ the cells of the month before and after stay empty.  A day can be clicked, and
+ the name of its weekday is marked with it.

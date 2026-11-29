@@ -117,6 +117,8 @@ code { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
     border-radius: 6px;
 }
 .cal-cell.today { color: #fff; font-weight: 700; }
+.cal-cell.selected { background: rgba(255, 255, 255, 0.22); border-radius: 9999px; font-weight: 700; }
+.cal-weekdays .marked { color: var(--text); font-weight: 700; }
 .cal-window { display: flex; gap: 10px; align-items: stretch; }
 .cal-events {
     width: 92px;
@@ -206,12 +208,12 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
             </div>
             <div class="cal-main">
             <div class="cal-weekdays">
-                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                <span>Mon</span><span>Tue</span><span class="marked">Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
             </div>
             <div class="cal-grid">
                 <span class="cal-cell"></span><span class="cal-cell"></span><span class="cal-cell"></span><span class="cal-cell"></span><span class="cal-cell"></span><span class="cal-cell"></span><span class="cal-cell">1</span>
                 <span class="cal-cell">2</span><span class="cal-cell">3</span><span class="cal-cell">4</span><span class="cal-cell">5</span><span class="cal-cell">6</span><span class="cal-cell">7</span><span class="cal-cell">8</span>
-                <span class="cal-cell">9</span><span class="cal-cell">10</span><span class="cal-cell">11</span><span class="cal-cell">12</span><span class="cal-cell">13</span><span class="cal-cell">14</span><span class="cal-cell">15</span>
+                <span class="cal-cell">9</span><span class="cal-cell">10</span><span class="cal-cell selected">11</span><span class="cal-cell">12</span><span class="cal-cell">13</span><span class="cal-cell">14</span><span class="cal-cell">15</span>
                 <span class="cal-cell">16</span><span class="cal-cell">17</span><span class="cal-cell">18</span><span class="cal-cell">19</span><span class="cal-cell">20</span><span class="cal-cell">21</span><span class="cal-cell">22</span>
                 <span class="cal-cell">23</span><span class="cal-cell">24</span><span class="cal-cell">25</span><span class="cal-cell">26</span><span class="cal-cell">27</span><span class="cal-cell today">28</span><span class="cal-cell">29</span>
                 <span class="cal-cell">30</span><span class="cal-cell"></span><span class="cal-cell"></span><span class="cal-cell"></span><span class="cal-cell"></span><span class="cal-cell"></span><span class="cal-cell"></span>
@@ -221,9 +223,10 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
         </div>
         <p style="margin-top:14px">Every day number is drawn in the colour of the day piece of the
             panel and every day name in the colour of the weekday piece; both sit in one grid of
-            equal columns, so a number stands under its name. The month shows its own days only:
-            the cells before the first day and after the last one stay empty. The arrows step a
-            month (<code>&lt;</code> <code>&gt;</code>) or a year
+            equal columns, each in a cell of its own size, so a number stands under its name and
+            sits in the middle. The month shows its own days only: the cells before the first day
+            and after the last one stay empty. Click a date and the name of its weekday is marked.
+            The arrows step a month (<code>&lt;</code> <code>&gt;</code>) or a year
             (<code>&lt;&lt;</code> <code>&gt;&gt;</code>). The preview above uses the default
             colours.</p>
     </div>
@@ -247,8 +250,9 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
         <h3>The grid speaks the panel</h3>
         <p>Every day number of the window is drawn in the colour of the <code>{day}</code> piece of
             the panel, and every day name in the colour of <code>{weekday}</code>. Names and
-            numbers share one grid of equal columns and are centred in their cell, and the month
-            shows its own days only. The week numbers, the grid lines and the window background
+            numbers share one grid of equal columns, each in a cell of its own size with the text
+            centred in it, and the month shows its own days only. Click a date and the name of its
+            weekday is marked with it. The week numbers, the grid lines and the window background
             have a colour setting of their own.</p>
     </div>
     <div class="feature">

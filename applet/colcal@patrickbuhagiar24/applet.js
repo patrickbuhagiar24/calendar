@@ -958,11 +958,11 @@ class ColcalApplet extends Applet.Applet {
 
     /* The calendar: the row of day names and the weeks under it.
      *
-     * One Clutter.GridLayout with homogeneous columns and rows, because equal
-     * columns are the only way a number can sit under the name above it: a box
-     * layout gives every cell its own text width plus an equal share of what is
-     * left, so a one digit day and a two digit day end up in columns of
-     * different widths and the two halves of the window drift apart.
+     * One Clutter.GridLayout with homogeneous columns and rows.  Equal columns
+     * are the only way a number can sit under the name above it, and a fixed
+     * size per cell is the only way the text can sit in the middle of it: the
+     * width and the height of a cell come from the stylesheet, and the text is
+     * centred inside that box, the way the calendar of Cinnamon itself does it.
      *
      * A day that belongs to another month is left out.  Its cell keeps its
      * place, so the days of the month stay under their weekdays, but the cell
@@ -980,60 +980,54 @@ class ColcalApplet extends Applet.Applet {
             x_expand: true
         });
 
-        /* The band behind the names and the line behind every week are widgets
-         * of their own, attached first, so they run under the empty cells too
-         * and stay behind what the cells say. */
-        let bandStyles = [];
-        if (palette.weekdayHeaderBackground) {
-            bandStyles.push("background-color: " + palette.weekdayHeaderBackground);
-        }
-        if (palette.grid) bandStyles.push("border-bottom: 1px solid " + palette.grid);
+        /* The line under the names and the line under every week are widgets of
+         * their own, attached first, so they run under the empty cells too and
+         * stay behind what the cells say. */
         layout.attach(new St.Widget({
-            style_class: "cc-heading-band",
-            style: bandStyles.join("; ")
+            style_class: "cc-heading-line",
+            style: palette.grid ? "border-bottom: 1px solid " + palette.grid : ""
         }), 0, 0, columns, 1);
 
         let first = 0;
         if (this.showWeekNumbers) {
-            layout.attach(this._makeCell("Wk", {
+            layout.attach(this._calendarLabel("Wk", {
                 colour: palette.weekNumber,
-                background: palette.weekNumberBackground,
-                cellClass: "cc-cell cc-week-number-cell",
-                extraStyle: palette.grid ? "border-right: 1px solid " + palette.grid + ";" : ""
+                cellClass: "cc-cell cc-week-number-cell"
             }), 0, 0, 1, 1);
             first = 1;
         }
 
         /* The names of the days are coloured like the weekday piece of the
-         * panel, so the two never disagree. */
+         * panel, and the name of the day that holds the selected date is marked,
+         * so a click on a number says which column it belongs to. */
         let nameColour = this._panelRoleColour("panelWeekday");
+        let selectedWeekday = this._selectedWeekday();
         let weekStart = this._weekStartIndex();
         for (let i = 0; i < 7; i++) {
             let weekday = (weekStart + i) % 7;
-            layout.attach(this._makeCell(this._weekdayName(weekday), {
+            let cellClass = "cc-cell cc-weekday-cell";
+            if (selectedWeekday === weekday) cellClass += " cc-weekday-selected";
+
+            layout.attach(this._calendarLabel(this._weekdayName(weekday), {
                 colour: nameColour,
-                cellClass: "cc-cell cc-weekday-cell"
+                cellClass: cellClass
             }), first + i, 0, 1, 1);
         }
 
         for (let w = 0; w < weeks.length; w++) {
             let row = w + 1;
 
-            let lineStyles = [];
-            if (palette.grid && w < weeks.length - 1) {
-                lineStyles.push("border-bottom: 1px solid " + palette.grid);
-            }
             layout.attach(new St.Widget({
                 style_class: "cc-week-line",
-                style: lineStyles.join("; ")
+                style: palette.grid && w < weeks.length - 1
+                    ? "border-bottom: 1px solid " + palette.grid
+                    : ""
             }), 0, row, columns, 1);
 
             if (this.showWeekNumbers) {
-                layout.attach(this._makeCell(Calendar.pad2(weeks[w][0].weekNumber), {
+                layout.attach(this._calendarLabel(Calendar.pad2(weeks[w][0].weekNumber), {
                     colour: palette.weekNumber,
-                    background: palette.weekNumberBackground,
-                    cellClass: "cc-cell cc-week-number-cell",
-                    extraStyle: palette.grid ? "border-right: 1px solid " + palette.grid + ";" : ""
+                    cellClass: "cc-cell cc-week-number-cell"
                 }), 0, row, 1, 1);
             }
 
@@ -1047,60 +1041,62 @@ class ColcalApplet extends Applet.Applet {
         return grid;
     }
 
-    /* One day of the month.  Its number is drawn in the colour of the day piece
-     * of the panel, so the grid and the panel say the same thing in the same
-     * colour, and the day of today keeps the only mark a colourless grid can
-     * give it: the weight of its number. */
+    /* The day of the month, as something that can be clicked.
+     *
+     * The number is the label of the button, so the stylesheet centres it in a
+     * cell of a fixed size, and a click selects the date: the day keeps the mark
+     * and the name of its weekday is marked with it.  Its colour is the colour
+     * of the day piece of the panel, so the grid and the panel say the same
+     * thing in the same colour; the day of today keeps the weight of its
+     * number, the only mark a colourless grid can give it. */
     _buildDayCell(day, today) {
         let isToday = Calendar.sameDay(day.date, today);
+        let isSelected = this._selectedKey === Calendar.dateKey(day.date);
+
+        let styles = [];
+        let colour = this._panelRoleColour("panelDay");
+        if (colour) styles.push("color: " + colour);
+        if (isToday) styles.push("font-weight: bold");
 
         let cellClass = "cc-cell cc-day-cell";
         if (isToday) cellClass += " cc-today";
+        if (isSelected) cellClass += " cc-selected";
 
-        let colour = this._panelRoleColour("panelDay");
-        let label = new St.Label({
-            text: String(day.day),
-            style_class: "cc-cell-label",
-            style: colour ? "color: " + colour + ";" : "",
-            x_align: Clutter.ActorAlign.CENTER,
-            x_expand: true
+        let button = new St.Button({
+            label: String(day.day),
+            style_class: cellClass,
+            style: styles.join("; "),
+            can_focus: true,
+            track_hover: true
         });
 
-        return new St.Bin({
-            style_class: cellClass,
-            x_expand: true,
-            y_expand: true,
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
-            child: label
+        button.connect("clicked", () => this._selectDay(day));
+
+        return button;
+    }
+
+    /* A cell that is not a button: a day name or a week number. */
+    _calendarLabel(text, options) {
+        return new St.Label({
+            text: text,
+            style_class: options.cellClass || "cc-cell",
+            style: options.colour ? "color: " + options.colour + ";" : ""
         });
     }
 
-    /* A cell of the week number column or of the row of day names: the label
-     * fills the cell so its text sits in the middle of the cell, whatever the
-     * width the week happens to give it. */
-    _makeCell(text, options) {
-        let label = new St.Label({
-            text: text,
-            style_class: "cc-cell-label",
-            style: options.colour ? "color: " + options.colour + ";" : "",
-            x_align: Clutter.ActorAlign.CENTER,
-            x_expand: true
-        });
+    /* The date that was clicked last, and the weekday it falls on. */
+    _selectedWeekday() {
+        if (!this._selectedKey) return null;
 
-        let styles = [];
-        if (options.background) styles.push("background-color: " + options.background);
-        if (options.extraStyle) styles.push(options.extraStyle);
+        let parts = String(this._selectedKey).split("-");
+        if (parts.length !== 3) return null;
 
-        return new St.Bin({
-            style_class: options.cellClass || "cc-cell",
-            style: styles.join("; "),
-            x_expand: true,
-            y_expand: true,
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
-            child: label
-        });
+        return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getDay();
+    }
+
+    _selectDay(day) {
+        this._selectedKey = Calendar.dateKey(day.date);
+        this._renderPopup();
     }
 
     /* ------------------------------------------------------------------ dates */
@@ -1133,6 +1129,7 @@ class ColcalApplet extends Applet.Applet {
     _shiftMonth(delta) {
         let view = this._viewMonth || this._today();
         this._viewMonth = new Date(view.getFullYear(), view.getMonth() + delta, 1);
+        this._selectedKey = null;
         this._renderPopup();
     }
 

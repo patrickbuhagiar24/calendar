@@ -1,3 +1,21 @@
+cinnamon-applet-colcal (1.10.0) stable; urgency=medium
+
+  * The day names and the day numbers are centred for real this time.  A cell
+    no longer grows with the text it holds: it has a width and a height from
+    the stylesheet and draws its text in the middle of that box, which is how
+    the calendar of Cinnamon itself does it.  The row of names and the weeks
+    stay one grid of equal columns, so a number still stands under its name.
+  * Every day number is a button.  Click a date and it is selected, and the
+    name of its weekday at the top of the column is drawn bold with it, so the
+    column and the clicked date are one thing.  Walking to another month drops
+    the selection, because the date then belongs to a month that is not shown.
+  * Removed Weekday heading background and Week number background: two bands
+    of colour that the names and the week numbers no longer had a use for.
+    The week number keeps its colour, and the line under the names keeps the
+    colour of the grid.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Fri, 04 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.9.0) stable; urgency=medium
 
   * The day names and the day numbers now sit in the middle of their cell and

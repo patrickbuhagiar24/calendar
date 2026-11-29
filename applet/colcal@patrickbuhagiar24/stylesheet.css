@@ -43,28 +43,23 @@
 /* The month is one grid of equal columns.  A cell has a size of its own and
  * centres what it says inside that box, names and numbers alike: the number of
  * a day is far shorter than a cell, and a box that grew with its text could
- * never line up with the name above it. */
+ * never line up with the name above it.
+ *
+ * The padding is the width of a column: a day cell is 1.9em of box and 5px of
+ * air, so two numbers never stand closer than five pixels. */
 .cc-month {
     min-width: 196px;
-}
-
-/* A separator of the window: one pixel of the grid colour, across or down. */
-.cc-line-h {
-    height: 1px;
-}
-
-.cc-line-v {
-    width: 1px;
+    padding-right: 4px;
 }
 
 .cc-cell {
     text-align: center;
     width: 1.9em;
     height: 1.9em;
+    padding: 0 2.5px;
 }
 
-.cc-day-cell,
-.cc-weekday-cell {
+.cc-day-cell {
     border-radius: 9999px;
 }
 
@@ -72,13 +67,15 @@
     background-color: rgba(255, 255, 255, 0.12);
 }
 
-/* The day that was clicked, and the name of its weekday: the same round box, so
- * the number and the column it belongs to look like one thing. */
+/* The day that was clicked keeps a round mark; the name of its weekday gets a
+ * square one, so the number and the column it belongs to still read as one
+ * thing without the name looking like another date. */
 .cc-selected {
     background-color: rgba(255, 255, 255, 0.22);
     font-weight: bold;
 }
 
+/* A square, not a pill: no radius here, the box is a box. */
 .cc-weekday-selected {
     background-color: rgba(255, 255, 255, 0.22);
 }

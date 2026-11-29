@@ -769,7 +769,6 @@ class ColcalApplet extends Applet.Applet {
             x_expand: true
         });
         body.add(this._buildEvents(), { y_fill: true });
-        body.add(this._gridLine(true), { y_fill: true });
 
         let calendar = new St.BoxLayout({
             vertical: true,
@@ -777,7 +776,6 @@ class ColcalApplet extends Applet.Applet {
             x_expand: true
         });
         calendar.add(this._buildHeader(), { x_expand: true });
-        calendar.add(this._gridLine(), { x_expand: true });
         calendar.add(this._buildCalendar(weeks, today), { x_expand: true });
 
         body.add(calendar, { x_expand: true, y_fill: true });
@@ -957,11 +955,12 @@ class ColcalApplet extends Applet.Applet {
 
     /* The calendar: the row of day names and the weeks under it.
      *
-     * One Clutter.GridLayout with homogeneous columns and rows.  Equal columns
-     * are the only way a number can sit under the name above it, and a fixed
-     * size per cell is the only way the text can sit in the middle of it: the
-     * width and the height of a cell come from the stylesheet, and the text is
-     * centred inside that box, the way the calendar of Cinnamon itself does it.
+     * One Clutter.GridLayout with homogeneous columns, a few pixels between the
+     * rows and the columns.  Equal columns are the only way a number can sit
+     * under the name above it, and a fixed size per cell is the only way the
+     * text can sit in the middle of it: the width and the height of a cell come
+     * from the stylesheet, and the text is centred inside that box, the way the
+     * calendar of Cinnamon itself does it.
      *
      * A day that belongs to another month is left out.  Its cell keeps its
      * place, so the days of the month stay under their weekdays, but the cell
@@ -980,14 +979,9 @@ class ColcalApplet extends Applet.Applet {
             x_expand: true
         });
 
-        /* The lines are rows of their own, a solid strip one pixel high, so a
-         * line is a line whatever the theme does with borders.  They run the
-         * whole width, empty cells included. */
-        layout.attach(this._gridLine(), 0, 1, columns, 1);
-
         let first = 0;
         if (this.showWeekNumbers) {
-            layout.attach(this._calendarLabel("Wk", {
+            layout.attach(this._nameCell("Wk", {
                 colour: palette.weekNumber,
                 cellClass: "cc-cell cc-week-number-cell"
             }), 0, 0, 1, 1);
@@ -1005,17 +999,17 @@ class ColcalApplet extends Applet.Applet {
             let cellClass = "cc-cell cc-weekday-cell";
             if (selectedWeekday === weekday) cellClass += " cc-weekday-selected";
 
-            layout.attach(this._calendarLabel(this._weekdayName(weekday), {
+            layout.attach(this._nameCell(this._weekdayName(weekday), {
                 colour: nameColour,
                 cellClass: cellClass
             }), first + i, 0, 1, 1);
         }
 
         for (let w = 0; w < weeks.length; w++) {
-            let row = 2 + w * 2;
+            let row = w + 1;
 
             if (this.showWeekNumbers) {
-                layout.attach(this._calendarLabel(Calendar.pad2(weeks[w][0].weekNumber), {
+                layout.attach(this._nameCell(Calendar.pad2(weeks[w][0].weekNumber), {
                     colour: palette.weekNumber,
                     cellClass: "cc-cell cc-week-number-cell"
                 }), 0, row, 1, 1);
@@ -1026,21 +1020,9 @@ class ColcalApplet extends Applet.Applet {
                 if (!day.inMonth) continue;
                 layout.attach(this._buildDayCell(day, today), first + d, row, 1, 1);
             }
-
-            if (w < weeks.length - 1) layout.attach(this._gridLine(), 0, row + 1, columns, 1);
         }
 
         return grid;
-    }
-
-    /* One line of the window: a strip one pixel thick in the colour of the grid.
-     * A line drawn as a strip is a line whatever the theme makes of borders,
-     * which is why the window does not ask for a border anywhere. */
-    _gridLine(vertical) {
-        return new St.Widget({
-            style_class: vertical ? "cc-line-v" : "cc-line-h",
-            style: this._palette.grid ? "background-color: " + this._palette.grid : ""
-        });
     }
 
     /* The day of the month, as something that can be clicked.
@@ -1049,8 +1031,8 @@ class ColcalApplet extends Applet.Applet {
      * cell of a fixed size, and a click selects the date: the day keeps the mark
      * and the name of its weekday is marked with it.  Its colour is the colour
      * of the day piece of the panel, so the grid and the panel say the same
-     * thing in the same colour; the day of today keeps the weight of its
-     * number, the only mark a colourless grid can give it. */
+     * thing in the same colour, and the day of today carries a ring in that same
+     * colour: an outline, with nothing inside it to hide a colour. */
     _buildDayCell(day, today) {
         let isToday = Calendar.sameDay(day.date, today);
         let isSelected = this._selectedKey === Calendar.dateKey(day.date);
@@ -1058,7 +1040,16 @@ class ColcalApplet extends Applet.Applet {
         let styles = [];
         let colour = this._panelRoleColour("panelDay");
         if (colour) styles.push("color: " + colour);
-        if (isToday) styles.push("font-weight: bold");
+
+        /* Today wears a ring and nothing inside it: an outline in the colour the
+         * numbers already have, so the date reads as the same date the panel
+         * shows and the ring never hides a colour behind a background.  When the
+         * theme names no colour for the numbers the ring has no colour to take,
+         * and the number keeps its weight as the mark of the day. */
+        if (isToday) {
+            styles.push(colour ? "border: 1px solid " + colour : "border: 1px solid");
+            if (!colour) styles.push("font-weight: bold");
+        }
 
         let cellClass = "cc-cell cc-day-cell";
         if (isToday) cellClass += " cc-today";
@@ -1077,12 +1068,22 @@ class ColcalApplet extends Applet.Applet {
         return button;
     }
 
-    /* A cell that is not a button: a day name or a week number. */
-    _calendarLabel(text, options) {
-        return new St.Label({
-            text: text,
+    /* A cell that is not a day: a day name or a week number.
+     *
+     * It is a button that never reacts, because a button is the only thing this
+     * applet has ever centred properly: a label grows to the width of its column
+     * and holds its text at the left edge, however the stylesheet asks, while a
+     * box of a fixed size centres what it says - the same box a day number sits
+     * in, which is what keeps a name over the numbers of its own column and a
+     * week number in the middle of its column. */
+    _nameCell(text, options) {
+        return new St.Button({
+            label: text,
             style_class: options.cellClass || "cc-cell",
-            style: options.colour ? "color: " + options.colour + ";" : ""
+            style: options.colour ? "color: " + options.colour + ";" : "",
+            reactive: false,
+            can_focus: false,
+            track_hover: false
         });
     }
 

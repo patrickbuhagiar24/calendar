@@ -116,9 +116,9 @@ code { font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace; }
     font-size: 0.85rem;
     border-radius: 6px;
 }
-.cal-cell.today { color: #fff; font-weight: 700; }
+.cal-cell.today { color: #fff; box-shadow: inset 0 0 0 1px #fff; border-radius: 9999px; }
 .cal-cell.selected { background: rgba(255, 255, 255, 0.22); border-radius: 9999px; font-weight: 700; }
-.cal-weekdays .marked { background: rgba(255, 255, 255, 0.22); border-radius: 9999px; }
+.cal-weekdays .marked { background: rgba(255, 255, 255, 0.22); }
 .cal-window { display: flex; gap: 10px; align-items: stretch; }
 .cal-events {
     width: 92px;
@@ -225,8 +225,8 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
             panel and every day name in the colour of the weekday piece; both sit in one grid of
             equal columns, each in a cell of its own size, so a number stands under its name and
             sits in the middle. The month shows its own days only: the cells before the first day
-            and after the last one stay empty. Click a date and the name of its weekday wears the
-            same round box.
+            and after the last one stay empty. Click a date and the name of its weekday gets a
+            square mark, today is ringed rather than filled.
             The arrows step a month (<code>&lt;</code> <code>&gt;</code>) or a year
             (<code>&lt;&lt;</code> <code>&gt;&gt;</code>). The preview above uses the default
             colours.</p>
@@ -253,7 +253,7 @@ h2.section { margin-top: 44px; font-size: 1.35rem; }
             the panel, and every day name in the colour of <code>{weekday}</code>. Names and
             numbers share one grid of equal columns, each in a cell of its own size with the text
             centred in it, and the month shows its own days only. Click a date and the name of its
-            weekday gets the same round box. The week numbers, the grid lines and the window background
+            weekday gets a square mark. The week numbers and the window background
             have a colour setting of their own.</p>
     </div>
     <div class="feature">

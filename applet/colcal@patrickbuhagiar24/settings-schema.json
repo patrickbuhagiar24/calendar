@@ -251,18 +251,9 @@
         "default": "#9aa0a6",
         "description": "Events box"
     },
-    "section-custom-grid": {
-        "type": "section",
-        "description": "Day grid colours"
-    },
     "custom-week-number-colour": {
         "type": "colorchooser",
         "default": "#7f858b",
         "description": "Week number text"
-    },
-    "custom-grid-colour": {
-        "type": "colorchooser",
-        "default": "#3b3f43",
-        "description": "Grid lines"
     }
 }

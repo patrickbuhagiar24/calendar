@@ -140,6 +140,11 @@ const PANEL_ALIGN = { left: "left", center: "center", right: "right" };
 const GRID_COLUMN_SPACING = 4;
 const GRID_ROW_SPACING = 4;
 
+/* A month is drawn in six rows of weeks whether it needs them or not: a month
+ * of five weeks gets an empty sixth row, so the window keeps one height and the
+ * calendar never jumps from month to month. */
+const MONTH_ROWS = 6;
+
 const FONT_WEIGHTS = {
     "theme": "",
     "normal": "400",
@@ -512,6 +517,24 @@ class ColcalApplet extends Applet.Applet {
         return this._panelRoleColour(role);
     }
 
+    /* The number of the month in the header.
+     *
+     * A panel that holds {month-num} or {month-num-2} decides the colour of the
+     * number, exactly like every other token.  A panel that holds neither has
+     * nothing to say about it, so the number takes the colour this window keeps
+     * for it: a colour button of its own in the settings. */
+    _monthNumberColour() {
+        let pieces = this._panelPieces();
+        for (let i = 0; i < pieces.length; i++) {
+            let name = tokenNameOf(pieces[i].piece);
+            if (name === "month-num" || name === "month-num-2") {
+                return this._pieceColour(pieces[i].colour, "panelMonth");
+            }
+        }
+
+        return this._palette.monthNumber;
+    }
+
     /* The colour of the plain text of the panel: the first piece of the format
      * that is not a token, which is where words and spaces get their colour. */
     _panelTextColour() {
@@ -835,7 +858,9 @@ class ColcalApplet extends Applet.Applet {
             }
 
             let text = this._headerTokenText(piece.name);
-            let colour = this._panelColourFor(piece.name);
+            let colour = (piece.name === "month-num" || piece.name === "month-num-2")
+                ? this._monthNumberColour()
+                : this._panelColourFor(piece.name);
             title.add(new St.Label({
                 text: text,
                 style: colour ? "color: " + colour + ";" : ""
@@ -965,6 +990,16 @@ class ColcalApplet extends Applet.Applet {
             }
         }
 
+        /* A month of five weeks keeps a sixth row as an empty one, so the window
+         * is the same height for every month and the calendar never jumps while
+         * the months and the years are walked through. */
+        for (let w = weeks.length; w < MONTH_ROWS; w++) {
+            layout.attach(new St.Widget({
+                style_class: "cc-cell cc-row-spacer",
+                x_expand: true
+            }), 0, w + 1, 7, 1);
+        }
+
         return grid;
     }
 
@@ -986,13 +1021,11 @@ class ColcalApplet extends Applet.Applet {
 
         /* Today wears a ring and nothing inside it: an outline in the colour the
          * numbers already have, so the date reads as the same date the panel
-         * shows and the ring never hides a colour behind a background.  When the
-         * theme names no colour for the numbers the ring has no colour to take,
-         * and the number keeps its weight as the mark of the day. */
-        if (isToday) {
-            styles.push(colour ? "border: 1px solid " + colour : "border: 1px solid");
-            if (!colour) styles.push("font-weight: bold");
-        }
+         * shows and the ring never hides a colour behind a background.  Every
+         * cell carries a border of the same thickness, transparent until a ring
+         * or a selection asks for it, so a ring never changes the size of a cell
+         * and never moves the numbers around it. */
+        if (isToday) styles.push("border-color: " + this._ringColour(colour));
 
         /* The mark of the clicked date has a colour of its own in the settings,
          * so the day it falls on can be as loud or as quiet as the rest of the
@@ -1005,17 +1038,39 @@ class ColcalApplet extends Applet.Applet {
         if (isToday) cellClass += " cc-today";
         if (isSelected) cellClass += " cc-selected";
 
+        let baseStyle = styles.join("; ");
         let button = new St.Button({
             label: String(day.day),
             style_class: cellClass,
-            style: styles.join("; "),
+            style: baseStyle,
             can_focus: true,
             track_hover: true
         });
 
+        /* The colour a number wears while the pointer is over it, before it is
+         * clicked: the mark of the day that is about to be chosen.  A selected
+         * day keeps its own colour, so hovering it changes nothing. */
+        let hover = this._palette.hover;
+        if (hover && !isSelected) {
+            button.connect("enter-event", () => {
+                button.set_style((baseStyle ? baseStyle + "; " : "") + "background-color: " + hover);
+                return false;
+            });
+            button.connect("leave-event", () => {
+                button.set_style(baseStyle);
+                return false;
+            });
+        }
+
         button.connect("clicked", () => this._selectDay(day));
 
         return button;
+    }
+
+    /* The colour of a ring or an outline: the colour the words are drawn in, or
+     * the colour the role starts with when the panel names none. */
+    _ringColour(colour) {
+        return colour || this._palette.panelDay;
     }
 
     /* A cell that is not a day: the name of a weekday.
@@ -1030,13 +1085,11 @@ class ColcalApplet extends Applet.Applet {
         let styles = [];
 
         /* An outlined name draws its border in the colour the name itself has,
-         * so the mark and the words are always one colour. */
-        if (options.colour) {
-            styles.push("color: " + options.colour);
-            if (options.outline) styles.push("border: 1px solid " + options.colour);
-        } else if (options.outline) {
-            styles.push("border: 1px solid");
-        }
+         * so the mark and the words are always one colour.  Only the colour of
+         * the border changes: its thickness is the same on every cell, which is
+         * what keeps the row from moving when a name is marked. */
+        if (options.colour) styles.push("color: " + options.colour);
+        if (options.outline) styles.push("border-color: " + this._ringColour(options.colour));
 
         return new St.Button({
             label: text,

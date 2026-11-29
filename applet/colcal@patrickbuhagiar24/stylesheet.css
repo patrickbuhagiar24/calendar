@@ -54,14 +54,19 @@
     min-width: 1.9em;
     min-height: 1.9em;
     padding: 0 3px 0 4px;
+    /* Every cell keeps the same border, transparent until a ring or a mark asks
+     * for it, so drawing that ring never changes the size of a cell. */
+    border: 1px solid transparent;
+}
+
+/* The sixth row of a month that needs only five: an empty row of the height of
+ * a row of numbers, which keeps the window one height for every month. */
+.cc-row-spacer {
+    min-height: 1.9em;
 }
 
 .cc-day-cell {
     border-radius: 9999px;
-}
-
-.cc-day-cell:hover {
-    background-color: rgba(255, 255, 255, 0.12);
 }
 
 /* The day that was clicked keeps a round mark in the colour the settings give
@@ -73,8 +78,8 @@
 }
 
 /* A box, not a pill: a small radius takes the point off the corners while the
- * mark still reads as a square beside the round mark of the date.  The border
- * is drawn by the applet, in the colour of the name it surrounds. */
+ * mark still reads as a square beside the round mark of the date.  The border is
+ * the one every cell already has, coloured only while the name is marked. */
 .cc-weekday-selected {
     border-radius: 4px;
 }

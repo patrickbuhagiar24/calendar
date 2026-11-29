@@ -235,6 +235,18 @@
         "description": "Selected date mark",
         "tooltip": "The box behind the number of the date that was clicked."
     },
+    "custom-hover-colour": {
+        "type": "colorchooser",
+        "default": "#45484b",
+        "description": "Date under the pointer",
+        "tooltip": "The box behind a number while the pointer is over it, before it is clicked."
+    },
+    "custom-month-number-colour": {
+        "type": "colorchooser",
+        "default": "#9aa0a6",
+        "description": "Month number in the header",
+        "tooltip": "Used when the panel format holds no {month-num} piece."
+    },
     "custom-events-colour": {
         "type": "colorchooser",
         "default": "#9aa0a6",

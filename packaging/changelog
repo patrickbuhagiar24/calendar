@@ -1,3 +1,20 @@
+cinnamon-applet-colcal (1.16.0) stable; urgency=medium
+
+  * Marking the name of a weekday no longer moves the row.  Every cell keeps a
+    border of one pixel, transparent until a name is marked or a day is today,
+    so a mark changes a colour instead of a size, and the names around it stay
+    where they are.
+  * The box a number wears under the pointer, before it is clicked, has a colour
+    button of its own: Date under the pointer, under Calendar window colours.
+  * The number of the month in the header has a colour button as well, used when
+    the panel format holds no {month-num} piece: a panel that names the month
+    decides the colour, a panel that does not leaves it to this setting.
+  * A month always takes six rows of weeks.  A month of five, or of four like
+    February 2027, gets empty rows at the end, so the calendar window keeps one
+    height and nothing jumps while the months and the years are walked through.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Thu, 10 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.15.0) stable; urgency=medium
 
   * The mark of the weekday that holds the clicked date is an outline now, not a

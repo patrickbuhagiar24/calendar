@@ -275,6 +275,8 @@ class FakeGridLayout {
         props = props || {};
         this.column_homogeneous = !!props.column_homogeneous;
         this.row_homogeneous = !!props.row_homogeneous;
+        this.column_spacing = props.column_spacing || 0;
+        this.row_spacing = props.row_spacing || 0;
         this.cells = [];
         this.owner = null;
     }
@@ -937,6 +939,21 @@ equal(applet._palette.grid, "#123456", "a colour change is picked up at once");
 applet._settings.setValue("custom-grid-colour", "not a colour");
 check(applet._palette.grid === null, "an invalid colour falls back to the theme");
 applet._settings.setValue("custom-grid-colour", "#3b3f43");
+
+/* The lines of the window follow the grid colour while the window is open. */
+applet.on_applet_clicked({});
+applet._settings.setValue("custom-grid-colour", "#00ff88");
+const recoloured = [];
+(function collect(actor) {
+    (actor.get_children ? actor.get_children() : []).forEach((child) => {
+        if (child.style_class && /cc-line-[hv]/.test(child.style_class)) recoloured.push(child);
+        collect(child);
+    });
+})(applet._menuContent);
+check(recoloured.length > 0 && recoloured.every((line) => line.style.indexOf("#00ff88") !== -1),
+    "a new grid colour is on every line at once");
+applet._settings.setValue("custom-grid-colour", "#3b3f43");
+applet.on_applet_clicked({});
 check(applet._tokenLabels[0].label.style.indexOf(Palettes.DEFAULTS.panelWeekday) !== -1,
     "the panel labels are drawn in the default colours of their roles");
 
@@ -955,7 +972,22 @@ check(calendarColumn !== undefined, "the calendar takes the remaining width");
 equal(popupBody.get_children()[0], eventsBox, "the events box sits on the left");
 equal(eventsBox.get_children()[0].text, "Events", "the events box has a title");
 equal(eventsBox.get_children()[1].text, "No events", "the events box says so when the month is empty");
-equal(calendarColumn.get_children().length, 2, "the calendar column holds the header and the month");
+equal(calendarColumn.get_children().length, 3,
+    "the calendar column holds the header, its line and the month");
+
+/* Every line of the window is a strip of the grid colour. */
+const windowLines = [];
+(function collectLines(actor) {
+    (actor.get_children ? actor.get_children() : []).forEach((child) => {
+        if (child.style_class && /cc-line-[hv]/.test(child.style_class)) windowLines.push(child);
+        collectLines(child);
+    });
+})(applet._menuContent);
+check(windowLines.length >= 8, "the window draws the lines of the grid");
+check(windowLines.every((line) => line.style.indexOf("#3b3f43") !== -1),
+    "every line takes the colour of the grid");
+check(windowLines.some((line) => line.style_class.indexOf("cc-line-v") !== -1),
+    "the events box is separated from the month by a line");
 
 let menuTexts = labelTexts(applet._menuContent);
 check(menuTexts.indexOf("November") !== -1, "popup header shows the month");
@@ -1082,12 +1114,24 @@ const monthGrid = findMonthGrid();
 check(monthGrid !== null, "the days and the names sit in one grid");
 check(monthGrid.layout_manager.column_homogeneous === true,
     "every column of the grid is the same width, so the numbers line up under the names");
-check(monthGrid.layout_manager.row_homogeneous === true, "every row of the grid is the same height");
+check(monthGrid.layout_manager.column_spacing >= 2,
+    "the columns of the month keep their distance");
+check(monthGrid.layout_manager.row_spacing >= 2,
+    "the rows of the month keep their distance");
+
+/* The lines of the month are solid strips, so they are drawn whatever the theme
+ * does with borders, and they take the colour of the grid. */
+const gridLines = monthGrid.layout_manager.cells.filter((cell) =>
+    cell.child.style_class && cell.child.style_class.indexOf("cc-line-h") !== -1);
+equal(gridLines.length, 6, "a line under the names and under every week but the last");
+check(gridLines.every((cell) => cell.width === 7), "every line runs the whole width of the month");
+check(gridLines.every((cell) => cell.child.style.indexOf("#3b3f43") !== -1),
+    "the lines are drawn in the colour of the grid");
 
 const firstDay = monthGrid.layout_manager.cells.find((cell) =>
     cell.child.style_class && cell.child.style_class.indexOf("cc-day-cell") !== -1);
 equal(firstDay.column, 6, "1 November 2026 is a Sunday, so it sits in the seventh column");
-equal(firstDay.row, 1, "the first day of the month comes directly under the row of names");
+equal(firstDay.row, 2, "the first week of the month comes under the row of names and its line");
 const todayCells = dayCells.filter((cell) => cell.style_class.indexOf("cc-today") !== -1);
 equal(todayCells.length, 1, "exactly one cell is marked as today");
 check(todayCells[0].text === "28", "today cell shows the 28th");

@@ -1,3 +1,19 @@
+cinnamon-applet-colcal (1.11.0) stable; urgency=medium
+
+  * A line of the window is a strip of colour one pixel thick, not a border.
+    The border of the month rows was drawn under cells that covered it, so the
+    Grid lines setting had nothing to show; now the line under the header, the
+    line under the row of day names, the line under every week and the line
+    between the events box and the month are all painted strips, and changing
+    the colour changes every one of them at once.
+  * The rows and the columns of the month keep four pixels between them, so the
+    numbers no longer touch the lines or each other.
+  * The name of the weekday that holds the clicked date wears the same round
+    box as the date itself instead of bold text, so the number and its column
+    are one thing to look at.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 05 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.10.0) stable; urgency=medium
 
   * The day names and the day numbers are centred for real this time.  A cell

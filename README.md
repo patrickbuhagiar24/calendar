@@ -29,9 +29,9 @@ repository, so the applet is installed and updated with `apt` only.
   and nothing else: a day of the month before or after leaves an empty cell, so the month looks
   the length it really is. Names and numbers sit in one grid of equal columns, each in a cell of
   its own size, so every number stands under the name above it and both sit in the middle.
-- **Click a date.** Every number answers a click: the date is selected, and the name of its
-  weekday is marked with it, so a glance at the top of the column tells which day of the week the
-  date falls on.
+- **Click a date.** Every number answers a click: the date and the name of its weekday get the
+  same round box, so a glance at the top of the column tells which day of the week the date falls
+  on.
 - **Nothing is coloured twice.** The window background, its arrows, the row of day names, the
   events box, the week number column and the grid lines are the only things the window colours
   on its own.
@@ -327,10 +327,15 @@ so nothing in the grid belongs to another month. The row of names and the weeks 
 own with the text centred inside it, which is what keeps a number under the name above it and both
 of them in the middle of their cell.
 
-A day is a button. Click it and the date is selected - the cell keeps a soft mark - and the name of
-that date's weekday at the top of the column is drawn bold, so the column and the click are one
-thing. Walking to another month drops the selection, because the date then belongs to a month that
-is no longer on screen.
+A day is a button. Click it and the date is selected: the cell and the name of that date's weekday
+at the top of the column wear the same round box, so the column and the click are one thing.
+Walking to another month drops the selection, because the date then belongs to a month that is no
+longer on screen.
+
+The rows and the columns of the month keep a few pixels between them, so the numbers do not touch
+the lines of the grid or each other. Every line of the window - under the header, under the row of
+day names, under every week and between the events box and the month - is a strip one pixel thick
+painted in the grid colour, which is why the setting shows up everywhere at once.
 
 ### Colour roles
 
@@ -341,7 +346,7 @@ is no longer on screen.
 | Window background | The whole calendar window |
 | Previous and next arrows | The navigation buttons |
 | Week number text | The ISO week column |
-| Grid lines | The line under the header, the line under the row of day names, the line under every week, the line between the week numbers and the days, and the edge of the events box |
+| Grid lines | The line under the header, the line under the row of day names, the line under every week, and the line between the events box and the month |
 | Event date / Event name | A row of the events box |
 
 The panel roles have no settings of their own: they are the colours a colour name is compared

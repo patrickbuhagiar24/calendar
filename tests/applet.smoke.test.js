@@ -894,7 +894,31 @@ check(dotEntry.label.style.indexOf("#e8eaed") !== -1, "a symbol with no colour k
 setColour("symbol-colour-comma", "");
 setColour("symbol-colour-semicolon", "");
 
-/* The size is a whole number in the range of the spin button, whatever their
+/* The panel font size is the base of every piece: a piece of size 0 follows it,
+ * a piece with a size of its own is a percentage of it, and both keep working
+ * when the panel font size is left to the theme. */
+applet._settings.setValue("panel-font-size", 20);
+setPanelRows([{ piece: "{weekday-short}", size: 0 }, { piece: "{day}", size: 60 }]);
+check(applet.actor.get_children()[0].style.indexOf("font-size: 20px") !== -1,
+    "the panel font size is the size of the panel");
+check(applet._tokenLabels.find((entry) => entry.token === "weekday-short").label.style
+    .indexOf("font-size") === -1,
+    "a piece whose size is 0 follows the panel size");
+check(applet._tokenLabels.find((entry) => entry.token === "day").label.style
+    .indexOf("font-size: 160%") !== -1,
+    "a piece with a size of its own is a percentage of the panel size");
+applet._settings.setValue("panel-font-size", 0);
+check(applet.actor.get_children()[0].style.indexOf("font-size") === -1,
+    "a panel font size of 0 leaves the size to the theme");
+check(applet._tokenLabels.find((entry) => entry.token === "day").label.style
+    .indexOf("font-size: 160%") !== -1,
+    "and a piece with a size is still a percentage of the size it inherits");
+applet._settings.setValue("panel-font-size", 14);
+check(applet.actor.get_children()[0].style.indexOf("font-size: 14px") !== -1,
+    "a new panel font size is applied at once");
+applet._settings.setValue("panel-font-size", 0);
+
+/* The size is a whole number in the range of the spin button, whatever the
  * settings file says. */
 setPanelRows([{ piece: "{day}", size: "60" }]);
 equal(applet.panelFormatParts[0].size, 60, "a size written as text is stored as a number");

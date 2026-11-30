@@ -94,6 +94,46 @@ const SEPARATOR_ROLES = {
     "other": "panelOtherSeparator"
 };
 
+/* The colour buttons of the panel: one for every token of the format and one
+ * for every symbol a piece can hold.  The panel is coloured the way the window
+ * is coloured - a button for each part - and the list holds only the pieces. */
+const PANEL_COLOUR_LIST = (() => {
+    let list = [];
+
+    for (let i = 0; i < Calendar.TOKEN_NAMES.length; i++) {
+        let token = Calendar.TOKEN_NAMES[i];
+        if (token === "newline") continue;
+        list.push({
+            key: Palettes.tokenColourKey(token),
+            token: token,
+            role: TOKEN_ROLES[token] || "panelText"
+        });
+    }
+
+    for (let i = 0; i < Palettes.SYMBOLS.length; i++) {
+        let symbol = Palettes.SYMBOLS[i];
+        list.push({
+            key: Palettes.symbolColourKey(symbol.name),
+            char: symbol.char,
+            role: SEPARATOR_ROLES[Calendar.separatorKind(symbol.char)] || "panelOtherSeparator"
+        });
+    }
+
+    return list;
+})();
+
+const PANEL_COLOUR_INDEX = (() => {
+    let byToken = {};
+    let byChar = {};
+
+    for (let i = 0; i < PANEL_COLOUR_LIST.length; i++) {
+        if (PANEL_COLOUR_LIST[i].token) byToken[PANEL_COLOUR_LIST[i].token] = i;
+        if (PANEL_COLOUR_LIST[i].char) byChar[PANEL_COLOUR_LIST[i].char] = i;
+    }
+
+    return { byToken: byToken, byChar: byChar };
+})();
+
 /* The calendar window draws its header with the colours of the panel: a token
  * that is in the panel format uses the colour of its row there.  The header
  * itself is the month and the year of the month that is being looked at. */
@@ -135,7 +175,7 @@ function tokenNameOf(piece) {
 const DEFAULT_PANEL_FORMAT = "{weekday-short}, {day} {month-short}";
 
 /* A piece with no appearance of its own: the role colour, the panel font. */
-const LOOK_DEFAULTS = { colour: "theme", size: 0, weight: "theme" };
+const LOOK_DEFAULTS = { size: 0, weight: "theme" };
 
 /* Panel text position, as the settings window spells it. */
 const PANEL_ALIGN = { left: "left", center: "center", right: "right" };
@@ -206,6 +246,13 @@ class ColcalApplet extends Applet.Applet {
             let key = Palettes.CUSTOM_COLOUR_KEYS[role];
             if (!key) continue;
             settings.bind(key, "custom_" + role, () => this._refreshPalette());
+        }
+
+        /* One colour button for every piece of the format: the panel is
+         * coloured the way the window is, and the list has no colour of its
+         * own left in it. */
+        for (let i = 0; i < PANEL_COLOUR_LIST.length; i++) {
+            settings.bind(PANEL_COLOUR_LIST[i].key, "panelColour" + i, () => this._onPanelChanged());
         }
 
         settings.bind("week-start", "weekStart", () => this._onCalendarChanged());
@@ -347,7 +394,6 @@ class ColcalApplet extends Applet.Applet {
 
                 pieces.push({
                     piece: String(piece),
-                    colour: blank ? LOOK_DEFAULTS.colour : (row.colour || LOOK_DEFAULTS.colour),
                     size: blank ? LOOK_DEFAULTS.size : (Number(row.size) || LOOK_DEFAULTS.size),
                     weight: blank ? LOOK_DEFAULTS.weight : (row.weight || LOOK_DEFAULTS.weight)
                 });
@@ -371,7 +417,6 @@ class ColcalApplet extends Applet.Applet {
 
             pieces.push({
                 piece: piece,
-                colour: LOOK_DEFAULTS.colour,
                 size: LOOK_DEFAULTS.size,
                 weight: LOOK_DEFAULTS.weight
             });
@@ -387,7 +432,7 @@ class ColcalApplet extends Applet.Applet {
             if (segment.type === "token") {
                 if (Calendar.TOKEN_NAMES.indexOf(segment.name) === -1) {
                     this._addPanelLabel("{" + segment.name + "}", "cc-text", "panelText", null,
-                        container, look);
+                        container, look, this._palette.panelText);
                     continue;
                 }
 
@@ -395,21 +440,36 @@ class ColcalApplet extends Applet.Applet {
                 if (SECOND_TOKENS.indexOf(segment.name) !== -1) this._usesSeconds = true;
 
                 this._addPanelLabel("", "cc-token",
-                    TOKEN_ROLES[segment.name] || "panelText", segment.name, container, look);
+                    TOKEN_ROLES[segment.name] || "panelText", segment.name, container, look,
+                    this._tokenColour(segment.name));
                 continue;
             }
 
             if (segment.type === "separator") {
-                this._addPanelLabel(segment.text, "cc-separator",
-                    SEPARATOR_ROLES[segment.kind] || "panelOtherSeparator", null, container, look);
+                let role = SEPARATOR_ROLES[segment.kind] || "panelOtherSeparator";
+                let text = segment.text;
+
+                /* A run of symbols is drawn one symbol at a time, because every
+                 * symbol has a colour button of its own. */
+                if (text.length === 1) {
+                    this._addPanelLabel(text, "cc-separator", role, null, container, look,
+                        this._symbolColour(text));
+                    continue;
+                }
+
+                for (let c = 0; c < text.length; c++) {
+                    this._addPanelLabel(text.charAt(c), "cc-separator", role, null, container, look,
+                        this._symbolColour(text.charAt(c)));
+                }
                 continue;
             }
 
-            this._addPanelLabel(segment.text, "cc-text", "panelText", null, container, look);
+            this._addPanelLabel(segment.text, "cc-text", "panelText", null, container, look,
+                this._palette.panelText);
         }
     }
 
-    _addPanelLabel(text, styleClass, role, token, container, look) {
+    _addPanelLabel(text, styleClass, role, token, container, look, colour) {
         if (!text && !token) return;
 
         let label = new St.Label({
@@ -423,6 +483,7 @@ class ColcalApplet extends Applet.Applet {
             label: label,
             role: role,
             token: token,
+            colour: colour || null,
             look: look || LOOK_DEFAULTS
         });
         (container || this._panelBox).add(label, { y_align: St.Align.MIDDLE, y_fill: false });
@@ -451,8 +512,7 @@ class ColcalApplet extends Applet.Applet {
             let look = entry.look || LOOK_DEFAULTS;
             let styles = [];
 
-            let role = look.colour && look.colour !== "theme" ? look.colour : entry.role;
-            let colour = this._pieceColour(role, entry.role);
+            let colour = entry.colour || this._palette[entry.role];
             if (colour) styles.push("color: " + colour);
 
             let size = Number(look.size) || 0;
@@ -465,30 +525,43 @@ class ColcalApplet extends Applet.Applet {
         }
     }
 
-    /* The colour of one piece.
-     *
-     * A row of the format can name a colour ("#ffd166" for yellow), in which
-     * case that is the colour of the piece and no role is involved.  "theme"
-     * means "the colour the piece would have on its own", which is the colour
-     * of its role.  A role name is still honoured, for a settings file written
-     * before the colours were listed by name. */
-    _pieceColour(colour, fallbackRole) {
-        if (!colour || colour === "theme" || colour === "default") {
-            return this._palette[fallbackRole];
-        }
+    /* The value of one colour button of the panel, as it is stored. */
+    _panelColourValue(index) {
+        let value = index === undefined ? null : this["panelColour" + index];
+        return value === undefined || value === null ? "" : String(value);
+    }
 
-        let named = Calendar.normalizeColour(colour);
-        if (named) return named;
+    /* The colour of one piece: the colour of its button, or the colour its role
+     * starts with when the button holds nothing or something that is no colour. */
+    _panelColourOf(index, role) {
+        let colour = this._cleanColour(this._panelColourValue(index));
+        if (!colour) return this._palette[role] || null;
 
+        /* A role name is a colour too, for a settings file written before the
+         * colours were chosen one by one. */
         if (this._palette[colour] !== undefined && this._palette[colour] !== null) {
             return this._palette[colour];
         }
 
-        return this._palette[fallbackRole];
+        return colour;
     }
 
-    /* The colour of the panel piece of a role: the fuller token first, then any
-     * token of the same role, then the colour the role starts with. */
+    /* The colour of a token of the format, wherever it is drawn: the panel date
+     * and the header of the window are the same date in the same colour. */
+    _tokenColour(token) {
+        return this._panelColourOf(PANEL_COLOUR_INDEX.byToken[token],
+            TOKEN_ROLES[token] || "panelText");
+    }
+
+    /* The colour of one symbol of the format. */
+    _symbolColour(character) {
+        let role = SEPARATOR_ROLES[Calendar.separatorKind(character)] || "panelOtherSeparator";
+        return this._panelColourOf(PANEL_COLOUR_INDEX.byChar[character], role);
+    }
+
+    /* The colour the window draws a kind of date text with: the colour of the
+     * piece of that role that the panel holds, the fuller token first, and the
+     * colour the role starts with when the panel holds no piece of that role. */
     _panelRoleColour(role) {
         let order = TOKEN_PREFERENCE[role] || [];
         let pieces = this._panelPieces();
@@ -496,36 +569,23 @@ class ColcalApplet extends Applet.Applet {
         for (let i = 0; i < order.length; i++) {
             let wanted = "{" + order[i] + "}";
             for (let p = 0; p < pieces.length; p++) {
-                if (pieces[p].piece === wanted) return this._pieceColour(pieces[p].colour, role);
+                if (pieces[p].piece === wanted) return this._tokenColour(order[i]);
             }
         }
 
         for (let i = 0; i < pieces.length; i++) {
             let name = tokenNameOf(pieces[i].piece);
-            if (name && TOKEN_ROLES[name] === role) return this._pieceColour(pieces[i].colour, role);
+            if (name && TOKEN_ROLES[name] === role) return this._tokenColour(name);
         }
 
         return this._palette[role];
     }
 
-    /* The colour of the panel piece that uses this token.
-     *
-     * A header of "{month} {year}" and a panel of "{month-short}" are talking
-     * about the same thing, so a token that is not in the panel itself borrows
-     * the colour of the first piece with the same role; a token the panel does
-     * not use at all keeps the colour its role starts with. */
+    /* The colour of a token of the header, which is the colour of the same token
+     * in the panel. */
     _panelColourFor(token) {
         if (!token) return this._panelTextColour();
-
-        let role = TOKEN_ROLES[token] || "panelText";
-        let wanted = "{" + token + "}";
-        let pieces = this._panelPieces();
-
-        for (let i = 0; i < pieces.length; i++) {
-            if (pieces[i].piece === wanted) return this._pieceColour(pieces[i].colour, role);
-        }
-
-        return this._panelRoleColour(role);
+        return this._tokenColour(token);
     }
 
     /* The number of the month in the header.
@@ -538,24 +598,16 @@ class ColcalApplet extends Applet.Applet {
         let pieces = this._panelPieces();
         for (let i = 0; i < pieces.length; i++) {
             let name = tokenNameOf(pieces[i].piece);
-            if (name === "month-num" || name === "month-num-2") {
-                return this._pieceColour(pieces[i].colour, "panelMonth");
-            }
+            if (name === "month-num" || name === "month-num-2") return this._tokenColour(name);
         }
 
         return this._palette.monthNumber;
     }
 
-    /* The colour of the plain text of the panel: the first piece of the format
-     * that is not a token, which is where words and spaces get their colour. */
+    /* The colour of the plain text of the panel: the words and the spaces a
+     * format can hold around its pieces.  A space draws nothing, so this is the
+     * colour of the text role itself. */
     _panelTextColour() {
-        let pieces = this._panelPieces();
-
-        for (let i = 0; i < pieces.length; i++) {
-            if (tokenNameOf(pieces[i].piece)) continue;
-            return this._pieceColour(pieces[i].colour, "panelText");
-        }
-
         return this._palette.panelText;
     }
 
@@ -635,19 +687,46 @@ class ColcalApplet extends Applet.Applet {
 
     /* The look a piece can hold: nothing at all for a piece that draws nothing,
      * the panel font size for a piece that draws and was left without one. */
-    _lookFor(piece, colour, size, weight) {
-        if (this._isBlankPiece(piece)) return { colour: "", size: "", weight: "" };
-        return {
-            colour: this._cleanColour(colour),
-            size: this._cleanSize(size),
-            weight: weight
-        };
+    _lookFor(piece, size, weight) {
+        if (this._isBlankPiece(piece)) return { size: "", weight: "" };
+        return { size: this._cleanSize(size), weight: weight };
+    }
+
+    /* The colour button of a piece, if the piece has one. */
+    _colourButtonOf(piece) {
+        let name = tokenNameOf(piece);
+        if (name) {
+            let index = PANEL_COLOUR_INDEX.byToken[name];
+            return index === undefined ? null : { index: index, key: PANEL_COLOUR_LIST[index].key };
+        }
+
+        if (String(piece).length === 1) {
+            let index = PANEL_COLOUR_INDEX.byChar[piece];
+            return index === undefined ? null : { index: index, key: PANEL_COLOUR_LIST[index].key };
+        }
+
+        return null;
     }
 
     _normalisePieces(parts) {
         let rows = [];
+        let moved = [];
         let changed = false;
         let textOf = (value) => (value === undefined || value === null ? "" : String(value));
+
+        /* A colour that used to live in the row moves to the colour button of
+         * its piece, once: the list is about the pieces now, and every colour of
+         * the panel is a button, the way the window is coloured. */
+        let keepColour = (piece, colour) => {
+            if (!colour) return;
+
+            let button = this._colourButtonOf(piece);
+            let cleaned = this._cleanColour(colour);
+            if (!button || !cleaned) return;
+            if (cleaned === this._panelColourValue(button.index)) return;
+
+            moved.push({ key: button.key, colour: cleaned });
+        };
 
         for (let i = 0; i < parts.length; i++) {
             let row = parts[i] || {};
@@ -656,22 +735,27 @@ class ColcalApplet extends Applet.Applet {
             let size = textOf(row.size);
             let weight = textOf(row.weight);
 
+            if (Object.prototype.hasOwnProperty.call(row, "colour")) changed = true;
+
             let pair = this._splitPiece(piece);
             if (pair) {
                 changed = true;
-                let look = this._lookFor(pair[0], colour, size, weight);
-                rows.push({ piece: pair[0], colour: look.colour, size: look.size, weight: look.weight });
-                rows.push({ piece: pair[1], colour: "", size: "", weight: "" });
+                keepColour(pair[0], colour);
+                let look = this._lookFor(pair[0], size, weight);
+                rows.push({ piece: pair[0], size: look.size, weight: look.weight });
+                rows.push({ piece: pair[1], size: "", weight: "" });
                 continue;
             }
 
-            let look = this._lookFor(piece, colour, size, weight);
-            if (look.colour !== colour || look.size !== size || look.weight !== weight) changed = true;
+            keepColour(piece, colour);
 
-            rows.push({ piece: piece, colour: look.colour, size: look.size, weight: look.weight });
+            let look = this._lookFor(piece, size, weight);
+            if (look.size !== size || look.weight !== weight) changed = true;
+
+            rows.push({ piece: piece, size: look.size, weight: look.weight });
         }
 
-        return { rows: rows, changed: changed };
+        return { rows: rows, changed: changed, colours: moved };
     }
 
     /* Put the list right, once, and only when it is not right already. */
@@ -685,6 +769,10 @@ class ColcalApplet extends Applet.Applet {
 
         try {
             this._settings.setValue("panel-format-parts", normalised.rows);
+
+            for (let i = 0; i < normalised.colours.length; i++) {
+                this._settings.setValue(normalised.colours[i].key, normalised.colours[i].colour);
+            }
         } catch (error) {
             /* a settings backend that refuses the write leaves the pieces as
              * they are: the list is then only read, never corrected */

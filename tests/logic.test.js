@@ -246,8 +246,8 @@ rowSchema["panel-format-parts"].columns.forEach((column) => {
     rowColumns[column.id] = column;
 });
 
-equal(Object.keys(rowColumns).join(","), "piece,colour,size,weight",
-    "a row of the list is the piece and how it looks");
+equal(Object.keys(rowColumns).join(","), "piece,size,weight",
+    "a row of the list is the piece and its shape; its colour is a button");
 check(!Object.prototype.hasOwnProperty.call(rowSchema, "section-token-fonts"),
     "the separate font per token section is gone");
 
@@ -258,18 +258,52 @@ Calendar.TOKEN_NAMES.forEach((token) => {
         "no font weight setting for " + token);
 });
 
-/* The colour column is a colour, not a list of twelve: a row names the colour
- * of its piece the way the calendar window names the colour of a part, so any
- * colour can be written - a hex, an rgb(), or a name.  A row of a piece that
- * draws nothing has no colour at all. */
-equal(rowColumns.colour.type, "string", "the colour of a piece is written in the row");
-equal(rowColumns.colour.options, undefined, "the colour is no list of fixed colours");
-check(Calendar.normalizeColour(rowColumns.colour.default) !== null,
-    "the colour of a new row is a real colour");
+/* Every piece of the format that can be coloured has a colour button of its
+ * own, and the list holds no colour at all: the panel is coloured the way the
+ * calendar window is, with a button for each part. */
+const colourKeys = Object.keys(rowSchema).filter((key) =>
+    rowSchema[key].type === "colorchooser" && key.indexOf("panel-colour-") === 0);
+const symbolKeys = Object.keys(rowSchema).filter((key) =>
+    rowSchema[key].type === "colorchooser" && key.indexOf("symbol-colour-") === 0);
 
+const colourTokens = Calendar.TOKEN_NAMES.filter((token) => token !== "newline");
+equal(colourKeys.length, colourTokens.length,
+    "there is one colour button for every token of the format");
+colourTokens.forEach((token) => {
+    check(colourKeys.indexOf("panel-colour-" + token) !== -1,
+        "the token " + token + " has a colour button");
+});
+check(Array.isArray(Palettes.SYMBOLS) && Palettes.SYMBOLS.length === 32,
+    "palettes.js lists the symbols that can be coloured");
+Palettes.SYMBOLS.forEach((symbol) => {
+    check(symbolKeys.indexOf("symbol-colour-" + symbol.name) !== -1,
+        "the symbol " + JSON.stringify(symbol.char) + " has a colour button");
+});
+equal(symbolKeys.length, Palettes.SYMBOLS.length,
+    "there is one colour button for every symbol");
+equal(colourKeys.filter((key) => key === "panel-colour-newline").length, 0,
+    "the line break has no colour, because it draws nothing");
+
+[...colourKeys, ...symbolKeys].forEach((key) => {
+    const info = rowSchema[key];
+    check(Calendar.normalizeColour(info.default) !== null, key + " starts as a real colour");
+    check(typeof info.description === "string" && info.description.length > 0,
+        key + " says which piece it colours");
+    check(!info.dependency, key + " is never hidden");
+});
+
+check(!("colour" in rowColumns), "the list holds no colour of its own");
 rowSchema["panel-format-parts"].default.forEach((row) => {
-    check(row.colour === "" || Calendar.normalizeColour(row.colour) !== null,
-        "the default row " + describePiece(row.piece) + " names a real colour or none");
+    check(!("colour" in row), "the default row " + describePiece(row.piece) + " holds no colour");
+});
+
+/* Every piece of the default format can be coloured: a default row is either a
+ * token with a button or a symbol with a button. */
+rowSchema["panel-format-parts"].default.forEach((row) => {
+    const known = colourKeys.some((key) => "{" + key.slice("panel-colour-".length) + "}" === row.piece) ||
+        Palettes.SYMBOLS.some((symbol) => symbol.char === row.piece);
+    check(known || row.piece.trim() === "",
+        "the default row " + describePiece(row.piece) + " has a colour button");
 });
 
 function describePiece(piece) {
@@ -313,14 +347,19 @@ Object.keys(Palettes.CUSTOM_COLOUR_KEYS).forEach((role) => {
 });
 
 const colourSettings = settingsKeys.filter((key) => schema[key].type === "colorchooser");
-equal(colourSettings.length, windowRoles.length, "every colour chooser is backed by a palette role");
+const windowColourSettings = colourSettings.filter((key) => key.indexOf("custom-") === 0);
+equal(windowColourSettings.length, windowRoles.length,
+    "every part of the window has one colour chooser");
+equal(colourSettings.length,
+    windowRoles.length + colourTokens.length + Palettes.SYMBOLS.length,
+    "the colour choosers are the parts of the window and every piece of the panel");
 
-/* The panel colour settings are gone: nothing colours the panel behind the
- * back of the rows of the format. */
+/* The panel is not coloured behind the back of its buttons: no setting of the
+ * list, and no hidden switch anywhere. */
 panelRoles.forEach((role) => {
     const key = "custom-" + role.replace(/([A-Z])/g, "-$1").toLowerCase() + "-colour";
     check(!Object.prototype.hasOwnProperty.call(schema, key),
-        "the panel role " + role + " has no setting (" + key + ")");
+        "the panel role " + role + " has no setting of its own (" + key + ")");
 });
 
 /* The scheme is gone: the settings are the palette, and the switch that used
@@ -345,7 +384,9 @@ equal(Calendar.parseSegments("{percent}{newline}").length, 2, "percent and newli
 const formatList = schema["panel-format-parts"];
 check(!("panel-format" in schema), "the typed panel format is gone; the list is the format");
 equal(formatList.type, "list", "the panel date format is a list of pieces");
-equal(formatList.columns.length, 4, "the list has one column per thing a piece has");
+equal(formatList.columns.length, 3, "the list has a column for the piece, its size and its weight");
+equal(formatList.columns.map((column) => column.id).join(","), "piece,size,weight",
+    "the columns are the piece, its size and its weight");
 equal(formatList.columns[0].id, "piece", "the column is a piece");
 equal(formatList.columns[0].type, "string", "a piece is a string");
 

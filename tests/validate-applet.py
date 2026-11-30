@@ -141,9 +141,18 @@ def main():
 
     for key in settings_keys:
         if key in colour_keys:
-            check(key in palettes_js, "colour setting %s is mapped in palettes.js" % key)
+            check(key in palettes_js or key.startswith("panel-colour-")
+                  or key.startswith("symbol-colour-"),
+                  "colour setting %s is mapped in palettes.js" % key)
         else:
             check(key in bound, "setting %s is bound in applet.js" % key)
+
+    # The buttons of the panel are bound from one table, so the table is what
+    # has to name them all.
+    check('Palettes.tokenColourKey(token)' in applet_js,
+          "applet.js builds the colour key of a token from palettes.js")
+    check('Palettes.symbolColourKey(symbol.name)' in applet_js,
+          "applet.js builds the colour key of a symbol from palettes.js")
 
     roles = re.findall(r'"([A-Za-z]+)",', palettes_js.split("var CUSTOM_COLOUR_KEYS")[0])
     check(len(roles) >= 20, "palettes.js defines the colour roles")
@@ -169,7 +178,8 @@ def main():
     check(format_list.get("height", 0) >= 300, "the format list is tall enough to show its rows")
 
     list_columns = {column["id"]: column for column in schema["panel-format-parts"]["columns"]}
-    check("colour" in list_columns, "a piece has a colour column")
+    check("colour" not in list_columns,
+          "the list holds no colour: every colour of the panel is a button")
     check(list_columns.get("size", {}).get("type") == "string",
           "a piece has a size column that can also hold nothing")
     check("weight" in list_columns, "a piece has a weight column")
@@ -205,22 +215,37 @@ def main():
     check("SCHEMES" not in palettes_js, "palettes.js has no schemes left")
     check("var DEFAULTS" in palettes_js, "palettes.js lists the default colour of every role")
 
-    # The colour of a piece is written in its row, the way a colour is picked
-    # for a part of the window: any colour, not a fixed list of twelve.
-    colour_column = list_columns["colour"]
-    check(colour_column.get("type") == "string",
-          "a piece's colour is a field that takes any colour")
-    check("options" not in colour_column,
-          "the colour column is not a fixed list of colours")
-    default = str(colour_column.get("default", ""))
-    check(re.match(r"^(#[0-9a-fA-F]{3,8}|[a-zA-Z]+)$", default) is not None,
-          "the colour of a new piece is a real colour (%s)" % default)
+    # Every piece of the panel that draws something has a colour button of its
+    # own: one per token and one per symbol, the way the window has one per part.
+    palette_js = read(os.path.join(APPLET_DIR, "palettes.js"))
+    symbol_names = re.findall(r'\{ name: "([a-z-]+)", char:', palette_js)
+    check(len(symbol_names) == 32, "palettes.js lists every symbol (%d)" % len(symbol_names))
 
-    # A row of the default format names a real colour or nothing at all.
+    panel_colour_keys = [key for key in schema if key.startswith("panel-colour-")]
+    symbol_colour_keys = [key for key in schema if key.startswith("symbol-colour-")]
+
+    check(len(panel_colour_keys) == len([t for t in token_names if t != "newline"]),
+          "there is one colour button for every token of the format (%d)" % len(panel_colour_keys))
+    check(len(symbol_colour_keys) == len(symbol_names),
+          "there is one colour button for every symbol (%d)" % len(symbol_colour_keys))
+
+    for token in token_names:
+        if token == "newline":
+            check("panel-colour-" + token not in schema,
+                  "the line break has no colour, because it draws nothing")
+            continue
+        info = schema.get("panel-colour-" + token, {})
+        check(info.get("type") == "colorchooser", "the token %s has a colour chooser" % token)
+        check(is_colour(info.get("default")), "the colour of %s starts as a real colour" % token)
+
+    for name in symbol_names:
+        info = schema.get("symbol-colour-" + name, {})
+        check(info.get("type") == "colorchooser", "the symbol %s has a colour chooser" % name)
+        check(is_colour(info.get("default")), "the colour of %s starts as a real colour" % name)
+
     for row in schema["panel-format-parts"].get("default", []):
-        colour = row.get("colour", "")
-        check(colour == "" or re.match(r"^(#[0-9a-fA-F]{3,8}|[a-zA-Z]+)$", str(colour)) is not None,
-              "the default row %r names a real colour" % row.get("piece"))
+        check("colour" not in row,
+              "the default row %r holds no colour of its own" % row.get("piece"))
 
     # Cinnamon 6.6 binds settings with bind(key, property, callback); passing
     # the applet as a second argument shifts the callback into the property

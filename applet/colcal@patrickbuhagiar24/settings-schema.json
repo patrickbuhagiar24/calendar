@@ -6,7 +6,7 @@
     "panel-format-parts": {
         "type": "list",
         "description": "Panel date format",
-        "tooltip": "Every row is one piece of the panel date: pick a token or a symbol, give it a colour, a size and a weight, and use the arrow buttons to move a row and the minus button to delete it. The row is the piece, so everything about a piece is set in one place.",
+        "tooltip": "Every row is one piece of the panel date: pick a token or a symbol, give it a size and a weight, and use the arrow buttons to move a row and the minus button to delete it. The colour of a piece is its own colour button below, so the list holds the pieces and the colours are chosen the way the window is coloured.",
         "columns": [
             {
                 "id": "piece",
@@ -80,12 +80,6 @@
                 }
             },
             {
-                "id": "colour",
-                "title": "Colour",
-                "type": "string",
-                "default": "#ffffff"
-            },
-            {
                 "id": "size",
                 "title": "Size (%)",
                 "type": "string",
@@ -108,37 +102,31 @@
         "default": [
             {
                 "piece": "{weekday-short}",
-                "colour": "#9aa0a6",
                 "size": "0",
                 "weight": "theme"
             },
             {
                 "piece": ",",
-                "colour": "#ffffff",
                 "size": "0",
                 "weight": "theme"
             },
             {
                 "piece": " ",
-                "colour": "",
                 "size": "",
                 "weight": ""
             },
             {
                 "piece": "{day}",
-                "colour": "#ffffff",
                 "size": "0",
                 "weight": "theme"
             },
             {
                 "piece": " ",
-                "colour": "",
                 "size": "",
                 "weight": ""
             },
             {
                 "piece": "{month-short}",
-                "colour": "#9aa0a6",
                 "size": "0",
                 "weight": "theme"
             }
@@ -176,6 +164,319 @@
             "Bold": "bold",
             "Light": "light"
         }
+    },
+    "section-panel-colours": {
+        "type": "section",
+        "description": "Panel colours"
+    },
+    "panel-colour-weekday": {
+        "type": "colorchooser",
+        "description": "{weekday}",
+        "default": "#9aa0a6"
+    },
+    "panel-colour-weekday-short": {
+        "type": "colorchooser",
+        "description": "{weekday-short}",
+        "default": "#9aa0a6"
+    },
+    "panel-colour-weekday-num": {
+        "type": "colorchooser",
+        "description": "{weekday-num}",
+        "default": "#9aa0a6"
+    },
+    "panel-colour-day": {
+        "type": "colorchooser",
+        "description": "{day}",
+        "default": "#ffffff"
+    },
+    "panel-colour-day-2": {
+        "type": "colorchooser",
+        "description": "{day-2}",
+        "default": "#ffffff"
+    },
+    "panel-colour-day-of-year": {
+        "type": "colorchooser",
+        "description": "{day-of-year}",
+        "default": "#ffffff"
+    },
+    "panel-colour-month": {
+        "type": "colorchooser",
+        "description": "{month}",
+        "default": "#9aa0a6"
+    },
+    "panel-colour-month-short": {
+        "type": "colorchooser",
+        "description": "{month-short}",
+        "default": "#9aa0a6"
+    },
+    "panel-colour-month-num": {
+        "type": "colorchooser",
+        "description": "{month-num}",
+        "default": "#9aa0a6"
+    },
+    "panel-colour-month-num-2": {
+        "type": "colorchooser",
+        "description": "{month-num-2}",
+        "default": "#9aa0a6"
+    },
+    "panel-colour-year": {
+        "type": "colorchooser",
+        "description": "{year}",
+        "default": "#ffffff"
+    },
+    "panel-colour-year-2": {
+        "type": "colorchooser",
+        "description": "{year-2}",
+        "default": "#ffffff"
+    },
+    "panel-colour-week": {
+        "type": "colorchooser",
+        "description": "{week}",
+        "default": "#9aa0a6"
+    },
+    "panel-colour-week-sun": {
+        "type": "colorchooser",
+        "description": "{week-sun}",
+        "default": "#9aa0a6"
+    },
+    "panel-colour-week-mon": {
+        "type": "colorchooser",
+        "description": "{week-mon}",
+        "default": "#9aa0a6"
+    },
+    "panel-colour-hour-24": {
+        "type": "colorchooser",
+        "description": "{hour-24}",
+        "default": "#e8eaed"
+    },
+    "panel-colour-hour-12": {
+        "type": "colorchooser",
+        "description": "{hour-12}",
+        "default": "#e8eaed"
+    },
+    "panel-colour-hour-12-unpadded": {
+        "type": "colorchooser",
+        "description": "{hour-12-unpadded}",
+        "default": "#e8eaed"
+    },
+    "panel-colour-minute": {
+        "type": "colorchooser",
+        "description": "{minute}",
+        "default": "#e8eaed"
+    },
+    "panel-colour-second": {
+        "type": "colorchooser",
+        "description": "{second}",
+        "default": "#9aa0a6"
+    },
+    "panel-colour-nanoseconds": {
+        "type": "colorchooser",
+        "description": "{nanoseconds}",
+        "default": "#9aa0a6"
+    },
+    "panel-colour-ampm": {
+        "type": "colorchooser",
+        "description": "{ampm}",
+        "default": "#9aa0a6"
+    },
+    "panel-colour-ampm-lower": {
+        "type": "colorchooser",
+        "description": "{ampm-lower}",
+        "default": "#9aa0a6"
+    },
+    "panel-colour-time": {
+        "type": "colorchooser",
+        "description": "{time}",
+        "default": "#e8eaed"
+    },
+    "panel-colour-locale-time": {
+        "type": "colorchooser",
+        "description": "{locale-time}",
+        "default": "#e8eaed"
+    },
+    "panel-colour-locale-date": {
+        "type": "colorchooser",
+        "description": "{locale-date}",
+        "default": "#e8eaed"
+    },
+    "panel-colour-locale-datetime": {
+        "type": "colorchooser",
+        "description": "{locale-datetime}",
+        "default": "#e8eaed"
+    },
+    "panel-colour-timezone": {
+        "type": "colorchooser",
+        "description": "{timezone}",
+        "default": "#e8eaed"
+    },
+    "panel-colour-percent": {
+        "type": "colorchooser",
+        "description": "{percent}",
+        "default": "#e8eaed"
+    },
+    "section-symbol-colours": {
+        "type": "section",
+        "description": "Symbol colours"
+    },
+    "symbol-colour-comma": {
+        "type": "colorchooser",
+        "description": ", (comma)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-semicolon": {
+        "type": "colorchooser",
+        "description": "; (semicolon)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-full-stop": {
+        "type": "colorchooser",
+        "description": ". (full-stop)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-dash": {
+        "type": "colorchooser",
+        "description": "- (dash)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-underscore": {
+        "type": "colorchooser",
+        "description": "_ (underscore)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-slash": {
+        "type": "colorchooser",
+        "description": "/ (slash)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-backslash": {
+        "type": "colorchooser",
+        "description": "\\ (backslash)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-colon": {
+        "type": "colorchooser",
+        "description": ": (colon)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-question": {
+        "type": "colorchooser",
+        "description": "? (question)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-exclamation": {
+        "type": "colorchooser",
+        "description": "! (exclamation)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-bracket-open": {
+        "type": "colorchooser",
+        "description": "[ (bracket-open)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-bracket-close": {
+        "type": "colorchooser",
+        "description": "] (bracket-close)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-plus": {
+        "type": "colorchooser",
+        "description": "+ (plus)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-asterisk": {
+        "type": "colorchooser",
+        "description": "* (asterisk)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-pipe": {
+        "type": "colorchooser",
+        "description": "| (pipe)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-percent": {
+        "type": "colorchooser",
+        "description": "% (percent)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-quote": {
+        "type": "colorchooser",
+        "description": "\" (quote)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-hash": {
+        "type": "colorchooser",
+        "description": "# (hash)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-dollar": {
+        "type": "colorchooser",
+        "description": "$ (dollar)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-ampersand": {
+        "type": "colorchooser",
+        "description": "& (ampersand)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-apostrophe": {
+        "type": "colorchooser",
+        "description": "' (apostrophe)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-paren-open": {
+        "type": "colorchooser",
+        "description": "( (paren-open)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-paren-close": {
+        "type": "colorchooser",
+        "description": ") (paren-close)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-less-than": {
+        "type": "colorchooser",
+        "description": "< (less-than)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-equals": {
+        "type": "colorchooser",
+        "description": "= (equals)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-greater-than": {
+        "type": "colorchooser",
+        "description": "> (greater-than)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-at": {
+        "type": "colorchooser",
+        "description": "@ (at)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-caret": {
+        "type": "colorchooser",
+        "description": "^ (caret)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-backtick": {
+        "type": "colorchooser",
+        "description": "` (backtick)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-brace-open": {
+        "type": "colorchooser",
+        "description": "{ (brace-open)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-brace-close": {
+        "type": "colorchooser",
+        "description": "} (brace-close)",
+        "default": "#e8eaed"
+    },
+    "symbol-colour-tilde": {
+        "type": "colorchooser",
+        "description": "~ (tilde)",
+        "default": "#e8eaed"
     },
     "section-window": {
         "type": "section",

@@ -173,9 +173,10 @@ Open the applet settings with **Configure** in the right-click menu of the apple
 There are no colour schemes. The applet is drawn with exactly the colours that are set, and
 changing one colour changes that one part and nothing else.
 
-The **panel** has no colour group of its own: every piece of the format names its colour in the row
-that holds it, and there is no "default" colour to fall back on, so what a piece looks like is
-always written next to it.
+The **panel** is coloured in *Panel colours* and *Symbol colours*: one colour button for every
+token of the format and one for every printable symbol, so the panel and the window are coloured
+with the same kind of control. A button left at the colour it started with gives the piece the
+colour of its role, so a piece only stands out when it is told to.
 
 The **calendar window** is coloured in *Calendar window colours*: the window background, the
 arrows, the mark of the selected date, the mark under the pointer, the number of the month and the
@@ -185,8 +186,8 @@ panel. Each group is a list of colour buttons: click one, pick a colour, done.
 
 ### Panel formats
 
-The panel format is a template. Every row of it is drawn in the colour that row names; a row that
-names none takes the colour of its role, which is where words and spaces get the plain text colour,
+The panel format is a template. Every piece of it is drawn in the colour of its own button; a button
+that was never touched gives the piece the colour of its role, which is where words and spaces get the plain text colour,
 `{token}` gets the colour of that token, and every separator gets the colour of its own group.
 
 Tokens that end in `-2` are the padded ones: `{day}` and `{day-2}` are the same number, but in
@@ -251,29 +252,32 @@ pieces that have no character of their own keep a name, *space* and *newline*, b
 invisible; a format saved by an older version with a comma and a space written together is read as
 those two pieces, and the space becomes a row of its own.
 
-The row is the piece, so everything about one piece is set in one place. Select a row, press
-**Edit**, and the dialog shows the piece and the three things it carries:
+Select a row, press **Edit**, and the dialog shows the piece and its shape:
 
 | Column | What it does |
 | --- | --- |
 | Piece | The token by name, or the symbol as the character it is |
-| Colour | Any colour: a hex, an `rgb()` or `hsl()`, or a colour name; empty takes the colour of the piece's role |
 | Size (%) | A number: a percentage of the panel font, `0` keeps it, `60` makes the piece 60 per cent larger |
 | Weight | Theme default, normal, bold or light |
 
-*Theme* in the colour column and *Theme default* in the weight column mean "what the piece would
-be without a row of its own", so a new row changes nothing until it is told to.
+*Theme default* in the weight column means "what the piece would be without a row of its own", so a
+new row changes nothing until it is told to.
 
-A space and a line break draw nothing, so they carry no look at all: their colour, size and weight
-cells are empty, and the applet writes the row back empty if anything is put there. Those three
-cells are the only ones that can be empty; a piece that has a face of its own keeps a size, and `0`
-is the size that says "as the panel draws it".
+A space and a line break draw nothing, so they carry no shape at all: their size and weight cells
+are empty, and the applet writes the row back empty if anything is put there. Those two cells are
+the only ones that can be empty; a piece that has a face of its own keeps a size, and `0` is the
+size that says "as the panel draws it".
 
-The colour column takes any colour, the way a colour button of the window does: write a hex
-(`#ffd166`), an `rgb()` or `hsl()` function, or the name of a colour (`orange`, `skyblue`). An empty
-cell means the piece has no colour of its own and takes the colour of its role, so the comma can be
-yellow while the panel text around it stays the colour you chose for plain text. Text that is no
-colour at all is written back as an empty cell, because a value that draws nothing is no value.
+The colour of a piece is not in the list: it has a button of its own, under *Panel colours* and
+*Symbol colours*, one for every token of the format and one for every printable symbol. Press the
+colour and pick, the way a part of the calendar window is coloured, so the panel and the window are
+coloured with the same kind of control. A button that is left at the colour it starts with, or
+emptied, gives the piece the colour of its role, so a piece only stands out when it is told to. The
+two pieces that draw nothing, the space and the line break, have no colour button at all, because a
+button that changes nothing would be a lie.
+
+A colour saved by an older version inside a row is moved to the button of its piece the first time
+that version runs, so an upgraded applet looks exactly as it did.
 
 The list is about ten rows tall, so a long format can be read without scrolling.
 

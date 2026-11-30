@@ -1,3 +1,21 @@
+cinnamon-applet-colcal (1.23.0) stable; urgency=medium
+
+  * Every piece of the panel format has a colour button of its own now, the way
+    every part of the calendar window has one: sixty-one buttons, one for each
+    of the 29 tokens that draw something and one for each of the 32 printable
+    symbols, in two groups, Panel colours and Symbol colours.  The colour of a
+    piece is chosen with a colour picker instead of being typed into a row.
+  * The format list holds the piece, its size and its weight; the colour column
+    is gone, because a colour has one home and not two.  A colour saved by an
+    older version inside a row is moved to the button of its piece the first
+    time this version runs, so an upgraded applet looks exactly as it did.
+  * The space and the line break have no colour button: they draw nothing, and a
+    button that changes nothing would be a lie.
+  * The header of the calendar window follows the button of the token, so a
+    token is one colour wherever it is drawn.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Thu, 17 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.22.0) stable; urgency=medium
 
   * The colour of a piece is now any colour, the way a colour button of the

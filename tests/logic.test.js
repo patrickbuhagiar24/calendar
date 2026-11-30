@@ -258,29 +258,18 @@ Calendar.TOKEN_NAMES.forEach((token) => {
         "no font weight setting for " + token);
 });
 
-/* The colour column is a list of colours: every piece names its own, so there
- * is no "Default" to fall back on. */
-const colourValues = Object.values(rowColumns.colour.options);
-const namedColours = colourValues.filter((value) => value !== "");
-equal(namedColours.length, 12, "the column offers twelve named colours");
-equal(Object.keys(rowColumns.colour.options).filter((name) => name !== "").join(","),
-    "Red,Orange,Yellow,Green,Teal,Blue,Purple,Pink,Brown,Grey,White,Black",
-    "the colours are named the way they are read");
-equal(Object.keys(rowColumns.colour.options)[0], "",
-    "the column can also hold no colour at all, which is what a space keeps");
-check(colourValues.indexOf("theme") === -1, "the column offers no default colour");
+/* The colour column is a colour, not a list of twelve: a row names the colour
+ * of its piece the way the calendar window names the colour of a part, so any
+ * colour can be written - a hex, an rgb(), or a name.  A row of a piece that
+ * draws nothing has no colour at all. */
+equal(rowColumns.colour.type, "string", "the colour of a piece is written in the row");
+equal(rowColumns.colour.options, undefined, "the colour is no list of fixed colours");
 check(Calendar.normalizeColour(rowColumns.colour.default) !== null,
     "the colour of a new row is a real colour");
 
-namedColours.forEach((value) => {
-    check(Calendar.normalizeColour(value) !== null, "the named colour " + value + " is a valid colour");
-});
-equal(new Set(colourValues).size, colourValues.length, "no two named colours share a value");
-
-/* Every default row carries a colour from that list. */
 rowSchema["panel-format-parts"].default.forEach((row) => {
-    check(colourValues.indexOf(row.colour) !== -1,
-        "the default row " + describePiece(row.piece) + " names a colour of the list");
+    check(row.colour === "" || Calendar.normalizeColour(row.colour) !== null,
+        "the default row " + describePiece(row.piece) + " names a real colour or none");
 });
 
 function describePiece(piece) {

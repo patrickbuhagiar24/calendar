@@ -205,13 +205,22 @@ def main():
     check("SCHEMES" not in palettes_js, "palettes.js has no schemes left")
     check("var DEFAULTS" in palettes_js, "palettes.js lists the default colour of every role")
 
-    # The colour column of the format list offers colours by name.
-    named = schema["panel-format-parts"]["columns"][1]["options"]
-    check("Default" not in named, "the colour column has no default to fall back on")
-    for name in ("Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Pink"):
-        value = named.get(name)
-        check(isinstance(value, str) and re.match(r"^#[0-9a-f]{6}$", value),
-              "the colour column offers %s" % name)
+    # The colour of a piece is written in its row, the way a colour is picked
+    # for a part of the window: any colour, not a fixed list of twelve.
+    colour_column = list_columns["colour"]
+    check(colour_column.get("type") == "string",
+          "a piece's colour is a field that takes any colour")
+    check("options" not in colour_column,
+          "the colour column is not a fixed list of colours")
+    default = str(colour_column.get("default", ""))
+    check(re.match(r"^(#[0-9a-fA-F]{3,8}|[a-zA-Z]+)$", default) is not None,
+          "the colour of a new piece is a real colour (%s)" % default)
+
+    # A row of the default format names a real colour or nothing at all.
+    for row in schema["panel-format-parts"].get("default", []):
+        colour = row.get("colour", "")
+        check(colour == "" or re.match(r"^(#[0-9a-fA-F]{3,8}|[a-zA-Z]+)$", str(colour)) is not None,
+              "the default row %r names a real colour" % row.get("piece"))
 
     # Cinnamon 6.6 binds settings with bind(key, property, callback); passing
     # the applet as a second argument shifts the callback into the property

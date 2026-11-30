@@ -83,22 +83,7 @@
                 "id": "colour",
                 "title": "Colour",
                 "type": "string",
-                "default": "#ffffff",
-                "options": {
-                    "": "",
-                    "Red": "#e5484d",
-                    "Orange": "#f76b15",
-                    "Yellow": "#ffd166",
-                    "Green": "#46a758",
-                    "Teal": "#12a594",
-                    "Blue": "#3b82f6",
-                    "Purple": "#8b5cf6",
-                    "Pink": "#ec4899",
-                    "Brown": "#a9744f",
-                    "Grey": "#9aa0a6",
-                    "White": "#ffffff",
-                    "Black": "#1f2328"
-                }
+                "default": "#ffffff"
             },
             {
                 "id": "size",

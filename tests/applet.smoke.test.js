@@ -865,10 +865,28 @@ setPanelRows([{ piece: "{weekday-short}" }]);
 check(applet._tokenLabels[0].label.style.indexOf("#9aa0a6") !== -1,
     "another role brings its own colour");
 
-/* A colour that is neither a name nor a role falls back to the role colour. */
+/* Any colour can be written in the row, the way any colour can be picked for a
+ * part of the window: a hex, an rgb(), or the name of a colour. */
+setPanelRows([{ piece: "{day}", colour: "#12ab34" }]);
+equal(applet.panelFormatParts[0].colour, "#12ab34", "a hex colour is kept as it is");
+check(applet._tokenLabels[0].label.style.indexOf("#12ab34") !== -1, "and the piece is drawn with it");
+
+setPanelRows([{ piece: "{day}", colour: "Orange" }]);
+equal(applet.panelFormatParts[0].colour, "orange", "a colour name is kept, in one case only");
+check(applet._tokenLabels[0].label.style.indexOf("orange") !== -1, "the piece is drawn with the name");
+
+setPanelRows([{ piece: "{day}", colour: " rgb(18, 171, 52) " }]);
+equal(applet.panelFormatParts[0].colour, "rgb(18, 171, 52)", "a written colour is trimmed and kept");
+
+setPanelRows([{ piece: "{day}", colour: "60%" , size: "60%" }]);
+equal(applet.panelFormatParts[0].size, "60", "a size written with a per cent sign keeps the number");
+
+/* A colour that is neither a name nor a role falls back to the role colour, and
+ * the row is written back without it: a value that does nothing is no value. */
 setPanelRows([{ piece: "{day}", colour: "not a colour" }]);
 check(applet._tokenLabels[0].label.style.indexOf("#ffffff") !== -1,
     "an unknown colour falls back to the role colour");
+equal(applet.panelFormatParts[0].colour, "", "and is written back as no colour at all");
 setPanelRows([{ piece: "{day}", colour: "panelMonth" }]);
 check(applet._tokenLabels[0].label.style.indexOf("#9aa0a6") !== -1,
     "a role name written by an older version still works");
@@ -1090,6 +1108,13 @@ const nextYearButton = navButtons.find((button) => button.child && button.child.
 const previousYearButton = navButtons.find((button) => button.child && button.child.icon_name === "go-first-symbolic");
 
 check(nextButton !== undefined && previousButton !== undefined, "the header buttons are identifiable");
+
+/* The year is the bigger step, so it sits at the edge and the month sits beside
+ * the title it changes. */
+const headerOrder = headerButtons().map((button) => button.child && button.child.icon_name);
+equal(headerOrder.join(","),
+    "x-office-calendar-symbolic,go-first-symbolic,go-previous-symbolic,go-next-symbolic,go-last-symbolic",
+    "the way home, then the year, then the month, and the same back on the right");
 check(nextYearButton !== undefined && previousYearButton !== undefined,
     "the header can step a year at a time");
 

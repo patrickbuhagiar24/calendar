@@ -180,8 +180,16 @@ def main():
     list_columns = {column["id"]: column for column in schema["panel-format-parts"]["columns"]}
     check("colour" not in list_columns,
           "the list holds no colour: every colour of the panel is a button")
-    check(list_columns.get("size", {}).get("type") == "string",
-          "a piece has a size column that can also hold nothing")
+    size_column = list_columns.get("size", {})
+    check(size_column.get("type") == "integer",
+          "the size of a piece is a spin button, like the panel font size")
+    check(isinstance(size_column.get("min"), int) and isinstance(size_column.get("max"), int),
+          "the size has a range")
+    check(size_column.get("min", 0) < 0 < size_column.get("max", 0),
+          "the size can grow and shrink")
+    check(isinstance(size_column.get("step"), int) and size_column.get("step") > 0,
+          "the size has a step")
+    check(size_column.get("units") == "%", "the size is measured in per cent")
     check("weight" in list_columns, "a piece has a weight column")
     for token in tokens:
         check("{%s}" % token in list_columns["piece"]["options"].values(),

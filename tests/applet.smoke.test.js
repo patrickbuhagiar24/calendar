@@ -727,11 +727,11 @@ setPanelRows([
     { piece: "{day}", size: "", weight: "" }
 ]);
 let storedRows = applet.panelFormatParts;
-equal(storedRows[1].size, "", "a space keeps no size");
-equal(storedRows[1].weight, "", "a space keeps no weight");
-equal(storedRows[2].size, "", "a line break keeps no size");
+equal(storedRows[1].size, 0, "a space keeps the panel size and nothing else");
+equal(storedRows[1].weight, "", "a space keeps no weight either");
+equal(storedRows[2].size, 0, "a line break keeps the panel size");
 equal(storedRows[2].weight, "", "a line break keeps no weight");
-check(storedRows[3].size === "0", "a piece that says nothing about its size keeps it at nothing");
+equal(storedRows[3].size, 0, "a piece that says nothing about its size keeps it at nothing");
 check(!("colour" in storedRows[0]), "the list no longer holds a colour of its own");
 
 /* A piece of an older list that wrote a character and a space together is read
@@ -744,7 +744,7 @@ setPanelRows([
 storedRows = applet.panelFormatParts;
 equal(storedRows.length, 4, "the pair becomes two rows");
 equal(storedRows[1].piece, ",", "the character keeps its place");
-equal(storedRows[1].size, "60", "the character keeps its size");
+equal(storedRows[1].size, 60, "the character keeps its size");
 equal(storedRows[1].weight, "bold", "the character keeps its weight");
 equal(storedRows[2].piece, " ", "the space becomes a piece of its own");
 equal(labelTexts(applet.actor).join(""), "Sat, 28", "the panel still reads the same");
@@ -894,9 +894,16 @@ check(dotEntry.label.style.indexOf("#e8eaed") !== -1, "a symbol with no colour k
 setColour("symbol-colour-comma", "");
 setColour("symbol-colour-semicolon", "");
 
-/* A size written with a per cent sign keeps the number. */
-setPanelRows([{ piece: "{day}", size: "60%" }]);
-equal(applet.panelFormatParts[0].size, "60", "a size written with a per cent sign keeps the number");
+/* The size is a whole number in the range of the spin button, whatever their
+ * settings file says. */
+setPanelRows([{ piece: "{day}", size: "60" }]);
+equal(applet.panelFormatParts[0].size, 60, "a size written as text is stored as a number");
+setPanelRows([{ piece: "{day}", size: 5000 }]);
+equal(applet.panelFormatParts[0].size, 400, "a size above the range stops at the top");
+setPanelRows([{ piece: "{day}", size: -5000 }]);
+equal(applet.panelFormatParts[0].size, -90, "a size below the range stops at the bottom");
+setPanelRows([{ piece: "{day}", size: "not a number" }]);
+equal(applet.panelFormatParts[0].size, 0, "a size that is no number is the panel size");
 setPanelFormat( "{weekday-short} {day} {month-short}");
 
 /* Rows that only carry a piece fall back to the theme look. */

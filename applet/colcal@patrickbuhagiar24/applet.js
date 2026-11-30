@@ -606,13 +606,40 @@ class ColcalApplet extends Applet.Applet {
         }
     }
 
+    /* A colour written in a row, as a colour: a hex, an rgb() or hsl(), or the
+     * name of a colour, in lower case.  Text that is no colour at all is no
+     * colour, so the piece falls back to the colour of its role, the way the
+     * calendar window does when a part has no colour of its own. */
+    _cleanColour(value) {
+        let text = value === undefined || value === null ? "" : String(value).trim();
+        if (!text) return "";
+
+        let colour = Calendar.normalizeColour(text);
+        if (colour) return colour.toLowerCase();
+
+        /* A role name is a colour too: it names one of the palette colours. */
+        let wanted = text.toLowerCase();
+        let role = Palettes.ROLES.find((name) => name.toLowerCase() === wanted);
+        return role || "";
+    }
+
+    _cleanSize(value) {
+        let text = value === undefined || value === null ? "" : String(value).trim();
+        if (!text) return String(LOOK_DEFAULTS.size);
+
+        let number = Number(text.replace(/%$/, "").trim());
+        if (!isFinite(number)) return String(LOOK_DEFAULTS.size);
+
+        return text.replace(/%$/, "").trim();
+    }
+
     /* The look a piece can hold: nothing at all for a piece that draws nothing,
      * the panel font size for a piece that draws and was left without one. */
     _lookFor(piece, colour, size, weight) {
         if (this._isBlankPiece(piece)) return { colour: "", size: "", weight: "" };
         return {
-            colour: colour,
-            size: size === "" ? String(LOOK_DEFAULTS.size) : size,
+            colour: this._cleanColour(colour),
+            size: this._cleanSize(size),
             weight: weight
         };
     }
@@ -939,11 +966,11 @@ class ColcalApplet extends Applet.Applet {
             y_align: St.Align.MIDDLE,
             y_fill: false
         });
-        box.add(this._makeNavButton("go-previous-symbolic", () => this._shiftMonth(-1)), {
+        box.add(this._makeNavButton("go-first-symbolic", () => this._shiftMonth(-12)), {
             y_align: St.Align.MIDDLE,
             y_fill: false
         });
-        box.add(this._makeNavButton("go-first-symbolic", () => this._shiftMonth(-12)), {
+        box.add(this._makeNavButton("go-previous-symbolic", () => this._shiftMonth(-1)), {
             y_align: St.Align.MIDDLE,
             y_fill: false
         });
@@ -979,11 +1006,11 @@ class ColcalApplet extends Applet.Applet {
         }
 
         box.add(title, { x_expand: true, x_fill: true });
-        box.add(this._makeNavButton("go-last-symbolic", () => this._shiftMonth(12)), {
+        box.add(this._makeNavButton("go-next-symbolic", () => this._shiftMonth(1)), {
             y_align: St.Align.MIDDLE,
             y_fill: false
         });
-        box.add(this._makeNavButton("go-next-symbolic", () => this._shiftMonth(1)), {
+        box.add(this._makeNavButton("go-last-symbolic", () => this._shiftMonth(12)), {
             y_align: St.Align.MIDDLE,
             y_fill: false
         });

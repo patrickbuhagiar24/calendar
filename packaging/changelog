@@ -1,3 +1,19 @@
+cinnamon-applet-colcal (1.22.0) stable; urgency=medium
+
+  * The colour of a piece is now any colour, the way a colour button of the
+    calendar window takes any colour: a hex, an rgb() or hsl(), or the name of a
+    colour, written in the colour cell of the row.  The list of twelve named
+    colours is gone, and a name that is a colour is kept (in one case) while text
+    that is no colour at all is written back as an empty cell, so the piece takes
+    the colour of its role instead of carrying a value that draws nothing.
+  * The size cell accepts a number written with a per cent sign and keeps the
+    number.
+  * The arrows of the calendar window change places: the year, the bigger step,
+    now sits at the edge and the month sits beside the title it changes.  The
+    header reads  <<  <  November 2026  >  >>.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Wed, 16 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.21.0) stable; urgency=medium
 
   * Every printable symbol can now be added to the format: the list used to

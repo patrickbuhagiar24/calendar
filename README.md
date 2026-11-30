@@ -45,10 +45,10 @@ repository, so the applet is installed and updated with `apt` only.
   left, with their date and name. The box is empty until a calendar of the desktop provides
   events.
 - **Walk through months and years.** The window header is the number of the month, its name and
-  the year - `11 November 2026` - with two arrows on each side: the inner one steps a month, the
-  outer one steps a year, so next January and last November are as close as the current month. A
-  calendar button at the left of the header brings the window back to the month of today from
-  wherever the arrows have taken it.
+  the year - `11 November 2026` - with two arrows on each side: the one beside the title steps a
+  month and the one at the edge steps a year, so next January and last November are as close as the
+  current month. A calendar button at the left of the header brings the window back to the month of
+  today from wherever the arrows have taken it.
 - **The window speaks the panel language.** The weekday names and every day number of the window
   are drawn in the colours of the weekday and day pieces of the panel, and when the panel holds
   both `{weekday-short}` and `{weekday}`, the fuller `{weekday}` decides the colour of the names.
@@ -257,7 +257,7 @@ The row is the piece, so everything about one piece is set in one place. Select 
 | Column | What it does |
 | --- | --- |
 | Piece | The token by name, or the symbol as the character it is |
-| Colour | The theme colour, any of the panel colour roles, or one of twelve named colours |
+| Colour | Any colour: a hex, an `rgb()` or `hsl()`, or a colour name; empty takes the colour of the piece's role |
 | Size (%) | A number: a percentage of the panel font, `0` keeps it, `60` makes the piece 60 per cent larger |
 | Weight | Theme default, normal, bold or light |
 
@@ -269,11 +269,11 @@ cells are empty, and the applet writes the row back empty if anything is put the
 cells are the only ones that can be empty; a piece that has a face of its own keeps a size, and `0`
 is the size that says "as the panel draws it".
 
-By default a piece takes the colour of its role, so the weekday setting colours every weekday
-piece, and a piece that needs its own colour names it in the colour column instead: **Red**,
-**Orange**, **Yellow**, **Green**, **Teal**, **Blue**, **Purple**, **Pink**, **Brown**, **Grey**,
-**White** or **Black**. A named colour is used exactly as it is, so the comma can be yellow while
-the panel text around it stays the colour you chose for plain text.
+The colour column takes any colour, the way a colour button of the window does: write a hex
+(`#ffd166`), an `rgb()` or `hsl()` function, or the name of a colour (`orange`, `skyblue`). An empty
+cell means the piece has no colour of its own and takes the colour of its role, so the comma can be
+yellow while the panel text around it stays the colour you chose for plain text. Text that is no
+colour at all is written back as an empty cell, because a value that draws nothing is no value.
 
 The list is about ten rows tall, so a long format can be read without scrolling.
 
@@ -328,7 +328,7 @@ text of the panel. The weekday names of the
 window take the colour of the weekday piece of the panel, and the fuller token wins: on a panel
 that holds both `{weekday-short}` and `{weekday}`, `{weekday}` decides the colour of every name.
 The month being shown can be changed with the arrows on both sides of the header, one month at a
-time, and with the outer arrows, one year at a time. The calendar button at the left of the header
+time with the arrows beside the title, and one year at a time with the arrows at the edge. The calendar button at the left of the header
 returns to the month of today, and drops a selection made in the month that was being looked at.
 
 Every day number of the grid uses the colour of the day piece of the panel in the same way, and a

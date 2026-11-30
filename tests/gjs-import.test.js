@@ -36,6 +36,12 @@ check(Array.isArray(Calendar.TOKEN_NAMES), "calendar.js exports TOKEN_NAMES");
 check(Array.isArray(Palettes.ROLES), "palettes.js exports ROLES");
 check(Palettes.ROLES.length >= 20, "palettes.js exports every colour role");
 check(typeof Palettes.CUSTOM_COLOUR_KEYS === "object", "palettes.js exports CUSTOM_COLOUR_KEYS");
+check(Array.isArray(Palettes.SYMBOLS) && Palettes.SYMBOLS.length === 32,
+    "palettes.js exports the symbols that can be coloured");
+check(Palettes.tokenColourKey("day") === "panel-colour-day",
+    "palettes.js names the colour key of a token");
+check(Palettes.symbolColourKey("comma") === "symbol-colour-comma",
+    "palettes.js names the colour key of a symbol");
 check(typeof Palettes.resolve === "function", "palettes.js exports resolve");
 
 let segments = Calendar.parseSegments("{weekday}, {day}. {month-short}");

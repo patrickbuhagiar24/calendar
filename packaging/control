@@ -22,10 +22,10 @@ Description: fully colourable calendar applet for Cinnamon
  size and weight, so a short weekday can be small and grey while the day number
  is large and bold.
  .
- There are no schemes: every piece of the panel format names its colour in the
- row that holds it (any hex, rgb() or colour name), the date at the top of
- the calendar window is drawn with those colours, and every other part of the
- window has a colour button of its own.
+ There are no schemes: every token of the panel format and every printable
+ symbol has a colour button of its own, the date at the top of the calendar
+ window is drawn with those colours, and every part of the window has a colour
+ button of its own.
  The calendar window walks through months and years: the header is always the
  month and the year of the month being shown, and an arrow on each side steps a
  month while an outer arrow steps a year.  The month shows its own days only:

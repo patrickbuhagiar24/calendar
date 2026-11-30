@@ -712,7 +712,7 @@ const symbols = Object.keys(symbolOptions).filter(
     (label) => label.length === 1 && label !== " " && !/[A-Za-z0-9]/.test(label));
 equal(symbols.length, 32, "the list offers every printable symbol");
 symbols.forEach((symbol) => {
-    setPanelRows([{ piece: symbolOptions[symbol], colour: "", size: "", weight: "" }]);
+    setPanelRows([{ piece: symbolOptions[symbol], size: "", weight: "" }]);
     equal(labelTexts(applet.actor).join(""), symbol,
         "the panel draws the symbol " + JSON.stringify(symbol) + " as itself");
 });
@@ -721,35 +721,32 @@ setPanelFormat("{weekday-short}, {day} {month-short}");
 /* The pieces that draw nothing carry no look at all, and the list is written
  * back when a row tries to give them one. */
 setPanelRows([
-    { piece: "{weekday-short}", colour: "", size: "", weight: "" },
-    { piece: " ", colour: "#ff0000", size: "40", weight: "bold" },
-    { piece: "{newline}", colour: "#00ff00", size: "-20", weight: "light" },
-    { piece: "{day}", colour: "", size: "", weight: "" }
+    { piece: "{weekday-short}", size: "", weight: "" },
+    { piece: " ", size: "40", weight: "bold" },
+    { piece: "{newline}", size: "-20", weight: "light" },
+    { piece: "{day}", size: "", weight: "" }
 ]);
 let storedRows = applet.panelFormatParts;
-equal(storedRows[1].colour, "", "a space keeps no colour");
 equal(storedRows[1].size, "", "a space keeps no size");
 equal(storedRows[1].weight, "", "a space keeps no weight");
-equal(storedRows[2].colour, "", "a line break keeps no colour either");
 equal(storedRows[2].size, "", "a line break keeps no size");
+equal(storedRows[2].weight, "", "a line break keeps no weight");
 check(storedRows[3].size === "0", "a piece that says nothing about its size keeps it at nothing");
-check(applet.panelFormatParts[3].colour === "", "an empty colour stays empty");
+check(!("colour" in storedRows[0]), "the list no longer holds a colour of its own");
 
 /* A piece of an older list that wrote a character and a space together is read
  * as the two pieces it is, so the space can be seen and coloured apart. */
 setPanelRows([
-    { piece: "{weekday-short}", colour: "", size: "", weight: "" },
-    { piece: ", ", colour: "#ff0000", size: "60", weight: "bold" },
-    { piece: "{day}", colour: "", size: "", weight: "" }
+    { piece: "{weekday-short}", size: "", weight: "" },
+    { piece: ", ", size: "60", weight: "bold" },
+    { piece: "{day}", size: "", weight: "" }
 ]);
 storedRows = applet.panelFormatParts;
 equal(storedRows.length, 4, "the pair becomes two rows");
 equal(storedRows[1].piece, ",", "the character keeps its place");
-equal(storedRows[1].colour, "#ff0000", "the character keeps its colour");
 equal(storedRows[1].size, "60", "the character keeps its size");
 equal(storedRows[1].weight, "bold", "the character keeps its weight");
 equal(storedRows[2].piece, " ", "the space becomes a piece of its own");
-equal(storedRows[2].colour, "", "and carries no colour");
 equal(labelTexts(applet.actor).join(""), "Sat, 28", "the panel still reads the same");
 
 setPanelFormat( "{weekday-short}, {day} {month-short}");
@@ -781,12 +778,14 @@ check(applet._tokenLabels.filter((entry) => entry.role === "panelText").length =
 equal(commaEntry.label.style.indexOf("#e8eaed") !== -1, true,
     "a separator with no colour of its own uses the default of its role");
 
+applet._settings.setValue("symbol-colour-comma", "#ff0000");
+applet._settings.setValue("symbol-colour-full-stop", "#00ff00");
 setPanelRows([
     { piece: "{weekday-short}" },
-    { piece: ",", colour: "#ff0000" },
+    { piece: "," },
     { piece: " " },
     { piece: "{day}" },
-    { piece: ".", colour: "#00ff00" },
+    { piece: "." },
     { piece: " " },
     { piece: "{month-short}" }
 ]);
@@ -794,6 +793,8 @@ commaEntry = applet._tokenLabels.find((entry) => entry.label.text === ",");
 dotEntry = applet._tokenLabels.find((entry) => entry.label.text === ".");
 check(commaEntry.label.style.indexOf("#ff0000") !== -1, "the comma can be coloured on its own");
 check(dotEntry.label.style.indexOf("#00ff00") !== -1, "the full stop can be coloured on its own");
+applet._settings.setValue("symbol-colour-comma", "");
+applet._settings.setValue("symbol-colour-full-stop", "");
 check(applet._tokenLabels.filter((entry) => entry.label.text === " " &&
     entry.label.style.indexOf("#e8eaed") !== -1).length === 2,
     "the spaces keep the plain text colour");
@@ -814,7 +815,7 @@ setPanelRows([
     { piece: " " },
     { piece: "{day}", size: 60, weight: "bold" },
     { piece: " " },
-    { piece: "{day-2}", colour: "panelMonth" },
+    { piece: "{day-2}" },
     { piece: " " },
     { piece: "{month-short}" }
 ]);
@@ -827,8 +828,8 @@ check(dayEntry.label.style.indexOf("font-size: 160%") !== -1, "a row can enlarge
 check(dayEntry.label.style.indexOf("font-weight: 700") !== -1, "a row can embolden its piece");
 check(weekdayEntry.label.style.indexOf("font-size") === -1, "the other rows keep the panel font");
 check(weekdayEntry.label.style.indexOf("font-weight") === -1, "the other rows keep the panel weight");
-check(dayTwoEntry.label.style.indexOf("#9aa0a6") !== -1,
-    "a row can borrow another colour role for its piece");
+check(dayTwoEntry.label.style.indexOf("#ffffff") !== -1,
+    "a piece with no colour button of its own keeps the colour of its role");
 check(dayEntry.label.style.indexOf("#ffffff") !== -1, "a row with no colour keeps its role colour");
 
 setPanelRows([
@@ -840,56 +841,62 @@ const tinyEntry = applet._tokenLabels.find((entry) => entry.token === "day");
 check(tinyEntry.label.style.indexOf("font-size: 10%") !== -1, "a tiny size stops at ten percent");
 setPanelFormat( "{weekday-short} {day} {month-short}");
 
-/* A piece can name a colour of its own instead of taking its role colour. */
+/* Every piece of the format has a colour button of its own, and the button of
+ * one piece colours that piece and nothing else. */
 setPanelRows([
     { piece: "{weekday-short}" },
     { piece: "," },
     { piece: " " },
-    { piece: "{day}", colour: "#ffd166" },
+    { piece: "{day}" },
     { piece: " " },
-    { piece: "{month-short}", colour: "#3b82f6" }
+    { piece: "{month-short}" }
 ]);
 
-const yellowEntry = applet._tokenLabels.find((entry) => entry.token === "day");
-const blueEntry = applet._tokenLabels.find((entry) => entry.token === "month-short");
+function setColour(key, value) {
+    applet._settings.setValue(key, value);
+}
+
+setColour("panel-colour-day", "#ffd166");
+setColour("panel-colour-month-short", "#3b82f6");
+let yellowEntry = applet._tokenLabels.find((entry) => entry.token === "day");
+let blueEntry = applet._tokenLabels.find((entry) => entry.token === "month-short");
 check(yellowEntry.label.style.indexOf("#ffd166") !== -1,
-    "a piece set to yellow is drawn in yellow");
-check(blueEntry.label.style.indexOf("#3b82f6") !== -1, "another piece can be blue");
+    "the colour button of the day draws the day in yellow");
+check(blueEntry.label.style.indexOf("#3b82f6") !== -1, "the button of the month draws it in blue");
 check(yellowEntry.label.style.indexOf("#3b82f6") === -1, "the two pieces do not share a colour");
 
-/* A row with no colour of its own uses the colour of its role. */
-setPanelRows([{ piece: "{day}" }]);
-check(applet._tokenLabels[0].label.style.indexOf("#ffffff") !== -1,
-    "a piece with no colour of its own follows its role");
-setPanelRows([{ piece: "{weekday-short}" }]);
-check(applet._tokenLabels[0].label.style.indexOf("#9aa0a6") !== -1,
-    "another role brings its own colour");
+/* A button that holds no colour lets the colour of the role through. */
+setColour("panel-colour-day", "");
+check(applet._tokenLabels.find((entry) => entry.token === "day").label.style.indexOf("#ffffff") !== -1,
+    "a button with no colour lets the role colour through");
+setColour("panel-colour-day", "not a colour");
+check(applet._tokenLabels.find((entry) => entry.token === "day").label.style.indexOf("#ffffff") !== -1,
+    "text that is no colour is no colour, so the role colour is used");
+setColour("panel-colour-day", "Orange");
+check(applet._tokenLabels.find((entry) => entry.token === "day").label.style.indexOf("orange") !== -1,
+    "a colour name is used in one case only");
+setColour("panel-colour-day", "#12ab34");
+check(applet._tokenLabels.find((entry) => entry.token === "day").label.style.indexOf("#12ab34") !== -1,
+    "a hex colour is used exactly as it is written");
+setColour("panel-colour-day", "#ffffff");
 
-/* Any colour can be written in the row, the way any colour can be picked for a
- * part of the window: a hex, an rgb(), or the name of a colour. */
-setPanelRows([{ piece: "{day}", colour: "#12ab34" }]);
-equal(applet.panelFormatParts[0].colour, "#12ab34", "a hex colour is kept as it is");
-check(applet._tokenLabels[0].label.style.indexOf("#12ab34") !== -1, "and the piece is drawn with it");
+/* Every symbol has a colour button of its own, so two symbols of the same kind
+ * can be told apart. */
+setPanelRows([{ piece: "," }, { piece: ";" }, { piece: "." }]);
+setColour("symbol-colour-comma", "#ff0000");
+setColour("symbol-colour-semicolon", "#00ff00");
+const semicolonEntry = applet._tokenLabels.find((entry) => entry.label.text === ";");
+commaEntry = applet._tokenLabels.find((entry) => entry.label.text === ",");
+dotEntry = applet._tokenLabels.find((entry) => entry.label.text === ".");
+check(commaEntry.label.style.indexOf("#ff0000") !== -1, "the comma has a colour of its own");
+check(semicolonEntry.label.style.indexOf("#00ff00") !== -1, "the semicolon has another");
+check(dotEntry.label.style.indexOf("#e8eaed") !== -1, "a symbol with no colour keeps the colour of its kind");
+setColour("symbol-colour-comma", "");
+setColour("symbol-colour-semicolon", "");
 
-setPanelRows([{ piece: "{day}", colour: "Orange" }]);
-equal(applet.panelFormatParts[0].colour, "orange", "a colour name is kept, in one case only");
-check(applet._tokenLabels[0].label.style.indexOf("orange") !== -1, "the piece is drawn with the name");
-
-setPanelRows([{ piece: "{day}", colour: " rgb(18, 171, 52) " }]);
-equal(applet.panelFormatParts[0].colour, "rgb(18, 171, 52)", "a written colour is trimmed and kept");
-
-setPanelRows([{ piece: "{day}", colour: "60%" , size: "60%" }]);
+/* A size written with a per cent sign keeps the number. */
+setPanelRows([{ piece: "{day}", size: "60%" }]);
 equal(applet.panelFormatParts[0].size, "60", "a size written with a per cent sign keeps the number");
-
-/* A colour that is neither a name nor a role falls back to the role colour, and
- * the row is written back without it: a value that does nothing is no value. */
-setPanelRows([{ piece: "{day}", colour: "not a colour" }]);
-check(applet._tokenLabels[0].label.style.indexOf("#ffffff") !== -1,
-    "an unknown colour falls back to the role colour");
-equal(applet.panelFormatParts[0].colour, "", "and is written back as no colour at all");
-setPanelRows([{ piece: "{day}", colour: "panelMonth" }]);
-check(applet._tokenLabels[0].label.style.indexOf("#9aa0a6") !== -1,
-    "a role name written by an older version still works");
 setPanelFormat( "{weekday-short} {day} {month-short}");
 
 /* Rows that only carry a piece fall back to the theme look. */
@@ -980,15 +987,19 @@ equal(roleOf("day-of-year"), "panelDay", "the day of the year uses the day colou
 const hourLabel = applet._tokenLabels.find((entry) => entry.token === "hour-24").label;
 check(hourLabel.style.indexOf(applet._palette.panelHour) !== -1,
     "the hour is drawn in the colour of its role");
+applet._settings.setValue("panel-colour-hour-24", "#ff0000");
+applet._settings.setValue("panel-colour-minute", "#00ff00");
 setPanelRows([
-    { piece: "{hour-24}", colour: "#ff0000" },
+    { piece: "{hour-24}" },
     { piece: ":" },
-    { piece: "{minute}", colour: "#00ff00" }
+    { piece: "{minute}" }
 ]);
 equal(applet._tokenLabels.find((entry) => entry.token === "hour-24").label.style.indexOf("#ff0000") !== -1,
-    true, "a row can colour the hour on its own");
+    true, "the hour has a colour button of its own");
 equal(applet._tokenLabels.find((entry) => entry.token === "minute").label.style.indexOf("#00ff00") !== -1,
-    true, "a row can colour the minute on its own");
+    true, "the minute has another");
+applet._settings.setValue("panel-colour-hour-24", "");
+applet._settings.setValue("panel-colour-minute", "");
 setPanelFormat( "{weekday-short}, {day} {month-short}");
 
 /* The window colours are settings; the panel colours are the defaults the rows
@@ -1062,27 +1073,22 @@ applet._renderPopup();
 check(headerPieces()[0].style.indexOf("#ff8800") !== -1,
     "a new month number colour is used at once");
 
-/* ... and the colour of the panel row when the panel does hold one. */
+/* ... and the colour button of the token when the panel does hold one. */
 setPanelRows([
-    { piece: "{month-num}", colour: "#ff0000" },
-    { piece: " ", colour: "#ffffff" },
-    { piece: "{month}", colour: "#00ff00" },
-    { piece: " ", colour: "#ffffff" },
-    { piece: "{year}", colour: "#0000ff" }
+    { piece: "{month-num}" },
+    { piece: " " },
+    { piece: "{month}" },
+    { piece: " " },
+    { piece: "{year}" }
 ]);
+applet._settings.setValue("panel-colour-month-num", "#ff0000");
 applet._renderPopup();
 const titled = headerPieces();
 equal(titled.filter((child) => child.text !== " ").length, 3,
     "the header holds three words: the number, the month and the year");
 check(titled[0].style.indexOf("#ff0000") !== -1,
-    "a panel piece named {month-num} decides the colour of the number");
-setPanelRows([
-    { piece: "{weekday-short}", colour: "#ffffff" },
-    { piece: ", ", colour: "#ffffff" },
-    { piece: "{day}", colour: "#ffffff" },
-    { piece: " ", colour: "#ffffff" },
-    { piece: "{month-short}", colour: "#ffffff" }
-]);
+    "the colour button of {month-num} decides the colour of the number");
+applet._settings.setValue("panel-colour-month-num", "");
 applet._settings.setValue("custom-month-number-colour", "#9aa0a6");
 applet._renderPopup();
 check(menuTexts.indexOf("Mon") !== -1 && menuTexts.indexOf("Sun") !== -1,
@@ -1190,10 +1196,11 @@ function weekdayNameLabels() {
     return labels;
 }
 
+applet._settings.setValue("panel-colour-weekday-short", "#ffd166");
 setPanelRows([
-    { piece: "{weekday-short}", colour: "#ffd166" },
-    { piece: ", ", colour: "#ffffff" },
-    { piece: "{day}", colour: "#ffffff" }
+    { piece: "{weekday-short}" },
+    { piece: "," },
+    { piece: "{day}" }
 ]);
 applet._renderPopup();
 let nameLabels = weekdayNameLabels();
@@ -1202,16 +1209,19 @@ check(nameLabels.every((cell) => cell.style.indexOf("#ffd166") !== -1),
     "the weekday names are drawn in the colour of the weekday piece");
 
 /* With both weekday pieces in the panel the fuller one wins. */
+applet._settings.setValue("panel-colour-weekday", "#3b82f6");
 setPanelRows([
-    { piece: "{weekday-short}", colour: "#ffd166" },
-    { piece: "{weekday}", colour: "#3b82f6" },
-    { piece: ", ", colour: "#ffffff" },
-    { piece: "{day}", colour: "#ffffff" }
+    { piece: "{weekday-short}" },
+    { piece: "{weekday}" },
+    { piece: "," },
+    { piece: "{day}" }
 ]);
 applet._renderPopup();
 nameLabels = weekdayNameLabels();
 check(nameLabels.every((cell) => cell.style.indexOf("#3b82f6") !== -1),
     "with {weekday} and {weekday-short} both in the panel, {weekday} wins");
+applet._settings.setValue("panel-colour-weekday", "");
+applet._settings.setValue("panel-colour-weekday-short", "");
 
 setPanelFormat( "{weekday-short}, {day} {month-short}");
 applet._renderPopup();
@@ -1271,12 +1281,13 @@ check(todayCells[0].style.indexOf("background-color") === -1,
 
 /* Every number of the grid is drawn in the colour of the day piece of the
  * panel, the day of today included. */
+applet._settings.setValue("panel-colour-day", "#ff8a00");
 setPanelRows([
-    { piece: "{weekday-short}", colour: "#ffffff" },
-    { piece: ", ", colour: "#ffffff" },
-    { piece: "{day}", colour: "#ff8a00" },
-    { piece: " ", colour: "#ffffff" },
-    { piece: "{month-short}", colour: "#ffffff" }
+    { piece: "{weekday-short}" },
+    { piece: "," },
+    { piece: "{day}" },
+    { piece: " " },
+    { piece: "{month-short}" }
 ]);
 applet._renderPopup();
 let numbers = collectDayCells();
@@ -1285,6 +1296,7 @@ check(numbers.every((cell) => cell.style.indexOf("#ff8a00") !== -1),
     "every day number is drawn in the colour of the day piece");
 check(numbers.every((cell) => cell.style.indexOf("background-color") === -1),
     "no day cell carries a background of its own");
+applet._settings.setValue("panel-colour-day", "");
 
 /* A day is a button, so the number can be clicked. */
 check(collectDayCells().every((cell) => cell instanceof FakeButton),
@@ -1432,25 +1444,28 @@ menuTexts = labelTexts(applet._menuContent);
 check(menuTexts.indexOf("November") !== -1 && menuTexts.indexOf("2026") !== -1,
     "the header shows the month and the year");
 
-/* The header of the calendar window is drawn with the colours of the panel. */
+/* The header of the calendar window is drawn with the colours of the panel:
+ * the button of a token is the colour of that token wherever it is drawn. */
 setPanelRows([
-    { piece: "{weekday-short}", colour: "#9aa0a6" },
-    { piece: ", ", colour: "#ffd166" },
-    { piece: "{day}", colour: "#ffffff" },
-    { piece: " ", colour: "#ffd166" },
-    { piece: "{month-short}", colour: "#3b82f6" }
+    { piece: "{weekday-short}" },
+    { piece: "," },
+    { piece: "{day}" },
+    { piece: " " },
+    { piece: "{month-short}" }
 ]);
+setColour("panel-colour-month", "#3b82f6");
 applet._renderPopup();
 
 const headerLabels = allLabels(applet._menuContent);
 const headerMonth = headerLabels.find((label) => label.text === "November");
 const headerYear = headerLabels.find((label) => label.text === "2026");
 check(headerMonth !== undefined && headerMonth.style.indexOf("#3b82f6") !== -1,
-    "the header month takes the colour of the month piece of the panel");
+    "the header month takes the colour of the month button");
 check(headerYear !== undefined && headerYear.style.indexOf("#ffffff") !== -1,
-    "a header token the panel does not use keeps the colour of its role");
-check(headerLabels.some((label) => label.text === " " && label.style.indexOf("#ffd166") !== -1),
-    "the words of the header take the colour of the plain text of the panel");
+    "the header year takes the colour of the year button");
+check(headerLabels.some((label) => label.text === " " && label.style.indexOf("#e8eaed") !== -1),
+    "the words of the header take the plain text colour");
+setColour("panel-colour-month", "#9aa0a6");
 
 setPanelRows([
     { piece: "{weekday-short}", colour: "#9aa0a6" },

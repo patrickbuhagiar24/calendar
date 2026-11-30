@@ -103,3 +103,57 @@ function resolve(values) {
 
     return resolved;
 }
+
+/* The pieces of the panel format that can be coloured on their own.
+ *
+ * Every token of the format and every symbol a piece can hold has one colour
+ * setting of its own, so the panel is coloured exactly the way the window is:
+ * a colour button for each part, and no colour hidden inside the format list.
+ * A token that is not in the format still has its colour, because the window
+ * draws its own header with the colours of the panel.
+ *
+ * The space and the line break are missing on purpose: they draw nothing, so a
+ * colour for them would be a setting that changes nothing. */
+var SYMBOLS = [
+    { name: "comma", char: "," },
+    { name: "semicolon", char: ";" },
+    { name: "full-stop", char: "." },
+    { name: "dash", char: "-" },
+    { name: "underscore", char: "_" },
+    { name: "slash", char: "/" },
+    { name: "backslash", char: "\\" },
+    { name: "colon", char: ":" },
+    { name: "question", char: "?" },
+    { name: "exclamation", char: "!" },
+    { name: "bracket-open", char: "[" },
+    { name: "bracket-close", char: "]" },
+    { name: "plus", char: "+" },
+    { name: "asterisk", char: "*" },
+    { name: "pipe", char: "|" },
+    { name: "percent", char: "%" },
+    { name: "quote", char: "\"" },
+    { name: "hash", char: "#" },
+    { name: "dollar", char: "$" },
+    { name: "ampersand", char: "&" },
+    { name: "apostrophe", char: "'" },
+    { name: "paren-open", char: "(" },
+    { name: "paren-close", char: ")" },
+    { name: "less-than", char: "<" },
+    { name: "equals", char: "=" },
+    { name: "greater-than", char: ">" },
+    { name: "at", char: "@" },
+    { name: "caret", char: "^" },
+    { name: "backtick", char: "`" },
+    { name: "brace-open", char: "{" },
+    { name: "brace-close", char: "}" },
+    { name: "tilde", char: "~" }
+];
+
+/* The settings key of the colour of one token, and of one symbol. */
+function tokenColourKey(token) {
+    return "panel-colour-" + token;
+}
+
+function symbolColourKey(name) {
+    return "symbol-colour-" + name;
+}

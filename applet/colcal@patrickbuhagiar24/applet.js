@@ -175,6 +175,11 @@ function tokenNameOf(piece) {
 const DEFAULT_PANEL_FORMAT = "{weekday-short}, {day} {month-short}";
 
 /* A piece with no appearance of its own: the role colour, the panel font. */
+/* The size of a piece is a percentage of the panel font, the same number the
+ * size column of the settings list shows: 0 keeps the panel font, 60 draws the
+ * piece 60 per cent larger, -20 draws it 20 per cent smaller. */
+const SIZE_MIN = -90;
+const SIZE_MAX = 400;
 const LOOK_DEFAULTS = { size: 0, weight: "theme" };
 
 /* Panel text position, as the settings window spells it. */
@@ -675,20 +680,19 @@ class ColcalApplet extends Applet.Applet {
         return role || "";
     }
 
+    /* A size written in a row, as a whole number in the range the spin button of
+     * the settings window allows. */
     _cleanSize(value) {
-        let text = value === undefined || value === null ? "" : String(value).trim();
-        if (!text) return String(LOOK_DEFAULTS.size);
+        let number = Math.round(Number(value));
+        if (!isFinite(number)) return LOOK_DEFAULTS.size;
 
-        let number = Number(text.replace(/%$/, "").trim());
-        if (!isFinite(number)) return String(LOOK_DEFAULTS.size);
-
-        return text.replace(/%$/, "").trim();
+        return Math.min(SIZE_MAX, Math.max(SIZE_MIN, number));
     }
 
     /* The look a piece can hold: nothing at all for a piece that draws nothing,
      * the panel font size for a piece that draws and was left without one. */
     _lookFor(piece, size, weight) {
-        if (this._isBlankPiece(piece)) return { size: "", weight: "" };
+        if (this._isBlankPiece(piece)) return { size: LOOK_DEFAULTS.size, weight: "" };
         return { size: this._cleanSize(size), weight: weight };
     }
 
@@ -741,16 +745,20 @@ class ColcalApplet extends Applet.Applet {
             if (pair) {
                 changed = true;
                 keepColour(pair[0], colour);
-                let look = this._lookFor(pair[0], size, weight);
+                let look = this._lookFor(pair[0], row.size, weight);
                 rows.push({ piece: pair[0], size: look.size, weight: look.weight });
-                rows.push({ piece: pair[1], size: "", weight: "" });
+                rows.push({ piece: pair[1], size: LOOK_DEFAULTS.size, weight: "" });
                 continue;
             }
 
             keepColour(piece, colour);
 
-            let look = this._lookFor(piece, size, weight);
-            if (look.size !== size || look.weight !== weight) changed = true;
+            let look = this._lookFor(piece, row.size, weight);
+            let storedSize = Number(row.size);
+            if (typeof row.size !== "number" || !isFinite(storedSize) || storedSize !== look.size) {
+                changed = true;
+            }
+            if (look.weight !== weight) changed = true;
 
             rows.push({ piece: piece, size: look.size, weight: look.weight });
         }

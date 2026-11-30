@@ -257,16 +257,16 @@ Select a row, press **Edit**, and the dialog shows the piece and its shape:
 | Column | What it does |
 | --- | --- |
 | Piece | The token by name, or the symbol as the character it is |
-| Size (%) | A number: a percentage of the panel font, `0` keeps it, `60` makes the piece 60 per cent larger |
+| Size (%) | A number with a stepper, the same kind of field as *Panel font size*: a percentage of the panel font, `0` keeps it, `60` makes the piece 60 per cent larger, `-20` makes it smaller; it moves in fives between `-90` and `400` |
 | Weight | Theme default, normal, bold or light |
 
 *Theme default* in the weight column means "what the piece would be without a row of its own", so a
 new row changes nothing until it is told to.
 
-A space and a line break draw nothing, so they carry no shape at all: their size and weight cells
-are empty, and the applet writes the row back empty if anything is put there. Those two cells are
-the only ones that can be empty; a piece that has a face of its own keeps a size, and `0` is the
-size that says "as the panel draws it".
+A space and a line break draw nothing, so they carry no shape at all: their weight cell is empty
+and their size is `0`, and the applet writes the row back the moment anything is put there. The
+size is a stepper, which always shows a number, so `0` is how a piece says "as the panel draws it";
+the weight cell is the only one that can be empty.
 
 The colour of a piece is not in the list: it has a button of its own, under *Panel colours* and
 *Symbol colours*, one for every token of the format and one for every printable symbol. Press the

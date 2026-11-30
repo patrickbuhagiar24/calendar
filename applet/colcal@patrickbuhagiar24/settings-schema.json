@@ -82,8 +82,12 @@
             {
                 "id": "size",
                 "title": "Size (%)",
-                "type": "string",
-                "default": "0"
+                "type": "integer",
+                "default": 0,
+                "min": -90,
+                "max": 400,
+                "step": 5,
+                "units": "%"
             },
             {
                 "id": "weight",
@@ -102,32 +106,32 @@
         "default": [
             {
                 "piece": "{weekday-short}",
-                "size": "0",
+                "size": 0,
                 "weight": "theme"
             },
             {
                 "piece": ",",
-                "size": "0",
+                "size": 0,
                 "weight": "theme"
             },
             {
                 "piece": " ",
-                "size": "",
+                "size": 0,
                 "weight": ""
             },
             {
                 "piece": "{day}",
-                "size": "0",
+                "size": 0,
                 "weight": "theme"
             },
             {
                 "piece": " ",
-                "size": "",
+                "size": 0,
                 "weight": ""
             },
             {
                 "piece": "{month-short}",
-                "size": "0",
+                "size": 0,
                 "weight": "theme"
             }
         ],

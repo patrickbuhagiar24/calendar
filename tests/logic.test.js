@@ -312,8 +312,13 @@ function describePiece(piece) {
 
 /* The size is a percentage of the panel font, the weight the same four values
  * the panel font weight has. */
-equal(rowColumns.size.type, "string", "the size is a number written in the row, so it can be empty too");
-equal(Number(rowColumns.size.default), 0, "a new row keeps the panel font size");
+equal(rowColumns.size.type, "integer", "the size is a spin button, like the panel font size");
+equal(rowColumns.size.default, 0, "a new row keeps the panel font size");
+equal(rowColumns.size.step, 5, "the size moves in fives");
+equal(rowColumns.size.units, "%", "the size is a percentage of the panel font");
+check(rowColumns.size.min < 0 && rowColumns.size.max > 0, "the size can grow and shrink");
+equal(rowColumns.size.min, -90, "the smallest size still leaves a tenth of the panel font");
+equal(rowColumns.size.max, 400, "the largest size is five times the panel font");
 equal(Object.keys(rowColumns.weight.options).filter((name) => name !== "").join(","),
     "Theme default,Normal,Bold,Light", "the weight column offers the four weights");
 equal(Object.keys(rowColumns.weight.options)[0], "",

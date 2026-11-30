@@ -1,3 +1,15 @@
+cinnamon-applet-colcal (1.24.0) stable; urgency=medium
+
+  * The size of a piece is written with the same kind of field as the panel font
+    size: a number with a stepper, the arrows moving it in fives, a per cent
+    sign beside it and a range from -90 (a tenth of the panel font) to 400 (five
+    times it).  Typing a size by hand is gone.
+  * A size that is out of the range, or that is not a number at all, is brought
+    back into the range or set to 0 when the settings are read, so a settings
+    file written by hand cannot break the panel.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Fri, 18 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.23.0) stable; urgency=medium
 
   * Every piece of the panel format has a colour button of its own now, the way

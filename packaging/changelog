@@ -1,3 +1,15 @@
+cinnamon-applet-colcal (1.24.1) stable; urgency=medium
+
+  * The two sizes say what they do.  Panel font size is the base of the panel
+    date in pixels, and the size of a piece is a percentage of that base: a
+    piece whose size is 0 follows the panel whatever it is set to, and a piece
+    with a size of its own is that much larger or smaller than the base, so
+    changing the panel font size moves every piece with it.  The tooltip of the
+    setting and of the format list says so, and the behaviour is now covered by
+    tests.
+
+ -- Patrick Buhagiar <patrickbuhagiar24@users.noreply.github.com>  Sat, 19 Dec 2026 08:00:00 +0000
+
 cinnamon-applet-colcal (1.24.0) stable; urgency=medium
 
   * The size of a piece is written with the same kind of field as the panel font

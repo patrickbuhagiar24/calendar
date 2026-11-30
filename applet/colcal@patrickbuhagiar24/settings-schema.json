@@ -6,7 +6,7 @@
     "panel-format-parts": {
         "type": "list",
         "description": "Panel date format",
-        "tooltip": "Every row is one piece of the panel date: pick a token or a symbol, give it a size and a weight, and use the arrow buttons to move a row and the minus button to delete it. The colour of a piece is its own colour button below, so the list holds the pieces and the colours are chosen the way the window is coloured.",
+        "tooltip": "Every row is one piece of the panel date: pick a token or a symbol, give it a size and a weight, and use the arrow buttons to move a row and the minus button to delete it. The size is a percentage of the panel font size - 0 follows the panel, 60 draws the piece 60 per cent larger - and the colour of a piece is its own colour button below.",
         "columns": [
             {
                 "id": "piece",
@@ -156,7 +156,7 @@
         "step": 1,
         "units": "pixels",
         "description": "Panel font size",
-        "tooltip": "Set to 0 to use the font size of the Cinnamon theme."
+        "tooltip": "The base size of the panel date, in pixels. A piece whose size is 0 follows this size; a piece with a size of its own is a percentage of it, so the whole date grows and shrinks together. Set to 0 to use the font size of the Cinnamon theme."
     },
     "panel-font-weight": {
         "type": "combobox",
@@ -514,7 +514,7 @@
         "step": 1,
         "units": "pixels",
         "description": "Calendar font size",
-        "tooltip": "Set to 0 to use the font size of the Cinnamon theme."
+        "tooltip": "The base size of the calendar window, in pixels. Set to 0 to use the font size of the Cinnamon theme."
     },
     "section-custom-window": {
         "type": "section",

@@ -258,6 +258,18 @@ Select a row, press **Edit**, and the dialog shows the piece and its shape:
 | --- | --- |
 | Piece | The token by name, or the symbol as the character it is |
 | Size (%) | A number with a stepper, the same kind of field as *Panel font size*: a percentage of the panel font, `0` keeps it, `60` makes the piece 60 per cent larger, `-20` makes it smaller; it moves in fives between `-90` and `400` |
+
+The two sizes work together and only one of them is absolute:
+
+- **Panel font size** is the base, in pixels: it is the size of the panel date as a whole. `0` leaves
+  the size to the Cinnamon theme.
+- **Size (%)** is a percentage of that base. `0` means "the panel size, whatever it is", so a piece
+  with no size of its own always agrees with the panel; `60` means 160 per cent of the base, and
+  `-20` means 80 per cent.
+
+So a panel font size of 14 px with a piece size of 60 draws that piece at 22.4 px; change the base
+to 20 px and the same piece is 32 px at once, while a piece of size 0 simply becomes 20 px. Nothing
+is written in pixels twice, so the date cannot drift apart when the panel font changes.
 | Weight | Theme default, normal, bold or light |
 
 *Theme default* in the weight column means "what the piece would be without a row of its own", so a
